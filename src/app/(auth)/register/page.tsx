@@ -1,0 +1,170 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Eye, EyeOff, Loader2, UserPlus, AlertCircle, CheckCircle } from 'lucide-react'
+import { cn } from '../../../lib/utils'
+
+const schema = z.object({
+  fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(/[A-Z]/, 'Must contain an uppercase letter')
+    .regex(/[0-9]/, 'Must contain a number'),
+  confirmPassword: z.string(),
+  terms: z.boolean().refine(v => v === true, 'You must accept the terms'),
+}).refine(d => d.password === d.confirmPassword, {
+  message: 'Passwords do not match',
+  path: ['confirmPassword'],
+})
+type FormData = z.infer<typeof schema>
+
+const passwordRules = [
+  { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
+  { label: 'An uppercase letter', test: (p: string) => /[A-Z]/.test(p) },
+  { label: 'A number', test: (p: string) => /[0-9]/.test(p) },
+]
+
+export default function RegisterPage() {
+  const [showPw, setShowPw] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'success'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
+  const [password, setPassword] = useState('')
+  const [registeredEmail, setRegisteredEmail] = useState('')
+
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) })
+
+  const onSubmit = async (data: FormData) => {
+    setStatus('loading')
+    setErrorMsg('')
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: data.fullName, email: data.email, password: data.password }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error ?? 'Unable to create your account.')
+      setRegisteredEmail(data.email)
+      setStatus('success')
+    } catch (error) {
+      setStatus('error')
+      setErrorMsg(error instanceof Error ? error.message : 'Unable to create your account. Please try again.')
+    }
+  }
+
+  if (status === 'success') {
+    return (
+      <div className="w-full max-w-md">
+        <div className="card shadow-xl text-center space-y-4">
+          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle className="h-8 w-8 text-green-500" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Check Your Email</h2>
+          <p className="text-muted text-sm">
+            Your account was created. Follow the verification link sent to {registeredEmail} to activate it.
+            In local development without an email provider, check the terminal for the verification link.
+          </p>
+          <Link href="/signin" className="btn-primary w-full justify-center">Go to Sign In</Link>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="w-full max-w-md">
+      <div className="card shadow-xl">
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Create your account</h1>
+          <p className="text-muted text-sm mt-1">Start organizing your family's digital world</p>
+        </div>
+
+        {status === 'error' && (
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-red-700 dark:text-red-400">{errorMsg}</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
+            <input {...register('fullName')} type="text" placeholder="Your full name" autoComplete="name"
+              className={cn('input-field', errors.fullName && 'border-red-400 focus:ring-red-400')} />
+            {errors.fullName && <p className="text-xs text-red-500 mt-1">{errors.fullName.message}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+            <input {...register('email')} type="email" placeholder="your@email.com" autoComplete="email"
+              className={cn('input-field', errors.email && 'border-red-400 focus:ring-red-400')} />
+            {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+            <div className="relative">
+              <input {...register('password')} type={showPw ? 'text' : 'password'} placeholder="Create a strong password"
+                autoComplete="new-password"
+                className={cn('input-field pr-11', errors.password && 'border-red-400 focus:ring-red-400')}
+                onChange={e => setPassword(e.target.value)} />
+              <button type="button" onClick={() => setShowPw(!showPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {/* Password strength */}
+            {password && (
+              <div className="mt-2 space-y-1">
+                {passwordRules.map(({ label, test }) => (
+                  <div key={label} className={cn('flex items-center gap-1.5 text-xs', test(password) ? 'text-green-600 dark:text-green-400' : 'text-slate-400')}>
+                    <div className={cn('w-3 h-3 rounded-full flex items-center justify-center', test(password) ? 'bg-green-500' : 'bg-slate-200 dark:bg-slate-600')}>
+                      {test(password) && <svg className="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
+                    </div>
+                    {label}
+                  </div>
+                ))}
+              </div>
+            )}
+            {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Confirm Password</label>
+            <div className="relative">
+              <input {...register('confirmPassword')} type={showConfirm ? 'text' : 'password'} placeholder="Repeat your password"
+                autoComplete="new-password"
+                className={cn('input-field pr-11', errors.confirmPassword && 'border-red-400 focus:ring-red-400')} />
+              <button type="button" onClick={() => setShowConfirm(!showConfirm)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {errors.confirmPassword && <p className="text-xs text-red-500 mt-1">{errors.confirmPassword.message}</p>}
+          </div>
+          <div className="flex items-start gap-2">
+            <input {...register('terms')} type="checkbox" id="terms" className="mt-1 rounded border-slate-300 text-primary-600" />
+            <label htmlFor="terms" className="text-xs text-slate-600 dark:text-slate-400">
+              I agree to the{' '}
+              <Link href="/terms" className="text-primary-600 hover:underline">Terms of Service</Link>
+              {' '}and{' '}
+              <Link href="/privacy" className="text-primary-600 hover:underline">Privacy Policy</Link>
+            </label>
+          </div>
+          {errors.terms && <p className="text-xs text-red-500">{errors.terms.message}</p>}
+
+          <button type="submit" disabled={status === 'loading'} className="btn-primary w-full justify-center">
+            {status === 'loading' ? <><Loader2 className="h-4 w-4 animate-spin" />Creating account...</> : <><UserPlus className="h-4 w-4" />Create Account</>}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-muted mt-6">
+          Already have an account?{' '}
+          <Link href="/signin" className="text-primary-600 dark:text-primary-400 font-semibold hover:underline">Sign in</Link>
+        </p>
+      </div>
+    </div>
+  )
+}
