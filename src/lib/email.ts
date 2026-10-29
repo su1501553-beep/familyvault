@@ -2,9 +2,8 @@
 // Supports: Resend, Nodemailer/SMTP
 // Configure via EMAIL_PROVIDER env variable
 
-const FROM = process.env.EMAIL_FROM ?? 'FamilyVault <noreply@familyvault.app>'
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-
+const FROM = process.env.EMAIL_FROM ?? 'FamilyVault <onboarding@resend.dev>'
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://familyvault-psi.vercel.app'
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, character => ({
     '&': '&amp;',
@@ -14,7 +13,6 @@ function escapeHtml(value: string) {
     "'": '&#39;',
   })[character]!)
 }
-
 async function sendEmail(to: string, subject: string, html: string) {
   if (!process.env.EMAIL_PROVIDER) {
     if (process.env.NODE_ENV === 'production') {
@@ -26,10 +24,27 @@ async function sendEmail(to: string, subject: string, html: string) {
 
   if (process.env.EMAIL_PROVIDER === 'resend') {
     if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is required when EMAIL_PROVIDER=resend.')
-    const { Resend } = await import('resend')
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    await resend.emails.send({ from: FROM, to, subject, html })
-    return
+const { Resend } = await import('resend')
+const resend = new Resend(process.env.RESEND_API_KEY)
+
+const { data, error } = await resend.emails.send({
+  from: FROM,
+  to,
+  subject,
+  html,
+})
+
+if (error) {
+  console.error('[Resend email error]', error)
+  throw new Error(`Resend failed: ${error.message}`)
+}
+
+if (!data) {
+  throw new Error('Resend did not confirm the email request.')
+}
+
+console.info('[Resend] Email request accepted:', data.id)
+return
   }
 
   if (process.env.EMAIL_PROVIDER === 'smtp') {

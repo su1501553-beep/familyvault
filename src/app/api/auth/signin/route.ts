@@ -37,10 +37,19 @@ export async function POST(req: NextRequest) {
 
     const valid = await verifyPassword(password, account.accessToken)
     if (!valid) return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 })
+      
+console.info('[signin verification check]', {
+  email,
+  emailVerified: user.emailVerified,
+  isVerified: Boolean(user.emailVerified),
+})
 
-    if (!user.emailVerified) {
-      return NextResponse.json({ error: 'Please verify your email address before signing in.' }, { status: 403 })
-    }
+if (!user.emailVerified) {
+  return NextResponse.json(
+    { error: 'Please verify your email address before signing in.' },
+    { status: 403 },
+  )
+}
 
     const token = generateToken(64)
     const expiresAt = new Date(Date.now() + (remember ? SESSION_TTL_MS.remembered : SESSION_TTL_MS.standard))
