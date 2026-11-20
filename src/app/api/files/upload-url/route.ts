@@ -1,62 +1,351 @@
+
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
-import { getUploadUrl, generateStorageKey } from '@/lib/storage'
+import { supabaseAdmin } from '@/lib/supabase-admin'
+import { generateStorageKey } from '@/lib/supabase-storage'
+import { GOOGLE_DRIVE_SCOPE } from '@/lib/google/oauth'
+
+import {
+  getFamilyFolderAccess,
+  canContributeToFamilyResource,
+  getDirectFolderAccess,
+  canContributeToDirectResource,
+} from '@/lib/family-permissions'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 const schema = z.object({
-  filename: z.string().min(1).max(255),
-  contentType: z.string().min(1),
-  size: z.number().positive(),
-  folderId: z.string().optional(),
+  filename: z.string().trim().min(1).max(255),
+  contentType: z.string().trim().min(1).max(255),
+  size: z.number().int().safe().positive(),
+  folderId: z.string().trim().min(1).optional(),
 })
 
-const MAX_FILE_SIZE = 500 * 1024 * 1024 // 500 MB
+const MAX_FILE_SIZE = 50 * 1024 * 1024
+
+// Keep this consistent with the upload-completion route.
+const BUCKET =
+  process.env.SUPABASE_STORAGE_BUCKET || 'familyvault-files'
+
+function jsonError(message: string, status: number) {
+  return NextResponse.json(
+    { error: message },
+    {
+      status,
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    }
+  )
+}
 
 export async function POST(req: NextRequest) {
   try {
     const user = await requireAuth()
-    const body = await req.json()
-    const data = schema.safeParse(body)
-    if (!data.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
 
-    const { filename, contentType, size, folderId } = data.data
+    // Parse request body.
+    let body: unknown
 
-    if (size > MAX_FILE_SIZE) return NextResponse.json({ error: 'File exceeds maximum size of 500 MB' }, { status: 413 })
+    try {
+      body = await req.json()
+    } catch {
+      return jsonError('Invalid request body.', 400)
+    }
 
-    // Check quota
-    const available = Number(user.storageQuota) - Number(user.storageUsed)
-    if (size > available) return NextResponse.json({ error: 'Storage quota exceeded' }, { status: 413 })
+    const parsed = schema.safeParse(body)
 
-    // Verify folder ownership
+    if (!parsed.success) {
+      return jsonError('Invalid upload information.', 400)
+    }
+
+    const {
+      filename,
+      contentType,
+      size,
+      folderId,
+    } = parsed.data
+
+    // Enforce the upload size limit.
+    if (size > MAX_FILE_SIZE) {
+      return jsonError(
+        'File exceeds the 50 MB upload limit.',
+        413
+      )
+    }
+
+    // Sanitize filename.
+    const safeFilename = filename
+      .replace(/[\\/\0-\x1F\x7F]/g, '_')
+      .trim()
+
+    if (
+      !safeFilename ||
+      safeFilename === '.' ||
+      safeFilename === '..' ||
+      safeFilename.length > 255
+    ) {
+      return jsonError('Invalid filename.', 400)
+    }
+
+    // Normalize and validate MIME type.
+    const normalizedContentType = contentType
+      .split(';')[0]
+      .trim()
+      .toLowerCase()
+
+    if (
+      !/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(
+        normalizedContentType
+      )
+    ) {
+      return jsonError('Invalid content type.', 400)
+    }
+
+    let targetFamilyId: string | null = null
+
+    // Verify destination folder and permissions.
     if (folderId) {
-      const folder = await prisma.folder.findUnique({ where: { id: folderId } })
-      if (!folder || folder.userId !== user.id) {
-        return NextResponse.json({ error: 'Folder not found or access denied' }, { status: 403 })
+      const folder = await prisma.folder.findUnique({
+        where: {
+          id: folderId,
+        },
+        select: {
+          id: true,
+          userId: true,
+          familyId: true,
+        },
+      })
+
+      if (!folder) {
+        return jsonError('Folder not found.', 404)
+      }
+
+      if (folder.userId !== user.id) {
+        const [familyAccess, directAccess] =
+          await Promise.all([
+            getFamilyFolderAccess(folder.id, user.id),
+            getDirectFolderAccess(folder.id, user.id),
+          ])
+
+        const canUploadToFamily =
+          canContributeToFamilyResource(familyAccess)
+
+        const canUploadDirectly =
+          canContributeToDirectResource(directAccess)
+
+        if (!canUploadToFamily && !canUploadDirectly) {
+          return jsonError(
+            'You do not have permission to upload into this folder.',
+            403
+          )
+        }
+
+        targetFamilyId =
+          familyAccess?.familyId ?? folder.familyId
+      } else {
+        targetFamilyId = folder.familyId
       }
     }
 
-    const storageKey = generateStorageKey(user.id, filename)
-    const uploadUrl = await getUploadUrl(storageKey, contentType, size)
+    // Check storage quota using BigInt.
+    const requestedSize = BigInt(size)
 
-    // Pre-create file record
-    const file = await prisma.file.create({
-      data: {
-        name: filename,
-        originalName: filename,
-        mimeType: contentType,
-        size: BigInt(size),
+    const available =
+      user.storageQuota - user.storageUsed
+
+    if (available < requestedSize) {
+      return jsonError('Storage quota exceeded.', 413)
+    }
+
+    // Read selected storage provider.
+    const userSettings =
+      await prisma.userSettings.findUnique({
+        where: {
+          userId: user.id,
+        },
+        select: {
+          storageProvider: true,
+        },
+      })
+
+   const provider =
+  userSettings?.storageProvider ?? 'GOOGLE_DRIVE'
+
+    // Google Drive connection validation.
+    if (provider === 'GOOGLE_DRIVE') {
+      const connection =
+        await prisma.googleDriveConnection.findUnique({
+          where: {
+            userId: user.id,
+          },
+          select: {
+            id: true,
+            scopes: true,
+          },
+        })
+
+      if (!connection) {
+        return NextResponse.json(
+          {
+            error:
+              'Connect Google Drive before uploading files.',
+            code: 'GOOGLE_DRIVE_NOT_CONNECTED',
+          },
+          {
+            status: 409,
+            headers: {
+              'Cache-Control': 'no-store',
+            },
+          }
+        )
+      }
+
+      if (!connection.scopes.includes(GOOGLE_DRIVE_SCOPE)) {
+        return NextResponse.json(
+          {
+            error:
+              'Reconnect Google Drive to grant the required permission.',
+            code: 'GOOGLE_DRIVE_SCOPE_MISSING',
+          },
+          {
+            status: 409,
+            headers: {
+              'Cache-Control': 'no-store',
+            },
+          }
+        )
+      }
+
+      // The client continues through the Google Drive upload flow.
+      // This route intentionally does not create a File record.
+      return NextResponse.json(
+        {
+          success: true,
+          provider: 'GOOGLE_DRIVE',
+          filename: safeFilename,
+          contentType: normalizedContentType,
+          size,
+          folderId: folderId ?? null,
+          familyId: targetFamilyId,
+        },
+        {
+          headers: {
+            'Cache-Control': 'no-store',
+          },
+        }
+      )
+    }
+
+    if (provider !== 'SUPABASE') {
+      return jsonError('Unsupported storage provider.', 400)
+    }
+
+    // Generate a unique Supabase storage key.
+    const storageKey = generateStorageKey(
+      user.id,
+      safeFilename
+    )
+
+    // Generate signed upload URL.
+    const {
+      data: signedUpload,
+      error: storageError,
+    } = await supabaseAdmin.storage
+      .from(BUCKET)
+      .createSignedUploadUrl(storageKey)
+
+    if (storageError || !signedUpload) {
+      console.error(
+        '[upload-url] Supabase signed URL error:',
+        storageError
+      )
+
+      return jsonError(
+        'Could not prepare Supabase upload.',
+        500
+      )
+    }
+
+    // Create the pending file record.
+    let file
+
+    try {
+      file = await prisma.file.create({
+        data: {
+          name: safeFilename,
+          originalName: safeFilename,
+          mimeType: normalizedContentType,
+          size: requestedSize,
+          storageKey,
+          storageProvider: 'SUPABASE',
+          userId: user.id,
+          folderId: folderId ?? null,
+          familyId: targetFamilyId,
+          status: 'ACTIVE',
+        },
+        select: {
+          id: true,
+        },
+      })
+    } catch (dbError) {
+      console.error(
+        '[upload-url] Database error:',
+        dbError
+      )
+
+      // Remove the unused storage object if possible.
+      try {
+        await supabaseAdmin.storage
+          .from(BUCKET)
+          .remove([storageKey])
+      } catch (cleanupError) {
+        console.error(
+          '[upload-url] Storage cleanup error:',
+          cleanupError
+        )
+      }
+
+      return jsonError(
+        'Could not create the file record.',
+        500
+      )
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        provider: 'SUPABASE',
+        fileId: file.id,
         storageKey,
-        userId: user.id,
-        folderId: folderId ?? null,
-        status: 'ACTIVE',
+        path: signedUpload.path,
+        token: signedUpload.token,
       },
-    })
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      }
+    )
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      err.message === 'UNAUTHORIZED'
+    ) {
+      return jsonError(
+        'Authentication required.',
+        401
+      )
+    }
 
-    return NextResponse.json({ uploadUrl, fileId: file.id, storageKey })
-  } catch (err: any) {
-    if (err.message === 'UNAUTHORIZED') return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
     console.error('[upload-url]', err)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+
+    return jsonError(
+      'Internal server error.',
+      500
+    )
   }
 }

@@ -10,3 +10,8 @@ coverage/
 .env*
 !.env.example
 !.env.sample
+
+# Local Prisma backup files
+/prisma/schema.after-db-pull.backup.prisma
+/prisma/schema.original.prisma
+/maschema.prisma prismaschema.after-db-pull.backup.prisma

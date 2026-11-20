@@ -93,30 +93,50 @@ export default function ContactPage() {
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) })
 
-  const onSubmit = async (data: FormData) => {
-    setStatus('loading')
-    setErrorMessage('')
+ const onSubmit = async (data: FormData) => {
+  setStatus('loading')
+  setErrorMessage('')
+
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: data.fullName,
+        email: data.email,
+        subject: data.subject,
+        category: data.category,
+        message: data.message,
+      }),
+    })
+
+    const responseText = await response.text()
+
+    let result: { error?: string; message?: string } = {}
+
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: data.fullName,
-          email: data.email,
-          subject: data.subject,
-          category: data.category,
-          message: data.message,
-        }),
-      })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.error ?? 'Unable to send your message.')
-      setStatus('success')
-      reset()
-    } catch (error) {
-      setStatus('error')
-      setErrorMessage(error instanceof Error ? error.message : 'Unable to send your message. Please try again.')
+      result = responseText ? JSON.parse(responseText) : {}
+    } catch {
+      throw new Error(
+        'The server returned an invalid response. Please try again.'
+      )
     }
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Unable to send your message.')
+    }
+
+    setStatus('success')
+    reset()
+  } catch (error) {
+    setStatus('error')
+    setErrorMessage(
+      error instanceof Error
+        ? error.message
+        : 'Unable to send your message. Please try again.'
+    )
   }
+}
 
   return (
     <>

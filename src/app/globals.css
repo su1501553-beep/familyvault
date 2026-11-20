@@ -94,3 +94,81 @@
     background-image: radial-gradient(circle, #1e293b 1px, transparent 1px);
   }
 }
+
+/* =========================================
+   FamilyVault — Global UI Animations
+========================================= */
+
+@layer utilities {
+  /* Smooth fade and slide entrance */
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Soft fade entrance */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Gentle scale entrance */
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.55s ease-out both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.45s ease-out both;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.4s ease-out both;
+  }
+
+  /* Interactive card hover */
+  .card-interactive {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  /* Smooth button interaction */
+  .button-animated {
+    @apply transition-all duration-200 hover:scale-[1.02] active:scale-[0.97];
+  }
+
+  /* Accessibility: respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in-up,
+    .animate-fade-in,
+    .animate-scale-in,
+    .card-interactive,
+    .button-animated {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}

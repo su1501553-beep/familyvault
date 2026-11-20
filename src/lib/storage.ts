@@ -1,63 +1,68 @@
-// FamilyVault — S3-compatible private storage helpers
-// Configure via environment variables — see .env.example
 
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import 'server-only'
 
-function getS3Client() {
-  return new S3Client({
-    region: process.env.S3_REGION ?? 'us-east-1',
-    endpoint: process.env.S3_ENDPOINT,
-    credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY_ID ?? '',
-      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? '',
-    },
-    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
-  })
-}
+import { supabaseAdmin } from '@/lib/supabase-admin'
 
-const BUCKET = process.env.S3_BUCKET ?? 'familyvault'
+const BUCKET = process.env.SUPABASE_STORAGE_BUCKET
 
-export function generateStorageKey(userId: string, filename: string): string {
-  const timestamp = Date.now()
-  const random = Math.random().toString(36).substring(2, 8)
-  const ext = filename.split('.').pop() ?? 'bin'
-  return `users/${userId}/${timestamp}-${random}.${ext}`
-}
-
-export async function getUploadUrl(key: string, contentType: string, contentLength: number) {
-  const client = getS3Client()
-  const command = new PutObjectCommand({
-    Bucket: BUCKET,
-    Key: key,
-    ContentType: contentType,
-    ContentLength: contentLength,
-    ServerSideEncryption: 'AES256',
-  })
-  return getSignedUrl(client, command, { expiresIn: 900 }) // 15 min
-}
-
-export async function getDownloadUrl(key: string, filename: string, expiresIn = 300) {
-  const client = getS3Client()
-  const command = new GetObjectCommand({
-    Bucket: BUCKET,
-    Key: key,
-    ResponseContentDisposition: `attachment; filename="${encodeURIComponent(filename)}"`,
-  })
-  return getSignedUrl(client, command, { expiresIn })
-}
-
-export async function deleteObject(key: string) {
-  const client = getS3Client()
-  await client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
-}
-
-export async function objectExists(key: string): Promise<boolean> {
-  try {
-    const client = getS3Client()
-    await client.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key }))
-    return true
-  } catch {
-    return false
+function getBucket() {
+  if (!BUCKET) {
+    throw new Error(
+      'Missing SUPABASE_STORAGE_BUCKET configuration'
+    )
   }
+
+  return BUCKET
+}
+
+export async function deleteSupabaseObject(
+  key: string
+): Promise<void> {
+  if (!key) {
+    throw new Error('Storage key is required')
+  }
+
+  const { error } = await supabaseAdmin.storage
+    .from(getBucket())
+    .remove([key])
+
+  if (error) {
+    throw new Error(
+      `Supabase storage deletion failed: ${error.message}`
+    )
+  }
+}
+
+export async function supabaseObjectExists(
+  key: string
+): Promise<boolean> {
+  if (!key) {
+    throw new Error('Storage key is required')
+  }
+
+  const parts = key.split('/')
+  const filename = parts.pop()
+
+  if (!filename) {
+    throw new Error('Invalid Supabase storage key')
+  }
+
+  const folder = parts.join('/')
+
+  const { data, error } = await supabaseAdmin.storage
+    .from(getBucket())
+    .list(folder, {
+      search: filename,
+      limit: 100,
+    })
+
+  if (error) {
+    throw new Error(
+      `Supabase storage lookup failed: ${error.message}`
+    )
+  }
+
+  return (data ?? []).some(
+    (object) => object.name === filename
+  )
 }

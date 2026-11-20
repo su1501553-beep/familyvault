@@ -6,6 +6,9 @@ FamilyVault is a full-stack family digital storage platform for organizing, stor
 
 ---
 
+
+
+
 ## Developer
 
 **Mandela Gewado**  
@@ -44,13 +47,6 @@ Full-Stack Developer & Creator of FamilyVault
 
 ## Run locally on Windows
 
-Open PowerShell in the project directory (the folder containing `package.json`):
-
-```powershell
-cd "C:\path\to\Family website\familyvault"
-npm install
-Copy-Item .env.example .env.local
-```
 
 Edit `.env.local` and point `DATABASE_URL` at a local PostgreSQL database. For example:
 
@@ -62,12 +58,20 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 Create an empty database named `familyvault` in PostgreSQL (for example, from `psql`, run `CREATE DATABASE familyvault;`), then run:
 
 ```powershell
+cd "C:\Users\user\Desktop\Family website\familyvault"
+dir package.json
+npm run dev
+
+
+
 npx prisma generate
 npx prisma migrate dev --name init
 npm run dev
+
+npx prisma studio
 ```
 
-Open http://localhost:3000. Leave `EMAIL_PROVIDER` blank while developing: verification and password-reset emails are printed to the server terminal, including their links. File uploads require an S3-compatible bucket, `S3_*` settings, and bucket CORS allowing `PUT` requests from `http://localhost:3000`; the rest of the site can run without them.
+Open https://familyvault-psi.vercel.app. Leave `EMAIL_PROVIDER` blank while developing: verification and password-reset emails are printed to the server terminal, including their links. File uploads require an S3-compatible bucket, `S3_*` settings, and bucket CORS allowing `PUT` requests from `https://familyvault-psi.vercel.app`; the rest of the site can run without them.
 
 ---
 
