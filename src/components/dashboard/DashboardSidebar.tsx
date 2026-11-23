@@ -204,15 +204,9 @@ export default function DashboardSidebar({
   const pathname = usePathname()
 
   // Keep the sidebar synchronized with the authenticated user.
-  useEffect(() => {
-    setDisplayUser(user)
-  }, [
-    user?.id,
-    user?.name,
-    user?.email,
-    user?.avatarUrl,
-    user?.role,
-  ])
+useEffect(() => {
+  setDisplayUser(user)
+}, [user])
 
   // Load the latest profile information.
   useEffect(() => {

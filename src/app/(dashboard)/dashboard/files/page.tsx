@@ -789,7 +789,7 @@ export default function FilesPage() {
 
           {globalSearch && search.trim() && (
             <p className="mt-1 text-sm text-muted">
-              Search results across all your folders for "{search}"
+             Search results across all your folders for &quot;{search}&quot;
             </p>
           )}
         </div>
@@ -1298,14 +1298,14 @@ export default function FilesPage() {
                   </select>
 
                   <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                    Members' family roles still limit what they can do.
+                  Members&apos; family roles still limit what they can do.
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:bg-slate-900/50 dark:text-slate-400">
-                  Sharing gives eligible members access to this file. It does
-                  not transfer ownership or change the original owner's storage
-                  quota.
+Sharing gives eligible members access to this file. It does
+not transfer ownership or change the original owner&apos;s storage
+quota.
                 </div>
               </div>
             )}

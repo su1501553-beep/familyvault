@@ -117,7 +117,7 @@ export default function DashboardHeader({
       email: user.email,
       avatarUrl: user.avatarUrl,
     })
-  }, [user?.id, user?.name, user?.email, user?.avatarUrl])
+  }, [user])
 
   // Load the latest profile.
   useEffect(() => {

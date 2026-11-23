@@ -197,7 +197,7 @@ const fetchShares = useCallback(async () => {
               Shared by Me
             </h1>
             <p className="text-sm text-muted mt-1">
-              Manage files and folders you've shared.
+             Manage files and folders you&apos;ve shared.
             </p>
           </div>
         </div>
@@ -243,7 +243,7 @@ const fetchShares = useCallback(async () => {
           <Share2 className="h-12 w-12 text-slate-200 dark:text-slate-600 mx-auto mb-3" />
 
           <p className="font-medium text-slate-700 dark:text-slate-300">
-            You haven't shared anything yet
+            You haven&apos;t shared anything yet
           </p>
 
           <p className="text-sm text-muted mt-1">

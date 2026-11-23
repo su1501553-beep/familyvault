@@ -39,10 +39,11 @@ export async function GET() {
       }),
       prisma.file.groupBy({
         by: ['mimeType'],
-        where: {
-          userId: user.id,
-          status: { in: ['ACTIVE', 'TRASHED'] },
-        },
+ where: {
+  userId: user.id,
+  status: { in: ['ACTIVE', 'TRASHED'] },
+  uploadCompletedAt: { not: null },
+},
         _sum: { size: true },
       }),
     ])

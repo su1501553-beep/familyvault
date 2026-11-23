@@ -13,7 +13,7 @@ export default function UnauthorizedPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Access Denied</h1>
-          <p className="text-muted">You don't have permission to access this page. Please sign in with an authorized account.</p>
+        <p className="text-muted">You don&apos;t have permission to access this page. Please sign in with an authorized account.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href="/signin" className="btn-primary">

@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Check Your Email</h2>
-            <p className="text-muted text-sm mt-2">If an account exists for that address, we've sent a password reset link. The link expires in 1 hour and can only be used once.</p>
+           <p className="text-muted text-sm mt-2">If an account exists for that address, we&apos;ve sent a password reset link. The link expires in 1 hour and can only be used once.</p>
           </div>
           <Link href="/signin" className="btn-primary w-full justify-center text-sm">
             <ArrowLeft className="h-4 w-4" />
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
             <Mail className="h-7 w-7 text-primary-600 dark:text-primary-400" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Reset your password</h1>
-          <p className="text-muted text-sm mt-2">Enter your email address and we'll send you a reset link.</p>
+          <p className="text-muted text-sm mt-2">Enter your email address and we&apos;ll send you a reset link.</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>

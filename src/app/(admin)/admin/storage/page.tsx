@@ -49,7 +49,7 @@ export default async function AdminStoragePage() {
     }),
 
     prisma.file.count({
-      where: { status: 'ACTIVE' },
+      where: { status: 'ACTIVE', uploadCompletedAt: { not: null } },
     }),
 
     prisma.user.findMany({

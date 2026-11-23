@@ -297,15 +297,18 @@ export async function getFamilyFileAccess(
   fileId: string,
   userId: string
 ): Promise<FamilyResourceAccess | null> {
-  const file = await prisma.file.findUnique({
-    where: { id: fileId },
-    select: {
-      id: true,
-      familyId: true,
-      folderId: true,
-    },
-  })
-
+const file = await prisma.file.findFirst({
+  where: {
+    id: fileId,
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+  select: {
+    id: true,
+    familyId: true,
+    folderId: true,
+  },
+})
   if (!file) return null
 
   const ancestors = file.folderId
@@ -455,13 +458,17 @@ export async function getDirectFileAccess(
 ): Promise<DirectResourceAccess | null> {
   if (!(await isActiveUser(userId))) return null
 
-  const file = await prisma.file.findUnique({
-    where: { id: fileId },
-    select: {
-      id: true,
-      folderId: true,
-    },
-  })
+const file = await prisma.file.findFirst({
+  where: {
+    id: fileId,
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+  select: {
+    id: true,
+    folderId: true,
+  },
+})
 
   if (!file) return null
 

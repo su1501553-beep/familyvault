@@ -315,7 +315,7 @@ export default function AdminSupportPage() {
               </div>
 
               <div>
-                <p className="text-sm text-muted mb-2">User's message</p>
+                <p className="text-sm text-muted mb-2">User&apos;s message</p>
                 <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 text-sm whitespace-pre-wrap">
                   {selected.message}
                 </div>

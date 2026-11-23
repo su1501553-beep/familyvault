@@ -131,7 +131,7 @@ export default function FeaturesPage() {
       <section className="section-padding bg-gradient-to-r from-primary-600 to-navy-700">
         <div className="container-custom text-center space-y-6">
           <h2 className="text-3xl font-bold text-white">Ready to Get Started?</h2>
-          <p className="text-primary-100">Create your account and start organizing your family's digital world today.</p>
+        <p className="text-primary-100">Create your account and start organizing your family&apos;s digital world today.</p>
           <Link
             href="/register"
             className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-primary-700 font-bold rounded-xl hover:bg-primary-50 transition-all shadow-lg"

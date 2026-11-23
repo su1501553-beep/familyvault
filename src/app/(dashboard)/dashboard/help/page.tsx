@@ -462,7 +462,7 @@ export default function HelpPage() {
             </div>
 
             <p className="text-sm leading-6 text-muted">
-              Use FamilyVault's Supabase Storage integration as an alternative
+             Use FamilyVault&apos;s Supabase Storage integration as an alternative
               storage provider.
             </p>
 
@@ -866,7 +866,7 @@ export default function HelpPage() {
                 </div>
               ) : inquiries.length === 0 ? (
                 <p className="py-5 text-center text-sm text-muted">
-                  You haven't submitted any support requests yet.
+                  You haven&apos;t submitted any support requests yet.
                 </p>
               ) : (
                 <div className="space-y-3">

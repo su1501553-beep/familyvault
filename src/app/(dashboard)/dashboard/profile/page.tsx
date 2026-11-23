@@ -1,6 +1,6 @@
 
 'use client'
-
+/* eslint-disable @next/next/no-img-element -- Dynamic avatar URLs, Google profile images, and generated QR data URLs are intentionally rendered with native img elements. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -875,7 +875,7 @@ export default function ProfilePage() {
                             Your account is protected
                           </p>
                           <p className="text-xs text-green-700 dark:text-green-400 mt-1">
-                            You'll need an authenticator code when signing in.
+                           You&apos;ll need an authenticator code when signing in.
                           </p>
                         </div>
                       </div>
@@ -1020,7 +1020,7 @@ export default function ProfilePage() {
                             </div>
 
                             <p className="text-xs text-blue-800 dark:text-blue-300">
-                              Can't scan the QR code? Choose the manual setup option in your authenticator app.
+                             Can&apos;t scan the QR code? Choose the manual setup option in your authenticator app.
                             </p>
 
                             <div className="space-y-1">

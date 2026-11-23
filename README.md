@@ -71,7 +71,7 @@ npm run dev
 npx prisma studio
 ```
 
-Open https://familyvault-psi.vercel.app. Leave `EMAIL_PROVIDER` blank while developing: verification and password-reset emails are printed to the server terminal, including their links. File uploads require an S3-compatible bucket, `S3_*` settings, and bucket CORS allowing `PUT` requests from `https://familyvault-psi.vercel.app`; the rest of the site can run without them.
+Open https://familyvault-wheat.vercel.app/. Leave `EMAIL_PROVIDER` blank while developing: verification and password-reset emails are printed to the server terminal, including their links. File uploads require an S3-compatible bucket, `S3_*` settings, and bucket CORS allowing `PUT` requests from `https://familyvault-wheat.vercel.app/`; the rest of the site can run without them.
 
 ---
 

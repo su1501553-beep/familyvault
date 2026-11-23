@@ -70,7 +70,7 @@ export default function Header() {
                 FamilyVault
               </span>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wide hidden sm:block">
-                Your Family's Digital Home
+               Your Family&apos;s Digital Home
               </span>
             </div>
           </Link>

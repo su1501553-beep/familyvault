@@ -1,6 +1,6 @@
 
 'use client'
-
+/* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from 'react'
 import {
   Users,
@@ -377,7 +377,7 @@ export default function FamilyPage() {
               <Users className="h-12 w-12 mx-auto text-slate-400" />
 
               <h2 className="font-bold text-lg text-slate-900 dark:text-white">
-                You don't belong to a family yet
+                You don&apos;t belong to a family yet
               </h2>
 
               <p className="text-sm text-muted max-w-md mx-auto">

@@ -22,16 +22,14 @@ model User {
   updatedAt                       DateTime                  @updatedAt
   lastLoginAt                     DateTime?
   twoFactorEnabled                Boolean                   @default(false)
-  twoFactorSecretEncrypted        String?                   @db.Text
-  twoFactorPendingSecretEncrypted String?                   @db.Text
   twoFactorEnabledAt              DateTime?
-  twoFactorRecoveryCodes          TwoFactorRecoveryCode[]
-  twoFactorLoginChallenges        TwoFactorLoginChallenge[]
+  twoFactorSecretEncrypted        String? @db.Text
+  twoFactorPendingSecretEncrypted String? @db.Text
+  supabaseAuthId                  String?                   @unique @db.Uuid
   accounts                        Account[]
   deletionRequests                AccountDeletion[]
   auditLogs                       AuditLog[]
   contactInquiries                ContactInquiry[]
-  supabaseAuthId String? @unique @db.Uuid
   emailVerifications              EmailVerification[]
   familiesOwned                   Family[]                  @relation("FamilyOwner")
   invitationsReceived             FamilyInvitation[]        @relation("InvitationReceiver")
@@ -40,13 +38,15 @@ model User {
   favorites                       Favorite[]
   files                           File[]
   folders                         Folder[]
+  googleDriveConnection           GoogleDriveConnection?
   notifications                   Notification[]
   passwordResets                  PasswordReset[]
   sessions                        Session[]
-  receivedShares                  Share[]                   @relation("ShareRecipient")
   sharesCreated                   Share[]                   @relation("ShareCreator")
+  receivedShares                  Share[]                   @relation("ShareRecipient")
+  twoFactorLoginChallenges        TwoFactorLoginChallenge[]
+  twoFactorRecoveryCodes          TwoFactorRecoveryCode[]
   settings                        UserSettings?
-  googleDriveConnection           GoogleDriveConnection?
 
   @@index([email])
   @@index([role])
@@ -54,22 +54,18 @@ model User {
 }
 
 model UserSettings {
-  id     String @id @default(cuid())
-  userId String @unique
-
-  theme          String  @default("system")
-  notifyShares   Boolean @default(true)
-  notifyUploads  Boolean @default(true)
-  notifyFamily   Boolean @default(true)
-  notifyStorage  Boolean @default(true)
-  notifySecurity Boolean @default(true)
-
+  id              String          @id @default(cuid())
+  userId          String          @unique
+  theme           String          @default("system")
+  notifyUploads   Boolean         @default(true)
+  notifyFamily    Boolean         @default(true)
+  notifyStorage   Boolean         @default(true)
+  notifySecurity  Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
   storageProvider StorageProvider @default(GOOGLE_DRIVE)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifyShares    Boolean         @default(true)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -79,10 +75,9 @@ model Account {
   userId            String
   provider          String
   providerAccountId String
-  accessToken       String   @db.Text
+  accessToken String @db.Text
   createdAt         DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
   @@index([userId])
@@ -156,7 +151,6 @@ model File {
   mimeType          String
   size              BigInt
   storageKey        String          @unique
-  storageProvider   StorageProvider @default(SUPABASE)
   userId            String
   folderId          String?
   familyId          String?
@@ -168,11 +162,11 @@ model File {
   thumbnailKey      String?
   metadata          Json?
   trashedAt         DateTime?
-  deletionStartedAt DateTime?
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   uploadCompletedAt DateTime?
-
+  storageProvider   StorageProvider @default(SUPABASE)
+  deletionStartedAt DateTime?
   favorites         Favorite[]
   family            Family?         @relation(fields: [familyId], references: [id])
   folder            Folder?         @relation(fields: [folderId], references: [id])
@@ -268,7 +262,6 @@ model FamilyInvitation {
 model Share {
   id          String          @id @default(cuid())
   createdBy   String
-  recipientId String?
   fileId      String?
   folderId    String?
   familyId    String?
@@ -276,12 +269,12 @@ model Share {
   token       String?         @unique
   expiresAt   DateTime?
   createdAt   DateTime        @default(now())
-
-  creator   User    @relation("ShareCreator", fields: [createdBy], references: [id])
-  recipient User?   @relation("ShareRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
-  family    Family? @relation(fields: [familyId], references: [id], onDelete: Cascade)
-  file      File?   @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  folder    Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  recipientId String?
+  creator     User            @relation("ShareCreator", fields: [createdBy], references: [id])
+  family      Family?         @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  file        File?           @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  folder      Folder?         @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  recipient   User?           @relation("ShareRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([createdBy])
   @@index([recipientId])
@@ -316,10 +309,10 @@ model ContactInquiry {
   category  String
   message   String
   status    InquiryStatus @default(OPEN)
-  isRead    Boolean       @default(false)
   adminNote String?
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  isRead    Boolean       @default(false)
   user      User?         @relation(fields: [userId], references: [id])
 
   @@index([status])
@@ -371,6 +364,48 @@ model SiteSettings {
   updatedAt         DateTime @updatedAt
 }
 
+model GoogleDriveConnection {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  googleUserId          String
+  googleEmail           String
+  encryptedRefreshToken String @db.Text
+  scopes                String[] @default([])
+  connectedAt           DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  googlePictureUrl      String?
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([googleUserId])
+  @@index([googleEmail])
+}
+
+model TwoFactorRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash String @db.Text
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model TwoFactorLoginChallenge {
+  id        String     @id @default(cuid())
+  userId    String
+  tokenHash String     @unique
+  portal    AuthPortal @default(USER)
+  remember  Boolean    @default(false)
+  attempts  Int        @default(0)
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 enum Role {
   USER
   ADMIN
@@ -400,8 +435,8 @@ enum SharePermission {
 enum FileStatus {
   ACTIVE
   TRASHED
-  DELETING
   DELETED
+  DELETING
 }
 
 enum NotificationType {
@@ -429,54 +464,6 @@ enum InquiryStatus {
 enum StorageProvider {
   SUPABASE
   GOOGLE_DRIVE
-}
-
-model GoogleDriveConnection {
-  id     String @id @default(cuid())
-  userId String @unique
-
-  googleUserId     String
-  googleEmail      String
-  googlePictureUrl String?
-
-  encryptedRefreshToken String   @db.Text
-  scopes                String[] @default([])
-
-  connectedAt DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([googleUserId])
-  @@index([googleEmail])
-}
-
-model TwoFactorRecoveryCode {
-  id        String    @id @default(cuid())
-  userId    String
-  codeHash  String    @db.Text
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
-model TwoFactorLoginChallenge {
-  id        String     @id @default(cuid())
-  userId    String
-  tokenHash String     @unique
-  portal    AuthPortal @default(USER)
-  remember  Boolean    @default(false)
-  attempts  Int        @default(0)
-  expiresAt DateTime
-  createdAt DateTime   @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([expiresAt])
 }
 
 enum AuthPortal {

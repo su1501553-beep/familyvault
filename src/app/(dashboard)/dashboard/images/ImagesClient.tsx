@@ -1,6 +1,6 @@
 
 'use client'
-
+/* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from 'react'
 import {
   Image as ImageIcon,

@@ -150,8 +150,8 @@ export default function PublicShareClient({
     return () => controller.abort()
   }, [loadShare])
 
-  const folders = data?.folders ?? []
-  const files = data?.files ?? []
+const folders = useMemo(() => data?.folders ?? [], [data?.folders])
+const files = useMemo(() => data?.files ?? [], [data?.files])
 
   const currentFolder = useMemo(
     () => folders.find((folder) => folder.id === currentFolderId),

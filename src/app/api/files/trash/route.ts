@@ -70,14 +70,15 @@ export async function DELETE(_req: NextRequest) {
           in: ['TRASHED', 'DELETING'],
         },
       },
-      select: {
-        id: true,
-        storageKey: true,
-        storageProvider: true,
-        size: true,
-        status: true,
-        deletionStartedAt: true,
-      },
+select: {
+  id: true,
+  storageKey: true,
+  storageProvider: true,
+  size: true,
+  status: true,
+  deletionStartedAt: true,
+  uploadCompletedAt: true,
+},
     })
 
     let deletedCount = 0
@@ -94,11 +95,11 @@ export async function DELETE(_req: NextRequest) {
           claimAt = new Date()
 
           const claimed = await prisma.file.updateMany({
-            where: {
-              id: file.id,
-              userId: user.id,
-              status: 'TRASHED',
-            },
+where: {
+  userId: user.id,
+  status: 'TRASHED',
+  uploadCompletedAt: { not: null },
+},
             data: {
               status: 'DELETING',
               deletionStartedAt: claimAt,
@@ -187,16 +188,18 @@ export async function DELETE(_req: NextRequest) {
               return false
             }
 
-            await tx.user.update({
-              where: {
-                id: user.id,
-              },
-              data: {
-                storageUsed: {
-                  decrement: file.size,
-                },
-              },
-            })
+if (file.uploadCompletedAt) {
+  await tx.user.update({
+    where: {
+      id: user.id,
+    },
+    data: {
+      storageUsed: {
+        decrement: file.size,
+      },
+    },
+  })
+}
 
             return true
           }

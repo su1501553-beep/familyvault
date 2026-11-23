@@ -118,7 +118,7 @@ export default function FAQPage() {
         <div className="container-custom max-w-3xl mx-auto space-y-10">
           {filtered.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-muted">No results found for "{search}".</p>
+              <p className="text-muted">No results found for &quot;{search}&quot;.</p>
               <Link href="/contact" className="btn-primary inline-flex mt-4">
                 <Mail className="h-4 w-4" />
                 Ask a Question

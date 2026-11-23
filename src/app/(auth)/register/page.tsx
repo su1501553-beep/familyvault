@@ -147,14 +147,14 @@ function RegisterForm() {
             Create your account
           </h1>
           <p className="text-muted text-sm mt-1">
-            Start organizing your family's digital world
+            Start organizing your family&apos;s digital world
           </p>
         </div>
 
         {invitationToken && (
           <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
             <p className="text-sm text-blue-800 dark:text-blue-300">
-              You've been invited to join a FamilyVault family. Create your
+             You&apos;ve been invited to join a FamilyVault family. Create your
               account using the email address that received the invitation.
             </p>
           </div>

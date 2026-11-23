@@ -118,23 +118,28 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      // Verify uploaded size when metadata is available.
-      const metadataSize = uploadedObject.metadata?.size
+ // Require valid uploaded size metadata.
+const metadataSize = uploadedObject.metadata?.size
 
-      if (metadataSize !== undefined && metadataSize !== null) {
-        const actualSize = Number(metadataSize)
+if (metadataSize === undefined || metadataSize === null) {
+  return jsonError(
+    'Supabase did not return the uploaded file size.',
+    502
+  )
+}
 
-        if (
-          !Number.isSafeInteger(actualSize) ||
-          actualSize < 0 ||
-          BigInt(actualSize) !== file.size
-        ) {
-          return jsonError(
-            'Uploaded file size does not match the expected size.',
-            409
-          )
-        }
-      }
+const actualSize = Number(metadataSize)
+
+if (
+  !Number.isSafeInteger(actualSize) ||
+  actualSize < 0 ||
+  BigInt(actualSize) !== file.size
+) {
+  return jsonError(
+    'Uploaded file size does not match the expected size.',
+    409
+  )
+}
     } else if (file.storageProvider === 'GOOGLE_DRIVE') {
       let driveFile
 
@@ -162,28 +167,33 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      if (
-        driveFile.size !== undefined &&
-        driveFile.size !== null
-      ) {
-        let actualSize: bigint
+    if (
+  driveFile.size === undefined ||
+  driveFile.size === null
+) {
+  return jsonError(
+    'Google Drive did not return the uploaded file size.',
+    502
+  )
+}
 
-        try {
-          actualSize = BigInt(driveFile.size)
-        } catch {
-          return jsonError(
-            'Google Drive returned invalid file metadata.',
-            502
-          )
-        }
+let actualSize: bigint
 
-        if (actualSize !== file.size) {
-          return jsonError(
-            'Google Drive file size does not match the uploaded file.',
-            409
-          )
-        }
-      }
+try {
+  actualSize = BigInt(driveFile.size)
+} catch {
+  return jsonError(
+    'Google Drive returned invalid file metadata.',
+    502
+  )
+}
+
+if (actualSize !== file.size) {
+  return jsonError(
+    'Google Drive file size does not match the uploaded file.',
+    409
+  )
+}
     } else {
       return jsonError(
         'Unsupported storage provider.',

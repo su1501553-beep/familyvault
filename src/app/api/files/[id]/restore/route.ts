@@ -24,11 +24,12 @@ export async function POST(
 
     // Only the original owner can restore their file.
     const result = await prisma.file.updateMany({
-      where: {
-        id,
-        userId: user.id,
-        status: 'TRASHED',
-      },
+where: {
+  id,
+  userId: user.id,
+  status: 'TRASHED',
+  uploadCompletedAt: { not: null },
+},
 data: {
   status: 'ACTIVE',
   trashedAt: null,

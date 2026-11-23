@@ -35,11 +35,12 @@ export async function GET() {
       where: {
         userId: user.id,
         fileId: { not: null },
-        file: {
-          is: {
-            status: 'ACTIVE',
-          },
-        },
+file: {
+  is: {
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+},
       },
       include: {
         file: true,
@@ -86,6 +87,7 @@ export async function POST(req: NextRequest) {
         id: fileId,
         userId: user.id,
         status: 'ACTIVE',
+        uploadCompletedAt: { not: null },
       },
     })
 

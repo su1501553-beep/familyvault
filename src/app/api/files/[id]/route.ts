@@ -36,9 +36,14 @@ export async function GET(
     const user = await requireAuth()
     const { id } = await params
 
-    const file = await prisma.file.findFirst({
-      where: { id, userId: user.id },
-    })
+const file = await prisma.file.findFirst({
+  where: {
+    id,
+    userId: user.id,
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+})
 
     if (!file) {
       return NextResponse.json(
@@ -74,9 +79,13 @@ export async function PATCH(
     const user = await requireAuth()
     const { id } = await params
 
-    const file = await prisma.file.findFirst({
-      where: { id, userId: user.id },
-    })
+const file = await prisma.file.findFirst({
+  where: {
+    id,
+    userId: user.id,
+    uploadCompletedAt: { not: null },
+  },
+})
 
     if (!file) {
       return NextResponse.json(
@@ -174,14 +183,15 @@ export async function PATCH(
       )
     }
 
-    const updatedCount = await prisma.file.updateMany({
-      where: {
-        id,
-        userId: user.id,
-        status: 'ACTIVE',
-      },
-      data: updateData,
-    })
+const updatedCount = await prisma.file.updateMany({
+  where: {
+    id,
+    userId: user.id,
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+  data: updateData,
+})
 
     if (updatedCount.count !== 1) {
       return NextResponse.json(
@@ -425,16 +435,16 @@ export async function DELETE(
           },
         })
 
-        if (result.count === 1) {
-          await tx.user.update({
-            where: { id: user.id },
-            data: {
-              storageUsed: {
-                decrement: file.size,
-              },
-            },
-          })
-        }
+if (result.count === 1 && file.uploadCompletedAt) {
+  await tx.user.update({
+    where: { id: user.id },
+    data: {
+      storageUsed: {
+        decrement: file.size,
+      },
+    },
+  })
+}
 
         return result.count
       }

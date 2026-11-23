@@ -12,7 +12,7 @@ export default function MaintenancePage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Under Maintenance</h1>
-          <p className="text-muted">FamilyVault is currently undergoing scheduled maintenance. We'll be back shortly.</p>
+         <p className="text-muted">FamilyVault is currently undergoing scheduled maintenance. We&apos;ll be back shortly.</p>
         </div>
         <div className="card bg-slate-50 dark:bg-slate-800 text-left space-y-2">
           <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">

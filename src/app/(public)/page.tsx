@@ -614,7 +614,7 @@ export default function HomePage() {
                   Changing your selected provider affects future uploads only. Existing files
                   remain in the provider where they were originally stored. FamilyVault does
                   not automatically move existing files when you change this setting.
-                  Your account's storage usage is managed through FamilyVault.
+                 Your account&apos;s storage usage is managed through FamilyVault.
                 </p>
               </div>
             </div>
@@ -629,7 +629,7 @@ export default function HomePage() {
             <h2 className="heading-lg mb-4">Supported File Categories</h2>
             <p className="text-muted">
               FamilyVault supports a range of file categories. Actual formats and upload
-              restrictions depend on the application's supported file types and upload policy.
+             restrictions depend on the application&apos;s supported file types and upload policy.
             </p>
           </div>
 
@@ -693,7 +693,7 @@ export default function HomePage() {
         <div className="container-custom">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mb-4">
-              Beginner's Guide
+              Beginner&apos;s Guide
             </div>
             <h2 className="heading-lg mb-4">How to Use FamilyVault</h2>
             <p className="text-muted leading-relaxed">

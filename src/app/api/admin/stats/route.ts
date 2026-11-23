@@ -49,21 +49,23 @@ export async function GET() {
       }),
 
       // Active files.
-      prisma.file.count({
-        where: {
-          status: 'ACTIVE',
-        },
-      }),
+prisma.file.count({
+  where: {
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+}),
 
       // Total storage used by active files.
-      prisma.file.aggregate({
-        where: {
-          status: 'ACTIVE',
-        },
-        _sum: {
-          size: true,
-        },
-      }),
+prisma.file.aggregate({
+  where: {
+    status: 'ACTIVE',
+    uploadCompletedAt: { not: null },
+  },
+  _sum: {
+    size: true,
+  },
+}),
 
       // Latest 10 registered users.
       prisma.user.findMany({

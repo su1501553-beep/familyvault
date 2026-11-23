@@ -112,11 +112,11 @@ export default async function DashboardPage() {
 
   // Active files owned by the current user.
   // Includes files stored in Supabase and Google Drive.
-  const activeFiles = {
-    userId: user.id,
-    status: 'ACTIVE' as const,
-  }
-
+const activeFiles = {
+  userId: user.id,
+  status: 'ACTIVE' as const,
+  uploadCompletedAt: { not: null },
+}
   // Only Supabase files count toward the FamilyVault storage quota.
   const supabaseFiles = {
     ...activeFiles,
@@ -157,11 +157,17 @@ export default async function DashboardPage() {
       },
     }),
 
-    prisma.favorite.count({
-      where: {
-        userId: user.id,
+prisma.favorite.count({
+  where: {
+    userId: user.id,
+    file: {
+      is: {
+        status: 'ACTIVE',
+        uploadCompletedAt: { not: null },
       },
-    }),
+    },
+  },
+}),
 
     prisma.file.count({
       where: {

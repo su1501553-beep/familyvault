@@ -344,11 +344,12 @@ export async function POST(req: NextRequest) {
     // Validate file ownership and status.
     if (fileId) {
       const file = await prisma.file.findFirst({
-        where: {
-          id: fileId,
-          userId: user.id,
-          status: 'ACTIVE',
-        },
+where: {
+  id: fileId,
+  userId: user.id,
+  status: 'ACTIVE',
+  uploadCompletedAt: { not: null },
+},
         select: {
           id: true,
           folderId: true,

@@ -49,10 +49,11 @@ export async function GET() {
     const user = await requireAuth()
 
     const files = await prisma.file.findMany({
-      where: {
-        userId: user.id,
-        status: 'ACTIVE',
-      },
+where: {
+  userId: user.id,
+  status: 'ACTIVE',
+  uploadCompletedAt: { not: null },
+},
       orderBy: {
         updatedAt: 'desc',
       },

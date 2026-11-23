@@ -8,7 +8,7 @@ export default function NotFound() {
         <div className="text-8xl font-black text-gradient select-none">404</div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Page Not Found</h1>
-          <p className="text-muted">The page you're looking for doesn't exist or has been moved.</p>
+         <p className="text-muted">The page you&apos;re looking for doesn&apos;t exist or has been moved.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href="/" className="btn-primary">

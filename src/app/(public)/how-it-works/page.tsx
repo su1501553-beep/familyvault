@@ -59,7 +59,7 @@ export default function HowItWorksPage() {
         <div className="container-custom text-center max-w-3xl mx-auto space-y-5">
           <h1 className="heading-xl">How <span className="text-gradient">FamilyVault</span> Works</h1>
           <p className="text-muted text-lg">
-            From registration to organized family sharing — here's everything you need to know.
+           From registration to organized family sharing — here&apos;s everything you need to know.
           </p>
         </div>
       </section>
