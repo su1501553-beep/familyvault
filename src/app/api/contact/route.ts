@@ -97,7 +97,33 @@ export async function POST(req: NextRequest) {
         createdAt: true,
       },
     })
+// Notify all administrators about the new inquiry.
+try {
+  const admins = await prisma.user.findMany({
+    where: {
+      role: {
+        in: ['ADMIN', 'SUPER_ADMIN'],
+      },
+    },
+    select: {
+      id: true,
+    },
+  })
 
+  if (admins.length > 0) {
+    await prisma.notification.createMany({
+      data: admins.map(admin => ({
+        userId: admin.id,
+        type: 'GENERAL',
+        title: 'New Support Inquiry',
+        message: `${parsed.data.fullName} submitted a new inquiry: ${parsed.data.subject}`,
+        link: '/admin/support',
+      })),
+    })
+  }
+} catch (notificationError) {
+  console.error('[contact notification]', notificationError)
+}
     return NextResponse.json(
       {
         success: true,
@@ -115,3 +141,5 @@ export async function POST(req: NextRequest) {
     )
   }
 }
+
+

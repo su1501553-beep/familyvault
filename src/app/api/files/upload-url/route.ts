@@ -105,6 +105,23 @@ export async function POST(req: NextRequest) {
       return jsonError('Invalid content type.', 400)
     }
 
+    // Enforce administrator-approved file types.
+const siteSettings = await prisma.siteSettings.findFirst({
+  select: {
+    allowedMimeTypes: true,
+  },
+})
+
+if (
+  !siteSettings ||
+  !siteSettings.allowedMimeTypes.includes(normalizedContentType)
+) {
+  return jsonError(
+    'This file type is not allowed by the administrator.',
+    415
+  )
+}
+
     let targetFamilyId: string | null = null
 
     // Verify destination folder and permissions.

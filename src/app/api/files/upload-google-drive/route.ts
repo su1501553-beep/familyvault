@@ -125,7 +125,22 @@ if (selectedProvider !== 'GOOGLE_DRIVE') {
     ) {
       return jsonError('Invalid content type.', 400)
     }
+// Enforce administrator-approved file types.
+const siteSettings = await prisma.siteSettings.findFirst({
+  select: {
+    allowedMimeTypes: true,
+  },
+})
 
+if (
+  !siteSettings ||
+  !siteSettings.allowedMimeTypes.includes(contentType)
+) {
+  return jsonError(
+    'This file type is not allowed by the administrator.',
+    415
+  )
+}
     // 6. Verify folder permissions.
     let targetFamilyId: string | null = null
 

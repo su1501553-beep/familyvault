@@ -172,48 +172,54 @@ export default function AdminPage() {
 
   const statCards = stats
     ? [
-        {
-          label: 'Total Users',
-          value: numberFormat.format(stats.totalUsers),
-          icon: Users,
-          color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
-          detail: `${numberFormat.format(stats.verifiedUsers)} verified`,
-        },
-        {
-          label: 'Active Users',
-          value: numberFormat.format(stats.activeUsers),
-          icon: CheckCircle,
-          color: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
-          detail: `${stats.totalUsers ? Math.round((stats.activeUsers / stats.totalUsers) * 100) : 0}% of users`,
-        },
-        {
-          label: 'Total Files',
-          value: numberFormat.format(stats.totalFiles),
-          icon: FileText,
-          color: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400',
-          detail: 'Active files',
-        },
-        {
-          label: 'Storage Used',
-          value: formatStorage(stats.totalStorageUsed),
-          icon: HardDrive,
-          color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400',
-          detail: 'Recorded file sizes',
-        },
-        {
-          label: 'Suspended',
-          value: numberFormat.format(stats.suspendedUsers),
-          icon: XCircle,
-          color: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
-          detail: 'Inactive accounts',
-        },
-        {
-          label: 'Open Inquiries',
-          value: numberFormat.format(stats.openInquiries),
-          icon: MessageSquare,
-          color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400',
-          detail: 'Awaiting response',
-        },
+{
+  label: 'Total Users',
+  value: numberFormat.format(stats.totalUsers),
+  icon: Users,
+  color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
+  detail: `${numberFormat.format(stats.verifiedUsers)} verified`,
+  href: '/admin/users',
+},
+{
+  label: 'Active Users',
+  value: numberFormat.format(stats.activeUsers),
+  icon: CheckCircle,
+  color: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
+  detail: `${stats.totalUsers ? Math.round((stats.activeUsers / stats.totalUsers) * 100) : 0}% of users`,
+  href: '/admin/users',
+},
+{
+  label: 'Total Files',
+  value: numberFormat.format(stats.totalFiles),
+  icon: FileText,
+  color: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400',
+  detail: 'Active files',
+  href: '/admin/storage',
+},
+{
+  label: 'Storage Used',
+  value: formatStorage(stats.totalStorageUsed),
+  icon: HardDrive,
+  color: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400',
+  detail: 'Recorded file sizes',
+  href: '/admin/storage',
+},
+{
+  label: 'Suspended',
+  value: numberFormat.format(stats.suspendedUsers),
+  icon: XCircle,
+  color: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400',
+  detail: 'Inactive accounts',
+  href: '/admin/users',
+},
+{
+  label: 'Open Inquiries',
+  value: numberFormat.format(stats.openInquiries),
+  icon: MessageSquare,
+  color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400',
+  detail: 'Awaiting response',
+  href: '/admin/support',
+},
       ]
     : []
 
@@ -302,29 +308,45 @@ export default function AdminPage() {
         </div>
       ) : stats ? (
         <>
-          {/* Statistics cards */}
+         {/* Statistics cards */}
 <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
   {statCards.map(
-    ({ label, value, icon: Icon, color, detail }, index) => (
+    ({ label, value, icon: Icon, color, detail, href }, index) => (
       <FadeIn key={label} delay={index * 0.07}>
         <HoverCard>
-          <div className="card h-full">
-            <div
-              className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${color}`}
-            >
-              <Icon className="h-4.5 w-4.5" />
+          <Link
+            href={href}
+            aria-label={`View ${label}`}
+            className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          >
+            <div className="card h-full cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-700">
+              <div
+                className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${color}`}
+              >
+                <Icon className="h-4.5 w-4.5" />
+              </div>
+
+              <p className="text-xl font-bold text-slate-900 dark:text-white">
+                {value}
+              </p>
+
+              <p className="text-xs text-muted">{label}</p>
+
+              <p className="mt-0.5 text-xs text-slate-400">
+                {detail}
+              </p>
+
+              <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+                <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  View details
+                </span>
+
+                <span className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
             </div>
-
-            <p className="text-xl font-bold text-slate-900 dark:text-white">
-              {value}
-            </p>
-
-            <p className="text-xs text-muted">{label}</p>
-
-            <p className="mt-0.5 text-xs text-slate-400">
-              {detail}
-            </p>
-          </div>
+          </Link>
         </HoverCard>
       </FadeIn>
     )

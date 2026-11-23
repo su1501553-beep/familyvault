@@ -69,7 +69,24 @@ export async function POST(req: NextRequest) {
         message: 'Upload already completed.',
       })
     }
+// 3.1 Enforce the latest administrator-approved file types.
+const siteSettings = await prisma.siteSettings.findFirst({
+  select: {
+    allowedMimeTypes: true,
+  },
+})
 
+if (
+  !siteSettings ||
+  !siteSettings.allowedMimeTypes.includes(
+    file.mimeType.split(';')[0].trim().toLowerCase()
+  )
+) {
+  return jsonError(
+    'This file type is no longer allowed by the administrator.',
+    415
+  )
+}
     // 4. Verify the uploaded object.
     if (file.storageProvider === 'SUPABASE') {
       const parts = file.storageKey.split('/')

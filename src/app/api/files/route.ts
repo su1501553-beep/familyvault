@@ -42,30 +42,77 @@ function jsonError(message: string, status: number) {
     }
   )
 }
+// File category detection
+function getFileCategory(file: {
+  name: string
+  originalName: string
+  mimeType: string
+}) {
+  const filename = (file.originalName || file.name).toLowerCase()
+  const mime = (file.mimeType || '').toLowerCase()
+
+  if (/\.(zip|rar|7z|tar|gz|tgz|bz2|xz)$/i.test(filename)) {
+    return 'archives'
+  }
+
+  if (/\.(jpg|jpeg|png|gif|webp|svg|bmp|heic|heif|tif|tiff|ico)$/i.test(filename) || mime.startsWith('image/')) {
+    return 'images'
+  }
+
+  if (/\.(mp4|mov|avi|mkv|webm|mpeg|mpg|3gp|m4v|wmv)$/i.test(filename) || mime.startsWith('video/')) {
+    return 'videos'
+  }
+
+  if (/\.(mp3|wav|aac|m4a|flac|ogg|wma|opus|aiff)$/i.test(filename) || mime.startsWith('audio/')) {
+    return 'audio'
+  }
+
+  if (
+    /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf|csv|odt|ods|odp|md|json|xml|html|htm)$/i.test(filename) ||
+    mime.startsWith('text/') ||
+    /pdf|word|excel|spreadsheet|powerpoint|presentation|opendocument/i.test(mime)
+  ) {
+    return 'documents'
+  }
+
+  return 'other'
+}
 
 // GET: Retrieve the current user's active files.
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const user = await requireAuth()
 
+    const category = request.nextUrl.searchParams.get('category')?.toLowerCase()
+
     const files = await prisma.file.findMany({
-where: {
-  userId: user.id,
-  status: 'ACTIVE',
-  uploadCompletedAt: { not: null },
-},
+      where: {
+        userId: user.id,
+        status: 'ACTIVE',
+        uploadCompletedAt: { not: null },
+      },
       orderBy: {
         updatedAt: 'desc',
       },
     })
 
+    const filteredFiles =
+      category && category !== 'all'
+        ? files.filter((file) => {
+            const fileCategory = getFileCategory(file)
+
+            return fileCategory === category
+          })
+        : files
+
     return NextResponse.json(
       {
         success: true,
-        files: files.map((file) => ({
+        files: filteredFiles.map((file) => ({
           ...file,
           size: file.size.toString(),
         })),
+        total: filteredFiles.length,
       },
       {
         headers: {
@@ -86,7 +133,6 @@ where: {
     return jsonError('Could not load files.', 500)
   }
 }
-
 // POST: Prepare a file upload.
 export async function POST(req: NextRequest) {
   try {

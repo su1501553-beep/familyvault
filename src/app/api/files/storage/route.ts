@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
@@ -6,23 +7,31 @@ const CATEGORIES = [
   { label: 'Images', key: 'images', prefix: 'image/' },
   { label: 'Videos', key: 'videos', prefix: 'video/' },
   { label: 'Music', key: 'audio', prefix: 'audio/' },
-  { label: 'Documents', key: 'documents', prefixes: [
-    'application/pdf',
-    'application/msword',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument',
-    'application/vnd.oasis.opendocument',
-    'text/',
-  ] },
-  { label: 'Archives', key: 'archives', prefixes: [
-    'application/zip',
-    'application/x-zip',
-    'application/x-tar',
-    'application/gzip',
-    'application/x-7z',
-    'application/x-rar',
-    'application/vnd.rar',
-  ] },
+  {
+    label: 'Documents',
+    key: 'documents',
+    prefixes: [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument',
+      'application/vnd.oasis.opendocument',
+      'text/',
+    ],
+  },
+  {
+    label: 'Archives',
+    key: 'archives',
+    prefixes: [
+      'application/zip',
+      'application/x-zip',
+      'application/x-tar',
+      'application/gzip',
+      'application/x-7z',
+      'application/x-rar',
+      'application/vnd.rar',
+    ],
+  },
 ]
 
 export async function GET() {
@@ -33,37 +42,48 @@ export async function GET() {
       prisma.user.findUnique({
         where: { id: user.id },
         select: {
-          storageUsed: true,
           storageQuota: true,
         },
       }),
+
       prisma.file.groupBy({
         by: ['mimeType'],
- where: {
-  userId: user.id,
-  status: { in: ['ACTIVE', 'TRASHED'] },
-  uploadCompletedAt: { not: null },
-},
-        _sum: { size: true },
+        where: {
+          userId: user.id,
+          storageProvider: 'SUPABASE',
+          status: 'ACTIVE',
+          uploadCompletedAt: { not: null },
+        },
+        _sum: {
+          size: true,
+        },
       }),
     ])
 
     if (!account) {
-      return NextResponse.json({ error: 'User not found.' }, { status: 404 })
+      return NextResponse.json(
+        { error: 'User not found.' },
+        { status: 404 },
+      )
     }
 
-const totals: Record<string, bigint> = {
-  images: BigInt(0),
-  videos: BigInt(0),
-  audio: BigInt(0),
-  documents: BigInt(0),
-  archives: BigInt(0),
-  other: BigInt(0),
-}
+    const totals: Record<string, bigint> = {
+      images: BigInt(0),
+      videos: BigInt(0),
+      audio: BigInt(0),
+      documents: BigInt(0),
+      archives: BigInt(0),
+      other: BigInt(0),
+    }
+
+    let used = BigInt(0)
 
     for (const group of groupedFiles) {
       const mime = group.mimeType.toLowerCase()
-    const size = group._sum.size ?? BigInt(0)
+      const size = group._sum.size ?? BigInt(0)
+
+      // Total storage usage from actual Supabase file records.
+      used += size
 
       if (mime.startsWith('image/')) {
         totals.images += size
@@ -72,16 +92,22 @@ const totals: Record<string, bigint> = {
       } else if (mime.startsWith('audio/')) {
         totals.audio += size
       } else if (
-        CATEGORIES.find((category) =>
-          category.key === 'documents' &&
-          category.prefixes?.some((prefix) => mime.startsWith(prefix)),
+        CATEGORIES.find(
+          (category) =>
+            category.key === 'documents' &&
+            category.prefixes?.some((prefix) =>
+              mime.startsWith(prefix),
+            ),
         )
       ) {
         totals.documents += size
       } else if (
-        CATEGORIES.find((category) =>
-          category.key === 'archives' &&
-          category.prefixes?.some((prefix) => mime.startsWith(prefix)),
+        CATEGORIES.find(
+          (category) =>
+            category.key === 'archives' &&
+            category.prefixes?.some((prefix) =>
+              mime.startsWith(prefix),
+            ),
         )
       ) {
         totals.archives += size
@@ -90,35 +116,42 @@ const totals: Record<string, bigint> = {
       }
     }
 
-const used = account.storageUsed
-const quota = account.storageQuota
+    const quota = account.storageQuota
 
-const available = quota > used ? quota - used : BigInt(0)
+    const available =
+      quota > used ? quota - used : BigInt(0)
 
-const percentage =
-  quota > BigInt(0)
-    ? Math.min(
-        100,
-        Number((used * BigInt(10000)) / quota) / 100,
-      )
-    : 0
+    const percentage =
+      quota > BigInt(0)
+        ? Math.min(
+            100,
+            Number((used * BigInt(10000)) / quota) / 100,
+          )
+        : 0
 
-    return NextResponse.json({
-      storage: {
-        used: used.toString(),
-        quota: quota.toString(),
-        available: available.toString(),
-        percentage,
-        breakdown: {
-          images: totals.images.toString(),
-          videos: totals.videos.toString(),
-          documents: totals.documents.toString(),
-          audio: totals.audio.toString(),
-          archives: totals.archives.toString(),
-          other: totals.other.toString(),
+    return NextResponse.json(
+      {
+        storage: {
+          used: used.toString(),
+          quota: quota.toString(),
+          available: available.toString(),
+          percentage,
+          breakdown: {
+            images: totals.images.toString(),
+            videos: totals.videos.toString(),
+            documents: totals.documents.toString(),
+            audio: totals.audio.toString(),
+            archives: totals.archives.toString(),
+            other: totals.other.toString(),
+          },
         },
       },
-    })
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      },
+    )
   } catch (err) {
     if (err instanceof Error && err.message === 'UNAUTHORIZED') {
       return NextResponse.json(

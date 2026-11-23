@@ -11,7 +11,53 @@ type SettingsData = {
   allowedMimeTypes: string[]
 }
 
-const defaultTypes = ['image/jpeg', 'image/png', 'application/pdf']
+const fileTypeGroups = {
+  Images: [
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+  ],
+  Documents: [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain',
+    'application/rtf',
+  ],
+  Spreadsheets: [
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/csv',
+  ],
+  Presentations: [
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ],
+  Videos: [
+    'video/mp4',
+    'video/quicktime',
+    'video/x-msvideo',
+    'video/x-matroska',
+    'video/webm',
+  ],
+  Audio: [
+    'audio/mpeg',
+    'audio/wav',
+    'audio/aac',
+    'audio/mp4',
+    'audio/ogg',
+  ],
+  Archives: [
+    'application/zip',
+    'application/vnd.rar',
+    'application/x-7z-compressed',
+    'application/x-tar',
+    'application/gzip',
+  ],
+}
+
+const defaultTypes = Object.values(fileTypeGroups).flat()
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SettingsData>({
@@ -115,32 +161,45 @@ export default function AdminSettingsPage() {
           />
         </label>
 
-        <div className="space-y-2">
-          <span className="font-medium">Allowed file types</span>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[
-              'image/jpeg',
-              'image/png',
-              'image/gif',
-              'application/pdf',
-              'video/mp4',
-            ].map(type => (
-              <label key={type} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={settings.allowedMimeTypes.includes(type)}
-                  onChange={e => {
-                    const types = e.target.checked
-                      ? [...settings.allowedMimeTypes, type]
-                      : settings.allowedMimeTypes.filter(item => item !== type)
-                    setSettings({ ...settings, allowedMimeTypes: types })
-                  }}
-                />
-                {type}
-              </label>
-            ))}
-          </div>
-        </div>
+<div className="space-y-4">
+  <div>
+    <h3 className="font-medium">Allowed file types</h3>
+    <p className="text-sm text-slate-500">
+      Select the file formats users are allowed to upload.
+    </p>
+  </div>
+
+  {Object.entries(fileTypeGroups).map(([category, types]) => (
+    <div key={category} className="space-y-2">
+      <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+        {category}
+      </h4>
+
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {types.map(type => (
+          <label key={type} className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={settings.allowedMimeTypes.includes(type)}
+              onChange={e => {
+                const updatedTypes = e.target.checked
+                  ? [...settings.allowedMimeTypes, type]
+                  : settings.allowedMimeTypes.filter(item => item !== type)
+
+                setSettings({
+                  ...settings,
+                  allowedMimeTypes: updatedTypes,
+                })
+              }}
+              className="mt-1"
+            />
+            <span className="break-all">{type}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
 
         <button
           onClick={saveSettings}

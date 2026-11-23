@@ -18,10 +18,83 @@ export async function GET() {
     await requireAdmin()
 
     let settings = await prisma.siteSettings.findFirst()
+if (settings && settings.allowedMimeTypes.length === 0) {
+  settings = await prisma.siteSettings.update({
+    where: { id: settings.id },
+    data: {
+      allowedMimeTypes: [
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/webp',
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'text/plain',
+        'application/rtf',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'text/csv',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'video/mp4',
+        'video/quicktime',
+        'video/x-msvideo',
+        'video/x-matroska',
+        'video/webm',
+        'audio/mpeg',
+        'audio/wav',
+        'audio/aac',
+        'audio/mp4',
+        'audio/ogg',
+        'application/zip',
+        'application/vnd.rar',
+        'application/x-7z-compressed',
+        'application/x-tar',
+        'application/gzip',
+      ],
+    },
+  })
+}
+if (!settings) {
+  const defaultAllowedMimeTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain',
+    'application/rtf',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/csv',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'video/mp4',
+    'video/quicktime',
+    'video/x-msvideo',
+    'video/x-matroska',
+    'video/webm',
+    'audio/mpeg',
+    'audio/wav',
+    'audio/aac',
+    'audio/mp4',
+    'audio/ogg',
+    'application/zip',
+    'application/vnd.rar',
+    'application/x-7z-compressed',
+    'application/x-tar',
+    'application/gzip',
+  ]
 
-    if (!settings) {
-      settings = await prisma.siteSettings.create({ data: {} })
-    }
+  settings = await prisma.siteSettings.create({
+    data: {
+      allowedMimeTypes: defaultAllowedMimeTypes,
+    },
+  })
+}
 
     return NextResponse.json({
       settings: {
