@@ -50,10 +50,10 @@ export async function GET() {
         by: ['mimeType'],
         where: {
           userId: user.id,
-          storageProvider: 'SUPABASE',
           status: 'ACTIVE',
           uploadCompletedAt: { not: null },
         },
+
         _sum: {
           size: true,
         },
@@ -82,7 +82,7 @@ export async function GET() {
       const mime = group.mimeType.toLowerCase()
       const size = group._sum.size ?? BigInt(0)
 
-      // Total storage usage from actual Supabase file records.
+      // Total storage usage from actual file records across all providers.
       used += size
 
       if (mime.startsWith('image/')) {

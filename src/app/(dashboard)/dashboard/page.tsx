@@ -112,17 +112,13 @@ export default async function DashboardPage() {
 
   // Active files owned by the current user.
   // Includes files stored in Supabase and Google Drive.
-const activeFiles = {
-  userId: user.id,
-  status: 'ACTIVE' as const,
-  uploadCompletedAt: { not: null },
-}
-  // Only Supabase files count toward the FamilyVault storage quota.
-  const supabaseFiles = {
-    ...activeFiles,
-    storageProvider: 'SUPABASE' as const,
+  const activeFiles = {
+    userId: user.id,
+    status: 'ACTIVE' as const,
+    uploadCompletedAt: { not: null },
   }
 
+  // All completed active files count toward the FamilyVault storage quota.
   const [
     totalFiles,
     folderCount,
@@ -223,7 +219,7 @@ prisma.favorite.count({
     }),
 
     prisma.file.aggregate({
-      where: supabaseFiles,
+      where: activeFiles,
       _sum: {
         size: true,
       },
@@ -261,8 +257,7 @@ prisma.favorite.count({
       take: 4,
     }),
   ])
-
-  // Calculate actual Supabase storage usage.
+// Calculate total storage usage across all providers.
   const storageUsed = storageAggregate._sum.size ?? BigInt(0)
   const storageQuota = user.storageQuota
 
@@ -502,10 +497,9 @@ prisma.favorite.count({
                   />
                 </div>
 
-                <p className="text-xs text-muted">
-                  {storagePercent}% of your FamilyVault storage quota used.
-                  Google Drive files are excluded from this quota.
-                </p>
+<p className="text-xs text-muted">
+  {storagePercent}% of your FamilyVault storage quota used.
+</p>
               </div>
 
               {/* Quick Access */}

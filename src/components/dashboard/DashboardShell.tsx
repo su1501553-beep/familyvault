@@ -9,7 +9,7 @@ import AdminSidebar from './AdminSidebar'
 import DashboardSidebar from './DashboardSidebar'
 import AdminHeader from './AdminHeader'
 import DashboardHeader from './DashboardHeader'
-
+import FamilyVaultAssistant from './FamilyVaultAssistant'
 export interface DashboardUser {
   id: string
   name: string
@@ -249,6 +249,11 @@ export default function DashboardShell({
           {children}
         </main>
       </div>
+
+      {/* FamilyVault AI Assistant - Regular users only */}
+      {!admin && currentUser && (
+        <FamilyVaultAssistant />
+      )}
     </div>
   )
 }
