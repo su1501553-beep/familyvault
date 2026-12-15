@@ -193,10 +193,14 @@ if (maintenance) return maintenance
       user.id,
       profile.avatarUrl
     )
+    const googleSignInLinked = Boolean(await prisma.account.findFirst({
+      where: { userId: user.id, provider: 'google' },
+      select: { id: true },
+    }))
 
     return NextResponse.json({
       success: true,
-      user: serializeProfile(profile, avatarUrl),
+      user: { ...serializeProfile(profile, avatarUrl), googleSignInLinked },
     })
   } catch (error) {
     if (isUnauthorized(error)) {

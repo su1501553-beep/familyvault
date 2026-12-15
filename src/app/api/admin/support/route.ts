@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { sendSupportReplyEmail } from '@/lib/email'
+import { getRequestIp } from '@/lib/request-ip'
 
 const validStatuses = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'] as const
 
@@ -110,11 +111,7 @@ export async function PATCH(req: NextRequest) {
     const admin = await requireAdmin()
     const body = await req.json()
 
- const forwardedFor = req.headers.get('x-forwarded-for')
-const ipAddress =
-  req.headers.get('x-real-ip') ??
-  forwardedFor?.split(',')[0]?.trim() ??
-  null
+    const ipAddress = getRequestIp(req)
   
     const id = typeof body.id === 'string' ? body.id.trim() : ''
     const reply = typeof body.reply === 'string' ? body.reply.trim() : ''

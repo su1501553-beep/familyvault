@@ -2,7 +2,7 @@
 'use client'
 import { useLanguage } from '@/components/providers/LanguageProvider'
 import TranslatedText from '@/components/providers/TranslatedText'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 
 interface SignInFormProps {
   portal: 'user' | 'admin'
@@ -35,6 +36,9 @@ export default function SignInForm({ portal }: SignInFormProps) {
   type FormData = z.infer<typeof schema>
 
   const searchParams = useSearchParams()
+  const googleError = searchParams.get('googleError')
+  const googleMode = searchParams.get('google')
+  const challengeFetchStarted = useRef(false)
 
   const invitationToken =
     portal === 'user'
@@ -52,6 +56,48 @@ export default function SignInForm({ portal }: SignInFormProps) {
   const [twoFactorRequired, setTwoFactorRequired] = useState(false)
   const [challengeToken, setChallengeToken] = useState('')
   const [verificationCode, setVerificationCode] = useState('')
+
+  useEffect(() => {
+    const errorMessages: Record<string, string> = {
+      cancelled: 'Google sign-in was cancelled.',
+      auth_required: 'Sign in again before linking a Google account.',
+      not_configured: 'Google sign-in is not configured yet.',
+      account_not_linked: 'This Google account is not linked to a FamilyVault account. Use your existing sign-in method.',
+      account_exists: 'A FamilyVault account already uses this email. Sign in with its existing method; Google was not linked.',
+      inactive_account: 'This FamilyVault account is inactive. Contact an administrator.',
+      admin_account_required: 'This account does not have administrator access.',
+      use_admin_signin: 'This is an administrator account. Please use the administrator sign-in page.',
+      invitation_email_mismatch: 'Use the Google account with the email address that received the family invitation.',
+      invitation_invalid: 'This family invitation is invalid or no longer exists.',
+      invitation_not_pending: 'This family invitation is no longer pending.',
+      invitation_expired: 'This family invitation has expired. Ask the family member to send a new invitation.',
+      email_not_verified: 'Google account has not verified its email address.',
+      callback_failed: 'Google sign-in could not be completed. Please try again.',
+    }
+
+    if (googleError) {
+      setStatus('error')
+      setErrorMsg(translate(errorMessages[googleError] ?? errorMessages.callback_failed))
+      return
+    }
+
+    if (googleMode !== 'two-factor' || challengeFetchStarted.current) return
+    challengeFetchStarted.current = true
+    setStatus('loading')
+    fetch('/api/auth/google/challenge', { method: 'POST', cache: 'no-store' })
+      .then(async response => {
+        const result = await response.json()
+        if (!response.ok || !result.challengeToken) throw new Error('Google sign-in challenge is unavailable or expired.')
+        setChallengeToken(result.challengeToken)
+        setVerificationCode('')
+        setTwoFactorRequired(true)
+        setStatus('idle')
+      })
+      .catch(error => {
+        setStatus('error')
+        setErrorMsg(translate(error instanceof Error ? error.message : 'Google sign-in could not be completed. Please try again.'))
+      })
+  }, [googleError, googleMode, translate])
 
   const registerUrl = invitationToken
     ? `/register?invitationToken=${encodeURIComponent(invitationToken)}`
@@ -438,6 +484,17 @@ export default function SignInForm({ portal }: SignInFormProps) {
                 )}
               </button>
             </form>
+
+            <div className="my-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+              <span className="text-xs text-slate-500"><TranslatedText text="or" /></span>
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            </div>
+            <GoogleAuthButton
+              flow="signin"
+              portal={portal}
+              invitationToken={invitationToken || undefined}
+            />
 
             {isAdmin ? (
               <p className="text-center text-sm text-muted mt-6">

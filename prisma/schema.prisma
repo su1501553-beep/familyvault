@@ -75,7 +75,7 @@ model Account {
   userId            String
   provider          String
   providerAccountId String
-  accessToken String @db.Text
+  accessToken String?  @db.Text
   createdAt         DateTime @default(now())
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

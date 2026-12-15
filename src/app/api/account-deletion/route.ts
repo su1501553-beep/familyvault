@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import { getRequestIp } from '@/lib/request-ip'
 
 const requestSchema = z.object({
   reason: z.string().trim().max(1000).optional(),
@@ -12,11 +13,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await requireAuth()
 
-    const forwardedFor = req.headers.get('x-forwarded-for')
-const ipAddress =
-  req.headers.get('x-real-ip') ??
-  forwardedFor?.split(',')[0]?.trim() ??
-  null
+    const ipAddress = getRequestIp(req)
 
     let body: unknown = {}
 

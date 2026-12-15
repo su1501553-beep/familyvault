@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { cn } from '../../../lib/utils'
 import { useLanguage } from '@/components/providers/LanguageProvider'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 
 const passwordRules = [
   { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
@@ -55,6 +56,7 @@ function RegisterForm() {
     register,
     handleSubmit,
     watch,
+    setError,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -68,6 +70,18 @@ function RegisterForm() {
   })
 
   const password = watch('password')
+  const googleError = searchParams.get('googleError')
+  const googleErrorMessages: Record<string, string> = {
+    cancelled: 'Google sign-up was cancelled.',
+    not_configured: 'Google sign-in is not configured yet.',
+    account_exists: 'A FamilyVault account already uses this email. Sign in with its existing method; Google was not linked.',
+    invitation_email_mismatch: 'Use the Google account with the email address that received the family invitation.',
+    invitation_invalid: 'This family invitation is invalid or no longer exists.',
+    invitation_not_pending: 'This family invitation is no longer pending.',
+    invitation_expired: 'This family invitation has expired. Ask the family member to send a new invitation.',
+    email_not_verified: 'Google account has not verified its email address.',
+    callback_failed: 'Google sign-up could not be completed. Please try again.',
+  }
 
   const signInUrl = invitationToken
     ? `/signin?invitationToken=${encodeURIComponent(invitationToken)}&email=${encodeURIComponent(registeredEmail)}&verification=required`
@@ -175,6 +189,12 @@ function RegisterForm() {
             <p className="text-xs text-red-700 dark:text-red-400">
               {translate(errorMsg)}
             </p>
+          </div>
+        )}
+
+        {googleError && (
+          <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+            {translate(googleErrorMessages[googleError] ?? googleErrorMessages.callback_failed)}
           </div>
         )}
 
@@ -348,6 +368,22 @@ function RegisterForm() {
             )}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+          <span className="text-xs text-slate-500">{translate('or')}</span>
+          <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+        </div>
+        <GoogleAuthButton
+          flow="signup"
+          invitationToken={invitationToken || undefined}
+          onClick={event => {
+            if (!watch('terms')) {
+              event.preventDefault()
+              setError('terms', { type: 'manual', message: translate('You must accept the terms') })
+            }
+          }}
+        />
 
         <p className="text-center text-sm text-muted mt-6">
           {translate('Already have an account?')}{' '}

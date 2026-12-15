@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import { getRequestIp } from '@/lib/request-ip'
 
 type Context = {
   params: Promise<{ id: string }>
@@ -70,11 +71,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
   try {
     const admin = await requireAdmin()
 
-    const forwardedFor = req.headers.get('x-forwarded-for')
-const ipAddress =
-  req.headers.get('x-real-ip') ??
-  forwardedFor?.split(',')[0]?.trim() ??
-  null
+    const ipAddress = getRequestIp(req)
     const { id } = await params
     const body = await req.json()
 

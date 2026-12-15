@@ -14,6 +14,7 @@ import {
   FileText,
   RefreshCw,
   ClipboardList,
+  X,
 } from 'lucide-react'
 
 
@@ -71,6 +72,7 @@ const { translate, language } = useLanguage()
   const [search, setSearch] = useState('')
   const [actionFilter, setActionFilter] = useState('all')
   const [page, setPage] = useState(1)
+  const [selectedLog, setSelectedLog] = useState<AuditLogRecord | null>(null)
 
   const actions = useMemo(
     () => Array.from(new Set(logs.map((log) => log.action))).sort(),
@@ -113,6 +115,24 @@ const { translate, language } = useLanguage()
     setSearch('')
     setActionFilter('all')
     setPage(1)
+  }
+
+  const metadata = selectedLog?.metadata && typeof selectedLog.metadata === 'object'
+    ? selectedLog.metadata as Record<string, unknown>
+    : {}
+  const getValue = (key: string) => metadata[key]
+  const readable = (value: unknown) => {
+    if (value === null || value === undefined || value === '') return translate('Not available')
+    if (typeof value === 'boolean') return translate(value ? 'Active' : 'Inactive')
+    return String(value)
+  }
+  const quota = (value: unknown) => {
+    if (value === null || value === undefined || value === '') return translate('Not available')
+    const bytes = Number(value)
+    if (!Number.isFinite(bytes) || bytes < 0) return String(value)
+    const unit = bytes >= 1024 ** 3 ? 'GB' : 'MB'
+    const amount = bytes >= 1024 ** 3 ? bytes / (1024 ** 3) : bytes / (1024 ** 2)
+    return `${new Intl.NumberFormat(language === 'am' ? 'am-ET' : 'en-US', { maximumFractionDigits: 2 }).format(amount)} ${unit}`
   }
 
   return (
@@ -259,15 +279,10 @@ const { translate, language } = useLanguage()
                   </td>
 
                   <td className="px-5 py-4">
-                    <details className="group">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">
+                    <button type="button" onClick={() => setSelectedLog(log)} className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">
                         <FileText className="h-4 w-4" />
                         <TranslatedText text="View" />
-                      </summary>
-                      <pre className="mt-2 max-w-xs overflow-auto whitespace-pre-wrap break-all rounded-lg bg-slate-100 p-3 text-xs text-slate-700 dark:bg-slate-950 dark:text-slate-300">
-                        {JSON.stringify(log.metadata ?? {}, null, 2)}
-                      </pre>
-                    </details>
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -326,6 +341,66 @@ const { translate, language } = useLanguage()
           </div>
         </div>
       </div>
+
+      {selectedLog && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedLog(null) }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="audit-details-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl dark:bg-slate-900 sm:rounded-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400"><TranslatedText text="Audit event details" /></p>
+                <h2 id="audit-details-title" className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{readable(getValue('detail')) === translate('Not available') ? translate(selectedLog.action.replace(/_/g, ' ')) : readable(getValue('detail'))}</h2>
+              </div>
+              <button type="button" aria-label={translate('Close')} onClick={() => setSelectedLog(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-5 w-5" /></button>
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70 sm:col-span-2">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"><TranslatedText text="Target user" /></h3>
+                <Detail label="Name" value={readable(getValue('targetName') ?? selectedLog.user?.name)} />
+                <Detail label="Email" value={readable(getValue('targetEmail') ?? selectedLog.user?.email)} />
+              </div>
+              <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"><TranslatedText text="Role changes" /></h3>
+                <Detail label="Previous role" value={readable(getValue('previousRole'))} />
+                <Detail label="New role" value={readable(getValue('newRole'))} />
+              </div>
+              <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"><TranslatedText text="Storage quota" /></h3>
+                <Detail label="Previous quota" value={quota(getValue('previousQuota'))} />
+                <Detail label="New quota" value={quota(getValue('newQuota'))} />
+              </div>
+              <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"><TranslatedText text="Account status" /></h3>
+                <Detail label="Previous status" value={readable(getValue('previousActive'))} />
+                <Detail label="New status" value={readable(getValue('newActive'))} />
+              </div>
+              <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70">
+                <h3 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"><TranslatedText text="Event metadata" /></h3>
+                <Detail label="Action" value={translate(selectedLog.action.replace(/_/g, ' '))} />
+                <Detail label="Entity" value={selectedLog.entity} />
+                <Detail label="Date & Time" value={formatDate(selectedLog.createdAt, language)} />
+                <Detail label="IP Address" value={readable(selectedLog.ipAddress)} />
+              </div>
+              {Object.entries(metadata).filter(([key, value]) => !['detail', 'targetName', 'targetEmail', 'previousRole', 'newRole', 'previousQuota', 'newQuota', 'previousActive', 'newActive'].includes(key) && value !== null && value !== undefined).length > 0 && (
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/70 sm:col-span-2">
+                  <h3 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"><TranslatedText text="Additional details" /></h3>
+                  {Object.entries(metadata).filter(([key, value]) => !['detail', 'targetName', 'targetEmail', 'previousRole', 'newRole', 'previousQuota', 'newQuota', 'previousActive', 'newActive'].includes(key) && value !== null && value !== undefined).map(([key, value]) => <Detail key={key} label={key.replace(/([A-Z])/g, ' $1').replace(/^./, char => char.toUpperCase())} value={readable(value)} />)}
+                </div>
+              )}
+            </div>
+            <div className="mt-6 flex justify-end">
+              <button type="button" onClick={() => setSelectedLog(null)} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"><TranslatedText text="Close" /></button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   )
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return <div className="flex items-start justify-between gap-4 border-t border-slate-200 py-2 first:border-0 dark:border-slate-700">
+    <span className="text-xs text-slate-500 dark:text-slate-400"><TranslatedText text={label} /></span>
+    <span className="break-all text-right text-sm font-medium text-slate-800 dark:text-slate-100">{value}</span>
+  </div>
 }

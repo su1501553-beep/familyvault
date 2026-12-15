@@ -18,6 +18,7 @@ import {
   Trash2,
   ShieldCheck,
   Copy,
+  Link2,
 } from 'lucide-react'
 import { cn } from '../../../../lib/utils'
 
@@ -35,6 +36,7 @@ type Profile = {
   avatarUrl: string | null
   role: string
   emailVerified: string | null
+  googleSignInLinked: boolean
   storageQuota: string
   storageUsed: string
   createdAt?: string
@@ -96,6 +98,8 @@ export default function ProfilePage() {
   const [googleDriveDisconnecting, setGoogleDriveDisconnecting] =
     useState(false)
   const [googleDriveError, setGoogleDriveError] = useState('')
+  const [googleAuthMessage, setGoogleAuthMessage] = useState('')
+  const [googleAuthError, setGoogleAuthError] = useState('')
 
   // Two-factor authentication
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
@@ -303,6 +307,8 @@ export default function ProfilePage() {
 
     const params = new URLSearchParams(window.location.search)
     const googleDriveResult = params.get('googleDrive')
+    const googleLinked = params.get('googleLinked')
+    const googleAuthErrorCode = params.get('googleError')
 
     if (googleDriveResult === 'connected') {
       void loadGoogleDriveStatus()
@@ -312,14 +318,31 @@ export default function ProfilePage() {
       )
     }
 
-    if (googleDriveResult) {
+    if (googleLinked === 'success') {
+      setGoogleAuthMessage(translate('Google sign-in has been linked to your FamilyVault account.'))
+      void loadProfile()
+    }
+    if (googleAuthErrorCode) {
+      const messages: Record<string, string> = {
+        auth_required: 'Sign in again before linking a Google account.',
+        existing_email_not_verified: 'Verify your FamilyVault email before linking Google.',
+        link_email_mismatch: 'Use the Google account with the same verified email as your FamilyVault account.',
+        google_account_linked_elsewhere: 'This Google account is already linked to another FamilyVault account.',
+        cancelled: 'Google account linking was cancelled.',
+        not_configured: 'Google sign-in is not configured yet.',
+        callback_failed: 'Google account linking could not be completed. Please try again.',
+      }
+      setGoogleAuthError(translate(messages[googleAuthErrorCode] ?? messages.callback_failed))
+    }
+
+    if (googleDriveResult || googleLinked || googleAuthErrorCode) {
       window.history.replaceState(
         {},
         '',
         window.location.pathname
       )
     }
-  }, [loadGoogleDriveStatus])
+  }, [loadGoogleDriveStatus, loadProfile, translate])
 
   // Upload profile photo
   const uploadPhoto = async (
@@ -1214,6 +1237,36 @@ export default function ProfilePage() {
                   )}
                 </button>
               </div>
+            )}
+          </div>
+
+          {/* Google Sign-In account link; separate from the Drive storage connection. */}
+          <div className="card space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700">
+                <Link2 className="h-5 w-5 text-slate-700 dark:text-slate-200" />
+              </div>
+              <div>
+                <h2 className="font-bold text-slate-900 dark:text-white">{translate('Google sign-in')}</h2>
+                <p className="text-xs text-muted">{translate('Link Google to this account after signing in with your existing FamilyVault method.')}</p>
+              </div>
+            </div>
+
+            {googleAuthMessage && <p role="status" className="text-sm text-green-700 dark:text-green-400">{googleAuthMessage}</p>}
+            {googleAuthError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{googleAuthError}</p>}
+
+            {profile?.googleSignInLinked ? (
+              <p className="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400">
+                <CheckCircle className="h-4 w-4" />
+                {translate('Google sign-in is linked to this account.')}
+              </p>
+            ) : profile?.emailVerified ? (
+              <a href="/api/auth/google?flow=link" className="btn-secondary inline-flex w-full items-center justify-center gap-2 text-sm">
+                <Link2 className="h-4 w-4" />
+                {translate('Link Google sign-in')}
+              </a>
+            ) : (
+              <p className="text-sm text-muted">{translate('Verify your FamilyVault email before linking Google.')}</p>
             )}
           </div>
 

@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import { checkSupabaseStorage } from '@/lib/supabase-health'
 
 export async function GET() {
   try {
@@ -16,9 +17,16 @@ export async function GET() {
       database = 'Disconnected'
     }
 
+    const storage = await checkSupabaseStorage()
+    const databaseOperational = database === 'Connected'
+    const status = databaseOperational && storage.status === 'healthy'
+      ? 'Operational'
+      : 'Degraded'
+
     return NextResponse.json({
-      status: database === 'Connected' ? 'Operational' : 'Degraded',
+      status,
       database,
+      storage,
       application: 'Running',
       environment: process.env.NODE_ENV ?? 'unknown',
       uptimeSeconds: Math.floor(process.uptime()),
