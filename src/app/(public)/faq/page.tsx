@@ -1,5 +1,7 @@
 'use client'
 
+import { useLanguage } from '@/components/providers/LanguageProvider'
+import TranslatedText from '@/components/providers/TranslatedText'
 import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Search, Mail } from 'lucide-react'
@@ -71,12 +73,16 @@ function FAQItem({ q, a }: { q: string; a: string }) {
         className="w-full flex items-center justify-between gap-4 p-4 text-left bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
         aria-expanded={open}
       >
-        <span className="font-medium text-slate-900 dark:text-white text-sm">{q}</span>
+       <span className="font-medium text-slate-900 dark:text-white text-sm">
+  <TranslatedText text={q} />
+</span>
         <ChevronDown className={cn('h-4 w-4 text-slate-500 flex-shrink-0 transition-transform duration-200', open && 'rotate-180')} />
       </button>
       {open && (
         <div className="px-4 pb-4 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 pt-3">
-          <p className="text-sm text-muted leading-relaxed">{a}</p>
+        <p className="text-sm text-muted leading-relaxed">
+  <TranslatedText text={a} />
+</p>
         </div>
       )}
     </div>
@@ -84,6 +90,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 export default function FAQPage() {
+const { translate } = useLanguage()
   const [search, setSearch] = useState('')
 
   const filtered = faqData.map((section) => ({
@@ -99,14 +106,18 @@ export default function FAQPage() {
     <>
       <section className="bg-gradient-to-b from-primary-50 to-white dark:from-navy-950 dark:to-slate-900 py-20">
         <div className="container-custom text-center max-w-2xl mx-auto space-y-5">
-          <h1 className="heading-xl">Frequently Asked <span className="text-gradient">Questions</span></h1>
-          <p className="text-muted">Find answers to common questions about FamilyVault.</p>
+          <h1 className="heading-xl">
+            <TranslatedText text="Frequently Asked" /> 
+            <span className="text-gradient"><TranslatedText text="Questions" /></span>
+          </h1>
+          <p className="text-muted">
+            <TranslatedText text="Find answers to common questions about FamilyVault." />
+          </p>
           <div className="relative max-w-md mx-auto">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search questions..."
-              value={search}
+             placeholder={translate('Search questions...')}value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="input-field pl-11"
             />
@@ -118,17 +129,19 @@ export default function FAQPage() {
         <div className="container-custom max-w-3xl mx-auto space-y-10">
           {filtered.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-muted">No results found for &quot;{search}&quot;.</p>
+              <p className="text-muted">
+               <TranslatedText text="No results found for" /> &quot;{search}&quot;.
+              </p>
               <Link href="/contact" className="btn-primary inline-flex mt-4">
                 <Mail className="h-4 w-4" />
-                Ask a Question
+                <TranslatedText text="Ask a Question" />
               </Link>
             </div>
           ) : (
             filtered.map(({ category, items }) => (
               <div key={category}>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
-                  {category}
+               <TranslatedText text={category} />
                 </h2>
                 <div className="space-y-2">
                   {items.map(({ q, a }) => <FAQItem key={q} q={q} a={a} />)}
@@ -137,11 +150,15 @@ export default function FAQPage() {
             ))
           )}
           <div className="card bg-primary-50 dark:bg-primary-900/20 border-primary-100 dark:border-primary-800 text-center">
-            <p className="font-semibold text-slate-900 dark:text-white mb-2">Still have questions?</p>
-            <p className="text-sm text-muted mb-4">Contact the developer directly and get a personal response.</p>
+            <p className="font-semibold text-slate-900 dark:text-white mb-2">
+              <TranslatedText text="Still have questions?" />
+            </p>
+            <p className="text-sm text-muted mb-4">
+              <TranslatedText text="Contact the developer directly and get a personal response." />
+            </p>
             <Link href="/contact" className="btn-primary inline-flex">
               <Mail className="h-4 w-4" />
-              Contact Us
+              <TranslatedText text="Contact Us" />
             </Link>
           </div>
         </div>

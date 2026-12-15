@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Video,
   Play,
@@ -55,12 +56,12 @@ function formatDuration(seconds: number | null) {
   return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`
 }
 
-function formatDate(date: string) {
+function formatDate(date: string, language: 'en' | 'am') {
   const parsed = new Date(date)
 
   if (Number.isNaN(parsed.getTime())) return 'Unknown date'
 
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(language === 'am' ? 'am-ET' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -68,6 +69,7 @@ function formatDate(date: string) {
 }
 
 export default function VideosClient() {
+  const { translate, language } = useLanguage()
   const [videos, setVideos] = useState<VideoFile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -147,9 +149,7 @@ export default function VideosClient() {
       link.click()
       link.remove()
     } catch (err) {
-      alert(
-        err instanceof Error ? err.message : 'Download failed.'
-      )
+      alert(translate(err instanceof Error ? err.message : 'Download failed.'))
     } finally {
       setDownloadingId(null)
     }
@@ -169,11 +169,11 @@ export default function VideosClient() {
           <Video className="h-6 w-6 text-purple-500" />
 
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Videos
+            {translate('Videos')}
           </h1>
 
           <span className="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs">
-            {loading ? 'Loading...' : `${videos.length} files`}
+            {loading ? translate('Loading...') : translate('{count} files').replace('{count}', String(videos.length))}
           </span>
         </div>
 
@@ -185,7 +185,7 @@ export default function VideosClient() {
           <RefreshCw
             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
           />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -193,12 +193,12 @@ export default function VideosClient() {
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
           <AlertCircle className="h-5 w-5 shrink-0" />
-          {error}
+          {translate(error)}
           <button
             onClick={fetchVideos}
             className="ml-auto font-medium underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -225,11 +225,11 @@ export default function VideosClient() {
           <Film className="mb-3 h-12 w-12 text-slate-400" />
 
           <h2 className="font-semibold text-slate-800 dark:text-white">
-            No videos found
+            {translate('No videos found')}
           </h2>
 
           <p className="mt-1 text-sm text-muted">
-            Videos you upload will appear here.
+            {translate('Videos you upload will appear here.')}
           </p>
         </div>
       )}
@@ -276,7 +276,7 @@ export default function VideosClient() {
                     <div className="flex flex-col items-center gap-2">
                       <Video className="h-10 w-10 text-slate-600" />
                       <span className="text-xs text-slate-500">
-                        Preview unavailable
+                        {translate('Preview unavailable')}
                       </span>
                     </div>
                   )}
@@ -286,7 +286,7 @@ export default function VideosClient() {
                       type="button"
                       onClick={() => toggleVideo(video.id)}
                       className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors hover:bg-black/40"
-                      aria-label={`Play ${video.originalName || video.name}`}
+                      aria-label={`${translate('Play')} ${video.originalName || video.name}`}
                     >
                       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition-transform group-hover:scale-110">
                         <Play className="h-7 w-7 fill-white text-white" />
@@ -299,7 +299,7 @@ export default function VideosClient() {
                       type="button"
                       onClick={() => setPlayingId(null)}
                       className="absolute right-2 top-2 rounded-full bg-black/60 p-2 text-white hover:bg-black/80"
-                      aria-label="Close video controls"
+                      aria-label={translate('Close video controls')}
                     >
                       <Pause className="h-4 w-4" />
                     </button>
@@ -320,7 +320,7 @@ export default function VideosClient() {
 
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <p className="truncate text-xs text-muted">
-                    {formatSize(video.size)} · {formatDate(video.updatedAt)}
+                    {translate(formatSize(video.size))} · {translate(formatDate(video.updatedAt, language))}
                   </p>
 
                   <button
@@ -328,8 +328,8 @@ export default function VideosClient() {
                     onClick={() => handleDownload(video)}
                     disabled={downloadingId === video.id}
                     className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-primary-600 disabled:opacity-50 dark:hover:bg-slate-700"
-                    title="Download video"
-                    aria-label={`Download ${video.originalName || video.name}`}
+                    title={translate('Download video')}
+                    aria-label={`${translate('Download')} ${video.originalName || video.name}`}
                   >
                     {downloadingId === video.id ? (
                       <RefreshCw className="h-4 w-4 animate-spin" />

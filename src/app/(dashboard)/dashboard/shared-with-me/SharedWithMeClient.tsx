@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import { useRouter } from 'next/navigation'
 import {
   Share2,
@@ -67,8 +68,8 @@ function getItemIcon(share: ShareItem) {
   return FileText
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+function formatDate(value: string, language: 'en' | 'am') {
+  return new Intl.DateTimeFormat(language === 'am' ? 'am-ET' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -95,6 +96,7 @@ function formatSize(value: string) {
 }
 
 export default function SharedWithMeClient() {
+  const { translate, language } = useLanguage()
   const router = useRouter()
 
   const [shares, setShares] = useState<ShareItem[]>([])
@@ -191,11 +193,11 @@ export default function SharedWithMeClient() {
 
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Shared with Me
+              {translate('Shared with Me')}
             </h1>
 
             <p className="mt-1 text-sm text-muted">
-              Files and folders other members have shared with you.
+              {translate('Files and folders other members have shared with you.')}
             </p>
           </div>
         </div>
@@ -209,7 +211,7 @@ export default function SharedWithMeClient() {
           <RefreshCw
             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
           />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -217,7 +219,7 @@ export default function SharedWithMeClient() {
       {error && (
         <div className="card border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/10">
           <p className="text-sm text-red-600 dark:text-red-400">
-            {error}
+            {translate(error)}
           </p>
 
           <button
@@ -225,7 +227,7 @@ export default function SharedWithMeClient() {
             onClick={fetchShares}
             className="mt-2 text-sm font-medium underline text-red-700 dark:text-red-300"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -235,7 +237,7 @@ export default function SharedWithMeClient() {
         <div className="card py-16 text-center">
           <RefreshCw className="h-8 w-8 text-green-500 animate-spin mx-auto mb-3" />
           <p className="text-sm text-muted">
-            Loading shared items...
+            {translate('Loading shared items...')}
           </p>
         </div>
       )}
@@ -246,11 +248,11 @@ export default function SharedWithMeClient() {
           <Share2 className="h-12 w-12 text-slate-200 dark:text-slate-600 mx-auto mb-3" />
 
           <p className="font-medium text-slate-700 dark:text-slate-300">
-            Nothing shared with you yet
+            {translate('Nothing shared with you yet')}
           </p>
 
           <p className="text-sm text-muted mt-1">
-            Files and folders shared with you will appear here.
+            {translate('Files and folders shared with you will appear here.')}
           </p>
         </div>
       )}
@@ -286,10 +288,10 @@ export default function SharedWithMeClient() {
                   className="card w-full flex flex-col gap-4 text-left transition-all duration-200 hover:border-green-500 hover:shadow-md cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 sm:flex-row sm:items-center"
                   title={
                     expired
-                      ? 'This share has expired'
+                      ? translate('This share has expired')
                       : share.folder
-                        ? 'Open folder'
-                        : 'Open or download file'
+                        ? translate('Open folder')
+                        : translate('Open or download file')
                   }
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -310,20 +312,20 @@ export default function SharedWithMeClient() {
                         <User className="h-3.5 w-3.5 text-slate-400" />
 
                         <p className="text-xs text-muted">
-                          Shared by {share.creator.name}
+                          {translate('Shared by {name}').replace('{name}', share.creator.name)}
                         </p>
 
                         <span className="text-xs text-muted">
-                          · {formatDate(share.createdAt)}
+                          · {formatDate(share.createdAt, language)}
                         </span>
                       </div>
 
                       <p className="mt-1 text-xs text-muted">
-                        {share.folder ? 'Folder' : 'File'}
+                          {translate(share.folder ? 'Folder' : 'File')}
                         {share.file?.size
                           ? ` · ${formatSize(share.file.size)}`
                           : ''}
-                        {opening ? ' · Opening...' : ''}
+                        {opening ? ` · ${translate('Opening...')}` : ''}
                       </p>
                     </div>
                   </div>
@@ -332,7 +334,7 @@ export default function SharedWithMeClient() {
                     <div className="text-xs text-muted">
                       <div className="flex items-center gap-1">
                         <Users className="h-3.5 w-3.5" />
-                        {share.family?.name ?? 'Direct share'}
+                          {share.family?.name ?? translate('Direct share')}
                       </div>
 
                       {share.expiresAt && (
@@ -342,14 +344,14 @@ export default function SharedWithMeClient() {
                           }`}
                         >
                           <Clock className="h-3 w-3" />
-                          {expired ? 'Expired' : 'Expires'}{' '}
-                          {formatDate(share.expiresAt)}
+                          {translate(expired ? 'Expired' : 'Expires')}{' '}
+                          {formatDate(share.expiresAt, language)}
                         </div>
                       )}
                     </div>
 
                     <span className="badge bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs">
-                      {share.permission}
+                      {translate(share.permission)}
                     </span>
                   </div>
                 </button>

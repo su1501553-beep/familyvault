@@ -1,4 +1,5 @@
 
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -87,6 +88,8 @@ async function getFolderTreeIds(rootIds: string[]): Promise<string[]> {
 
 export async function GET(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const parentId =
@@ -493,6 +496,8 @@ if (search) {
  */
 export async function POST(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     let body: unknown
@@ -599,6 +604,8 @@ export async function POST(req: NextRequest) {
  */
 export async function PATCH(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     let body: unknown

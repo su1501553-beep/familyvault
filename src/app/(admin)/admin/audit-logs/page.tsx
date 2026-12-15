@@ -2,10 +2,11 @@
 import { prisma } from '@/lib/db'
 import AuditLogsTable from './AuditLogsTable'
 import { ClipboardList, Activity } from 'lucide-react'
-
+import TranslatedText from '@/components/providers/TranslatedText'
 export const dynamic = 'force-dynamic'
 
 export default async function AuditLogsPage() {
+ 
   let logs: {
     id: string
     userId: string | null
@@ -71,10 +72,10 @@ export default async function AuditLogsPage() {
 
             <div>
               <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                Audit Logs
+               <TranslatedText text="Audit Logs" />
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Monitor and review administrative and user activities.
+                <TranslatedText text="Monitor and review administrative and user activities." />
               </p>
             </div>
           </div>
@@ -83,14 +84,14 @@ export default async function AuditLogsPage() {
         <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
           <Activity className="h-4 w-4 text-green-600" />
           <span className="text-slate-600 dark:text-slate-300">
-            Latest {logs.length} records
+            <TranslatedText text="Latest" /> {logs.length} <TranslatedText text="records" />
           </span>
         </div>
       </div>
 
       {errorMessage ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-          {errorMessage}
+          <TranslatedText text={errorMessage} />
         </div>
       ) : (
         <AuditLogsTable logs={logs} />

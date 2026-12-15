@@ -2,6 +2,7 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Image as ImageIcon,
   Download,
@@ -38,12 +39,12 @@ function formatSize(bytes: string) {
   return `${(size / 1024 ** 3).toFixed(2)} GB`
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, language: 'en' | 'am') {
   const date = new Date(value)
 
   if (Number.isNaN(date.getTime())) return 'Unknown date'
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(language === 'am' ? 'am-ET' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -51,6 +52,7 @@ function formatDate(value: string) {
 }
 
 export default function ImagesClient() {
+  const { translate, language } = useLanguage()
   const [images, setImages] = useState<ImageItem[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -185,11 +187,11 @@ export default function ImagesClient() {
         <ImageIcon className="h-6 w-6 text-pink-500" />
 
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Images
+          {translate('Images')}
         </h1>
 
         <span className="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs">
-          {total} {total === 1 ? 'file' : 'files'}
+          {total} {translate(total === 1 ? 'file' : 'files')}
         </span>
 
         <button
@@ -201,7 +203,7 @@ export default function ImagesClient() {
           <RefreshCw
             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
           />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -211,7 +213,7 @@ export default function ImagesClient() {
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400"
         >
-          {error}
+          {translate(error)}
         </div>
       )}
 
@@ -219,18 +221,18 @@ export default function ImagesClient() {
       {loading ? (
         <div className="card flex flex-col items-center justify-center py-12 text-muted">
           <RefreshCw className="mb-3 h-6 w-6 animate-spin" />
-          Loading images...
+          {translate('Loading images...')}
         </div>
       ) : images.length === 0 ? (
         <div className="card flex flex-col items-center justify-center py-12 text-center">
           <ImageIcon className="mb-3 h-10 w-10 text-slate-400" />
 
           <p className="font-medium text-slate-700 dark:text-slate-200">
-            No images found
+            {translate('No images found')}
           </p>
 
           <p className="mt-1 text-sm text-muted">
-            Your uploaded images will appear here.
+            {translate('Your uploaded images will appear here.')}
           </p>
         </div>
       ) : (
@@ -263,7 +265,7 @@ export default function ImagesClient() {
                   <div className="flex h-full w-full flex-col items-center justify-center gap-2">
                     <ImageIcon className="h-10 w-10 text-slate-300 dark:text-slate-500" />
                     <span className="px-2 text-center text-xs text-muted">
-                      Preview unavailable
+                      {translate('Preview unavailable')}
                     </span>
                   </div>
                 )}
@@ -272,8 +274,8 @@ export default function ImagesClient() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
                   <button
                     type="button"
-                    title="Preview"
-                    aria-label={`Preview ${name}`}
+                    title={translate('Preview')}
+                    aria-label={`${translate('Preview')} ${name}`}
                     disabled={isBusy}
                     onClick={() => accessImage(file, 'preview')}
                     className="rounded-full bg-white/20 p-2 text-white hover:bg-white/30 disabled:opacity-50"
@@ -287,8 +289,8 @@ export default function ImagesClient() {
 
                   <button
                     type="button"
-                    title="Download"
-                    aria-label={`Download ${name}`}
+                    title={translate('Download')}
+                    aria-label={`${translate('Download')} ${name}`}
                     disabled={isBusy}
                     onClick={() => accessImage(file, 'download')}
                     className="rounded-full bg-white/20 p-2 text-white hover:bg-white/30 disabled:opacity-50"
@@ -308,11 +310,11 @@ export default function ImagesClient() {
 
                   <div className="mt-0.5 flex items-center justify-between gap-1">
                     <span className="text-xs text-white/70">
-                      {formatSize(file.size)}
+                      {translate(formatSize(file.size))}
                     </span>
 
                     <span className="text-xs text-white/70">
-                      {formatDate(file.updatedAt)}
+                      {translate(formatDate(file.updatedAt, language))}
                     </span>
                   </div>
                 </div>

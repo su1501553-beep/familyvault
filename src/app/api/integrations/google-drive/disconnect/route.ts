@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
@@ -7,6 +9,8 @@ export const runtime = 'nodejs'
 
 export async function POST(request: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     // Require a same-origin browser request.

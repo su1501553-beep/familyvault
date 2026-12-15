@@ -1,3 +1,5 @@
+
+import TranslatedText from '@/components/providers/TranslatedText'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookOpen, Upload, Users, Shield, Settings, Trash2, Search, Mail, Send, MessageCircle, Phone, ArrowRight } from 'lucide-react'
@@ -57,8 +59,16 @@ export default function HelpPage() {
     <>
       <section className="bg-gradient-to-b from-primary-50 to-white dark:from-navy-950 dark:to-slate-900 py-20">
         <div className="container-custom text-center max-w-2xl mx-auto space-y-4">
-          <h1 className="heading-xl">Help <span className="text-gradient">Center</span></h1>
-          <p className="text-muted text-lg">Find guides, answers, and support for using FamilyVault.</p>
+         <h1 className="heading-xl">
+  <TranslatedText text="Help" />{' '}
+  <span className="text-gradient">
+    <TranslatedText text="Center" />
+  </span>
+</h1>
+
+<p className="text-muted text-lg">
+  <TranslatedText text="Find guides, answers, and support for using FamilyVault." />
+</p>
         </div>
       </section>
 
@@ -70,14 +80,16 @@ export default function HelpPage() {
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${color}`}>
                   <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white mb-3">{title}</h3>
+                <h3 className="font-bold text-slate-900 dark:text-white mb-3">
+                  <TranslatedText text={title} />
+                </h3>
                 <ul className="space-y-1.5 mb-4">
                   {topics.map((t) => (
-                    <li key={t} className="text-xs text-muted">• {t}</li>
+                    <li key={t} className="text-xs text-muted">• <TranslatedText text={t} /></li>
                   ))}
                 </ul>
                 <Link href={href} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1">
-                  View articles <ArrowRight className="h-3 w-3" />
+                  <TranslatedText text="View articles"/> <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             ))}
@@ -85,9 +97,11 @@ export default function HelpPage() {
 
           {/* Contact Support */}
           <div className="card bg-slate-50 dark:bg-slate-800 max-w-3xl mx-auto">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2 text-center">Still Need Help?</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2 text-center">
+              <TranslatedText text="Still Need Help?" />
+            </h2>
             <p className="text-muted text-sm text-center mb-6">
-              Contact the developer directly through any of the channels below.
+              <TranslatedText text="Contact the developer directly through any of the channels below." />
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {[
@@ -99,18 +113,20 @@ export default function HelpPage() {
                 <a
                   key={href}
                   href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  target={href.startsWith('https') ? '_blank' : undefined}
+                  rel={href.startsWith('https') ? 'noopener noreferrer' : undefined}
                   className="flex flex-col items-center gap-2 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600 hover:border-primary-300 dark:hover:border-primary-700 transition-colors"
                 >
                   <Icon className={`h-6 w-6 ${color}`} />
-                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{label}</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <TranslatedText text={label} />
+                  </span>
                 </a>
               ))}
             </div>
             <div className="mt-4 text-center">
               <Link href="/contact" className="btn-primary inline-flex text-sm">
-                Send a Message
+                <TranslatedText text="Send a Message" />
               </Link>
             </div>
           </div>

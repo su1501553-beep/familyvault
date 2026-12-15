@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import {
   Cookie,
   ShieldCheck,
@@ -21,6 +22,7 @@ interface CookiePreferences {
 }
 
 export default function CookieConsentBanner() {
+  const { translate } = useLanguage()
   const [visible, setVisible] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -103,7 +105,7 @@ export default function CookieConsentBanner() {
   return (
     <div
       role="dialog"
-      aria-label="Cookie preferences"
+      aria-label={translate('Cookie preferences')}
       aria-describedby="cookie-consent-description"
       className="fixed inset-x-0 bottom-0 z-[100] p-3 sm:p-5"
     >
@@ -116,18 +118,14 @@ export default function CookieConsentBanner() {
 
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Your Privacy Matters
+              {translate('Your Privacy Matters')}
             </h2>
 
             <p
               id="cookie-consent-description"
               className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
             >
-              FamilyVault uses essential cookies and local storage
-              to keep your account secure and the platform working.
-              With your permission, we may also use optional
-              functional and analytics technologies to improve
-              your experience.
+              {translate('FamilyVault uses essential cookies and local storage to keep your account secure and the platform working. With your permission, we may also use optional functional and analytics technologies to improve your experience.')}
             </p>
 
             <Link
@@ -135,15 +133,15 @@ export default function CookieConsentBanner() {
               onClick={() => setVisible(false)}
               className="mt-2 inline-block text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400"
             >
-              Learn more about cookie preferences
+              {translate('Learn more about cookie preferences')}
             </Link>
           </div>
 
           <button
             type="button"
             onClick={() => setVisible(false)}
-            aria-label="Close cookie message"
-            title="Close"
+            aria-label={translate('Close cookie message')}
+            title={translate('Close')}
             className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <X className="h-5 w-5" />
@@ -154,7 +152,7 @@ export default function CookieConsentBanner() {
         <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-900/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <ShieldCheck className="h-4 w-4 shrink-0" />
-            Essential cookies are always active.
+            {translate('Essential cookies are always active.')}
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -164,7 +162,7 @@ export default function CookieConsentBanner() {
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-white dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Settings className="h-4 w-4" />
-              Manage Preferences
+              {translate('Manage Preferences')}
             </Link>
 
             <button
@@ -172,7 +170,7 @@ export default function CookieConsentBanner() {
               onClick={() => saveChoice(false, false)}
               className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-white dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Reject Optional
+              {translate('Reject Optional')}
             </button>
 
             <button
@@ -180,7 +178,7 @@ export default function CookieConsentBanner() {
               onClick={() => saveChoice(true, true)}
               className="rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
             >
-              Accept All
+              {translate('Accept All')}
             </button>
           </div>
         </div>

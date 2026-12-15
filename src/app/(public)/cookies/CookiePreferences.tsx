@@ -1,6 +1,9 @@
 
 'use client'
 
+
+import TranslatedText from '@/components/providers/TranslatedText'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -31,6 +34,7 @@ const defaultPreferences: Preferences = {
 }
 
 export default function CookiePreferences() {
+  const { translate, language } = useLanguage()
   const [preferences, setPreferences] =
     useState<Preferences>(defaultPreferences)
 
@@ -175,7 +179,7 @@ window.dispatchEvent(
 
   const formattedSavedAt =
     savedAt && mounted
-      ? new Date(savedAt).toLocaleString()
+      ? new Date(savedAt).toLocaleString(language === 'am' ? 'am-ET' : 'en-US')
       : null
 
   return (
@@ -187,14 +191,13 @@ window.dispatchEvent(
             <Cookie className="h-8 w-8" />
           </div>
 
-          <h1 className="heading-xl">
-            Cookie <span className="text-gradient">Preferences</span>
-          </h1>
+<h1 className="heading-xl">
+  <TranslatedText text="Cookie Preferences" />
+</h1>
 
-          <p className="text-muted">
-            Manage how FamilyVault uses cookies and local storage.
-            You can change your preferences whenever you want.
-          </p>
+<p className="text-muted">
+  <TranslatedText text="Manage how FamilyVault uses cookies and local storage. You can change your preferences whenever you want."/>
+</p>
         </div>
       </section>
 
@@ -204,16 +207,13 @@ window.dispatchEvent(
 
           {/* Introduction */}
           <div className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Manage Your Choices
-            </h2>
+<h2 className="text-xl font-bold text-slate-900 dark:text-white">
+  <TranslatedText text="Manage Your Choices" />
+</h2>
 
-            <p className="text-sm leading-relaxed text-muted">
-              FamilyVault uses essential storage technologies to
-              provide secure authentication and core platform
-              functionality. Optional categories can be enabled or
-              disabled below.
-            </p>
+<p className="text-sm leading-relaxed text-muted">
+  <TranslatedText text="FamilyVault uses essential storage technologies to provide secure authentication and core platform functionality. Optional categories can be enabled or disabled below." />
+</p>
           </div>
 
           {/* Cookie categories */}
@@ -234,18 +234,18 @@ window.dispatchEvent(
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-bold text-slate-900 dark:text-white">
-                          {category.title}
+                        <TranslatedText text={category.title} />
                         </h3>
 
                         {category.required && (
                           <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                            Always Active
+                           <TranslatedText text="Always Active" />
                           </span>
                         )}
                       </div>
 
                       <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {category.description}
+                       <TranslatedText text={category.description} />
                       </p>
                     </div>
                   </div>
@@ -253,17 +253,16 @@ window.dispatchEvent(
                   <div className="flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-700">
                     <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
                       {category.required
-                        ? 'Required for platform operation'
+                        ? <TranslatedText text="Required for platform operation" />
                         : category.enabled
-                          ? 'Enabled'
-                          : 'Disabled'}
+                          ? <TranslatedText text="Enabled" />
+                          : <TranslatedText text="Disabled"/>}
                     </span>
 
                     {category.required ? (
                       <span
                         className="flex h-7 w-12 items-center justify-center rounded-full bg-emerald-600 text-white"
-                        aria-label="Essential cookies are always enabled"
-                      >
+                        aria-label={translate('Essential cookies are always enabled')}>
                         <Check className="h-4 w-4" />
                       </span>
                     ) : (
@@ -271,7 +270,7 @@ window.dispatchEvent(
                         type="button"
                         role="switch"
                         aria-checked={category.enabled}
-                        aria-label={`Toggle ${category.title}`}
+                        aria-label={translate('Toggle {category}').replace('{category}', translate(category.title))}
                         onClick={() => {
                           if (
                             category.id === 'functional' ||
@@ -310,14 +309,11 @@ window.dispatchEvent(
 
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-200">
-                Your privacy matters
+              <TranslatedText text="Your privacy matters" />
               </h3>
 
               <p className="text-sm leading-relaxed text-blue-800 dark:text-blue-300">
-                Essential technologies cannot be disabled because
-                they are needed for security and basic platform
-                functionality. Optional preferences can be changed
-                at any time.
+                <TranslatedText text="Essential technologies cannot be disabled because they are needed for security and basic platform functionality. Optional preferences can be changed at any time." />
               </p>
             </div>
           </div>
@@ -329,14 +325,14 @@ window.dispatchEvent(
               className="flex items-center gap-2 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300"
             >
               <Check className="h-5 w-5" />
-              Your cookie preferences have been saved.
+              <TranslatedText text="Your cookie preferences have been saved." />
             </div>
           )}
 
           {/* Last saved */}
           {formattedSavedAt && (
             <p className="text-xs text-muted">
-              Last saved: {formattedSavedAt}
+              <TranslatedText text="Last saved:" /> {formattedSavedAt}
             </p>
           )}
 
@@ -349,7 +345,7 @@ window.dispatchEvent(
               className="btn-primary inline-flex items-center justify-center gap-2 text-sm"
             >
               <Save className="h-4 w-4" />
-              Save My Preferences
+              <TranslatedText text="Save My Preferences" />
             </button>
 
             <button
@@ -359,7 +355,7 @@ window.dispatchEvent(
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Check className="h-4 w-4" />
-              Accept All
+              <TranslatedText text="Accept All" />
             </button>
 
             <button
@@ -368,7 +364,7 @@ window.dispatchEvent(
               disabled={!mounted}
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Reject Optional
+              <TranslatedText text="Reject Optional" />
             </button>
 
             <button
@@ -378,15 +374,14 @@ window.dispatchEvent(
               className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <RotateCcw className="h-4 w-4" />
-              Reset
+              <TranslatedText text="Reset" />
             </button>
           </div>
 
           {/* Related links */}
           <div className="card mt-8 space-y-3 bg-slate-50 p-6 text-center dark:bg-slate-800">
             <p className="text-sm text-muted">
-              Want to learn more about how we protect your
-              information?
+          <TranslatedText text="Want to learn more about how we protect your information?" />
             </p>
 
             <div className="flex flex-wrap justify-center gap-4 text-sm font-semibold">
@@ -394,14 +389,14 @@ window.dispatchEvent(
                 href="/privacy"
                 className="text-primary-600 hover:underline dark:text-primary-400"
               >
-                Privacy Policy
+                <TranslatedText text="Privacy Policy" />
               </Link>
 
               <Link
                 href="/contact"
                 className="text-primary-600 hover:underline dark:text-primary-400"
               >
-                Contact Us
+                <TranslatedText text="Contact Us" />
               </Link>
             </div>
           </div>

@@ -1,6 +1,6 @@
 
 'use client'
-
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import { useEffect, useState } from 'react'
 import {
   Settings,
@@ -75,6 +75,7 @@ const notificationOptions = [
 
 export default function SettingsPage() {
   const { setTheme } = useTheme()
+const { translate } = useLanguage()
 
   const [settings, setSettings] = useState<UserSettings>(defaultSettings)
   const [mounted, setMounted] = useState(false)
@@ -112,11 +113,11 @@ export default function SettingsPage() {
         const result = await response.json()
 
         if (!response.ok) {
-          throw new Error(result.error || 'Unable to load settings.')
+          throw new Error(result.error || translate('Unable to load settings.'))
         }
 
         if (!result.settings) {
-          throw new Error('Settings were not returned by the server.')
+          throw new Error(translate('Settings were not returned by the server.'))
         }
 
         if (!active) return
@@ -142,7 +143,7 @@ export default function SettingsPage() {
         if (!active) return
 
         setError(
-          err instanceof Error ? err.message : 'Unable to load settings.'
+          err instanceof Error ? err.message : translate('Unable to load settings.')
         )
       } finally {
         if (active) setLoading(false)
@@ -159,7 +160,7 @@ export default function SettingsPage() {
         })
 
         if (!response.ok) {
-          throw new Error('Unable to check Google Drive connection.')
+          throw new Error(translate('Unable to check Google Drive connection.'))
         }
 
         const result = await response.json()
@@ -242,31 +243,31 @@ export default function SettingsPage() {
         result = responseText ? JSON.parse(responseText) : {}
       } catch {
         throw new Error(
-          `Server returned an invalid response (HTTP ${response.status}).`
+          translate(`Server returned an invalid response (HTTP ${response.status}).`)
         )
       }
 
       if (!response.ok) {
         if (result.code === 'GOOGLE_DRIVE_NOT_CONNECTED') {
           throw new Error(
-            'Connect your Google Drive account from the Profile page before selecting Google Drive.'
+            translate('Connect your Google Drive account from the Profile page before selecting Google Drive.')
           )
         }
 
         if (result.code === 'GOOGLE_DRIVE_SCOPE_MISSING') {
           throw new Error(
-            'Your Google Drive connection needs permission. Please reconnect Google Drive from your Profile page.'
+            translate('Your Google Drive connection needs permission. Please reconnect Google Drive from your Profile page.')
           )
         }
 
         throw new Error(
           result.error ||
-            `Unable to save settings (HTTP ${response.status}).`
+            translate(`Unable to save settings (HTTP ${response.status}).`)
         )
       }
 
       if (!result.settings) {
-        throw new Error('The server did not return the saved settings.')
+        throw new Error(translate('The server did not return the saved settings.'))
       }
 
       const savedSettings: UserSettings = {
@@ -289,7 +290,7 @@ export default function SettingsPage() {
       setMessage('Your settings have been saved successfully.')
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Unable to save settings.'
+        err instanceof Error ? err.message : translate('Unable to save settings.')
       )
     } finally {
       setSaving(false)
@@ -299,7 +300,7 @@ export default function SettingsPage() {
   // Request account deletion.
   const requestAccountDeletion = async () => {
     const confirmed = window.confirm(
-      'Are you sure you want to request account deletion? Your account will not be deleted immediately. This submits a request for review.'
+      translate('Are you sure you want to request account deletion? Your account will not be deleted immediately. This submits a request for review.')
     )
 
     if (!confirmed) return
@@ -325,7 +326,7 @@ export default function SettingsPage() {
         result = responseText ? JSON.parse(responseText) : {}
       } catch {
         throw new Error(
-          `Server returned an invalid response (HTTP ${response.status}).`
+          translate(`Server returned an invalid response (HTTP ${response.status}).`)
         )
       }
 
@@ -333,19 +334,19 @@ export default function SettingsPage() {
         throw new Error(
           result.error ||
             result.message ||
-            'Unable to submit your deletion request.'
+            translate('Unable to submit your deletion request.')
         )
       }
 
       setDeletionMessage(
         result.message ||
-          'Your account deletion request was submitted successfully.'
+          translate('Your account deletion request was submitted successfully.')
       )
     } catch (err) {
       setDeletionError(
         err instanceof Error
           ? err.message
-          : 'Unable to submit your deletion request.'
+          : translate('Unable to submit your deletion request.')
       )
     } finally {
       setDeletionLoading(false)
@@ -417,18 +418,18 @@ export default function SettingsPage() {
         <div>
           <h2 className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
             <HardDrive className="h-4 w-4" />
-            Storage Provider
+            {translate('Storage Provider')}
           </h2>
 
           <p className="mt-1 text-sm text-muted">
-            Choose where your new files will be stored.
+            {translate('Choose where your new files will be stored.')}
           </p>
         </div>
 
         {loading || checkingGoogleDrive ? (
           <div className="flex items-center gap-2 py-3 text-sm text-muted">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Checking storage settings...
+            {translate('Checking storage settings...')}
           </div>
         ) : (
           <div className="space-y-3">
@@ -455,15 +456,15 @@ export default function SettingsPage() {
 
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                  Supabase
+                  {translate('Supabase')}
 
                   <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                    Alternative
+                    {translate('Alternative')}
                   </span>
                 </span>
 
                 <span className="mt-1 block text-sm text-muted">
-                  Store new files using your existing Supabase storage.
+                  {translate('Store new files using your existing Supabase storage.')}
                 </span>
               </span>
 
@@ -495,30 +496,30 @@ export default function SettingsPage() {
 
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                  Google Drive
+                  {translate('Google Drive')}
 
                   <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                    Recommended
+                    {translate('Recommended')}
                   </span>
 
                   {googleDriveConnected ? (
                     <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                      Connected
+                      {translate('Connected')}
                     </span>
                   ) : (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-                      Not connected
+                      {translate('Not connected')}
                     </span>
                   )}
                 </span>
 
                 <span className="mt-1 block text-sm text-muted">
-                  Store new files in your connected Google Drive account.
+                  {translate('Store new files in your connected Google Drive account.')}
                 </span>
 
                 {!googleDriveConnected && (
                   <span className="mt-2 block text-xs font-medium text-amber-700 dark:text-amber-400">
-                    Connect Google Drive from your Profile page before saving this option.
+                    {translate('Connect Google Drive from your Profile page before saving this option.')}
                   </span>
                 )}
               </span>
@@ -529,9 +530,7 @@ export default function SettingsPage() {
             </button>
 
             <p className="text-xs text-muted">
-              Changing your provider affects new uploads only. Existing files
-              remain in their original storage location. Your FamilyVault
-              storage quota remains shared.
+              {translate('Changing your provider affects new uploads only. Existing files remain in their original storage location. Your FamilyVault storage quota remains shared.')}
             </p>
 
             {!googleDriveConnected && (
@@ -539,7 +538,7 @@ export default function SettingsPage() {
                 href="/dashboard/profile"
                 className="inline-block text-sm font-medium text-primary-600 hover:underline dark:text-primary-400"
               >
-                Go to Profile to connect Google Drive →
+                {translate('Go to Profile to connect Google Drive →')}
               </a>
             )}
           </div>
@@ -550,13 +549,13 @@ export default function SettingsPage() {
       <div className="card space-y-4">
         <h2 className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
           <Bell className="h-4 w-4" />
-          Notifications
+          {translate('Notifications')}
         </h2>
 
         {loading ? (
           <div className="flex items-center gap-2 py-4 text-sm text-muted">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading notification preferences...
+            {translate('Loading notification preferences...')}
           </div>
         ) : (
           <div className="space-y-3">
@@ -567,15 +566,17 @@ export default function SettingsPage() {
               >
                 <div>
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    {label}
+                    {translate(label)}
                   </p>
-                  <p className="text-xs text-muted">{desc}</p>
+                  <p className="text-xs text-muted">
+                    {translate(desc)}
+                  </p>
                 </div>
 
                 <button
                   type="button"
                   role="switch"
-                  aria-label={label}
+                  aria-label={translate(label)}
                   aria-checked={settings[key]}
                   onClick={() => toggleNotification(key)}
                   className={cn(
@@ -602,18 +603,18 @@ export default function SettingsPage() {
       <div className="card space-y-3">
         <h2 className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
           <Shield className="h-4 w-4" />
-          Privacy & Security
+          {translate('Privacy & Security')}
         </h2>
 
         <p className="text-sm text-muted">
-          Manage your account security settings from the Profile page.
+          {translate('Manage your account security settings from the Profile page.')}
         </p>
 
         <a
           href="/dashboard/profile"
           className="text-sm text-primary-600 hover:underline dark:text-primary-400"
         >
-          Go to Profile →
+          {translate('Go to Profile →')}
         </a>
       </div>
 
@@ -621,12 +622,12 @@ export default function SettingsPage() {
       <div className="card space-y-3 border-red-200 dark:border-red-800">
         <h2 className="flex items-center gap-2 font-bold text-red-600 dark:text-red-400">
           <Trash2 className="h-4 w-4" />
-          Danger Zone
+          {translate('Danger Zone')}
         </h2>
 
         <p className="text-sm text-muted">
-          Request permanent deletion of your account and associated data.
-          This request will be reviewed before any deletion takes place.
+          {translate('Request permanent deletion of your account and associated data.')}
+          {translate('This request will be reviewed before any deletion takes place.')}
         </p>
 
         <button
@@ -638,25 +639,25 @@ export default function SettingsPage() {
           {deletionLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Submitting...
+              {translate('Submitting...')}
             </>
           ) : (
             <>
               <Trash2 className="h-4 w-4" />
-              Request Account Deletion
+              {translate('Request Account Deletion')}
             </>
           )}
         </button>
 
         {deletionMessage && (
           <p role="status" className="text-sm text-green-600 dark:text-green-400">
-            {deletionMessage}
+            {translate(deletionMessage)}
           </p>
         )}
 
         {deletionError && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {deletionError}
+            {translate(deletionError)}
           </p>
         )}
       </div>
@@ -668,7 +669,7 @@ export default function SettingsPage() {
           className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          {error}
+          {translate(error)}
         </div>
       )}
 
@@ -678,7 +679,7 @@ export default function SettingsPage() {
           className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
         >
           <Check className="h-4 w-4 shrink-0" />
-          {message}
+          {translate(message)}
         </div>
       )}
 
@@ -692,15 +693,15 @@ export default function SettingsPage() {
         {saving ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Saving...
+            {translate('Saving...')}
           </>
         ) : saved ? (
           <>
             <Check className="h-4 w-4" />
-            Saved!
+            {translate('Saved!')}
           </>
         ) : (
-          'Save Settings'
+          translate('Save Settings')
         )}
       </button>
     </div>

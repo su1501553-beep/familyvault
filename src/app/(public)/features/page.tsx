@@ -6,7 +6,7 @@ import {
   FolderOpen, Video, Archive, Star, Bell, Settings,
   RefreshCw, Eye, Download, Share2, Cloud
 } from 'lucide-react'
-
+import TranslatedText from '@/components/providers/TranslatedText'
 export const metadata: Metadata = {
   title: 'Features',
   description: 'Explore all FamilyVault features — secure storage, family sharing, media previews, smart search, and more.',
@@ -83,22 +83,21 @@ export default function FeaturesPage() {
       <section className="bg-gradient-to-b from-primary-50 to-white dark:from-navy-950 dark:to-slate-900 py-20">
         <div className="container-custom text-center max-w-3xl mx-auto space-y-5">
           <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mx-auto">
-            Features
+            <TranslatedText text="Features" />
           </div>
           <h1 className="heading-xl">
-            Everything You Need to{' '}
-            <span className="text-gradient">Manage Family Files</span>
+            <TranslatedText text="Everything You Need to Manage Family Files" />
           </h1>
           <p className="text-muted text-lg">
-            FamilyVault brings secure storage, media previews, family sharing, and smart organization together in one platform.
+            <TranslatedText text="FamilyVault brings secure storage, media previews, family sharing, and smart organization together in one platform." />
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/register" className="btn-primary">
               <Shield className="h-5 w-5" />
-              Get Started Free
+              <TranslatedText text="Get Started Free" />
             </Link>
             <Link href="/how-it-works" className="btn-secondary">
-              How It Works
+              <TranslatedText text="How It Works" />
               <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
@@ -110,7 +109,7 @@ export default function FeaturesPage() {
           <div className="container-custom">
             <div className="mb-10">
               <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-white text-sm font-semibold bg-gradient-to-r ${color} mb-4`}>
-                {category}
+                <TranslatedText text={category} />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -119,8 +118,12 @@ export default function FeaturesPage() {
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-gradient-to-br ${color} bg-opacity-10`}>
                     <Icon className="h-5 w-5 text-white" />
                   </div>
-                  <h3 className="font-bold text-slate-900 dark:text-white mb-2 text-sm">{title}</h3>
-                  <p className="text-xs text-muted leading-relaxed">{desc}</p>
+                  <h3 className="font-bold text-slate-900 dark:text-white mb-2 text-sm">
+                    <TranslatedText text={title} />
+                  </h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    <TranslatedText text={desc} />
+                  </p>
                 </div>
               ))}
             </div>
@@ -130,14 +133,18 @@ export default function FeaturesPage() {
 
       <section className="section-padding bg-gradient-to-r from-primary-600 to-navy-700">
         <div className="container-custom text-center space-y-6">
-          <h2 className="text-3xl font-bold text-white">Ready to Get Started?</h2>
-        <p className="text-primary-100">Create your account and start organizing your family&apos;s digital world today.</p>
+          <h2 className="text-3xl font-bold text-white">
+            <TranslatedText text="Ready to Get Started?" />
+          </h2>
+          <p className="text-primary-100">
+            <TranslatedText text="Create your account and start organizing your family&apos;s digital world today." />
+          </p>
           <Link
             href="/register"
             className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-primary-700 font-bold rounded-xl hover:bg-primary-50 transition-all shadow-lg"
           >
             <Shield className="h-5 w-5" />
-            Create Your Account
+            <TranslatedText text="Create Your Account" />
           </Link>
         </div>
       </section>

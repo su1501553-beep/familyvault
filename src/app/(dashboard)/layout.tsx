@@ -1,7 +1,8 @@
-
+﻿
 import { redirect } from 'next/navigation'
 
 import { getCurrentUser } from '@/lib/auth'
+import { isMaintenanceMode } from '@/lib/maintenance'
 import DashboardShell from '@/components/dashboard/DashboardShell'
 
 export const dynamic = 'force-dynamic'
@@ -12,7 +13,19 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const user = await getCurrentUser()
+const user = await getCurrentUser()
+
+if (!user) {
+  redirect('/signin')
+}
+
+if (
+  await isMaintenanceMode() &&
+  user.role !== 'ADMIN' &&
+  user.role !== 'SUPER_ADMIN'
+) {
+  redirect('/maintenance')
+}
 
   if (!user) {
     redirect('/signin')
@@ -33,3 +46,5 @@ export default async function DashboardLayout({
     </DashboardShell>
   )
 }
+
+

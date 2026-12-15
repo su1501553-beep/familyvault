@@ -1,7 +1,8 @@
 'use client'
-
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import { useCallback, useEffect, useState } from 'react'
 import { Archive, Download, RefreshCw } from 'lucide-react'
+import { translate } from 'googleapis/build/src/apis/translate'
 
 interface ArchiveFile {
   id: string
@@ -46,6 +47,8 @@ function formatDate(date: string): string {
 }
 
 export default function ArchivesClient() {
+  const { translate } = useLanguage()
+
   const [archives, setArchives] = useState<ArchiveFile[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -63,7 +66,7 @@ export default function ArchivesClient() {
       )
 
       if (!response.ok) {
-        throw new Error('Unable to load archive files.')
+        throw new Error(translate('Unable to load archive files.'))
       }
 
       const data: FilesResponse = await response.json()
@@ -74,12 +77,12 @@ export default function ArchivesClient() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Something went wrong while loading archives.',
+          : translate('Something went wrong while loading archives.'),
       )
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [translate])
 
   useEffect(() => {
     fetchArchives()
@@ -94,14 +97,14 @@ export default function ArchivesClient() {
       )
 
       if (!response.ok) {
-        throw new Error('Unable to download this archive.')
+        throw new Error(translate('Unable to download this archive.'))
       }
 
       const data: { url: string; filename?: string } =
         await response.json()
 
       if (!data.url) {
-        throw new Error('Download link was not returned.')
+        throw new Error(translate('Download link was not returned.'))
       }
 
       const link = document.createElement('a')
@@ -117,7 +120,7 @@ export default function ArchivesClient() {
       alert(
         err instanceof Error
           ? err.message
-          : 'Download failed. Please try again.',
+          : translate('Download failed. Please try again.'),
       )
     } finally {
       setDownloadingId(null)
@@ -133,12 +136,14 @@ export default function ArchivesClient() {
 
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Archives
+              {translate('Archives')}
             </h1>
 
-            <p className="text-sm text-muted">
-              {total} {total === 1 ? 'archive' : 'archives'} stored
-            </p>
+<p className="text-sm text-muted">
+{translate(
+  total === 1 ? '1 archive stored' : '{total} archives stored'
+).replace('{total}', String(total))}
+</p>
           </div>
         </div>
 
@@ -150,7 +155,7 @@ export default function ArchivesClient() {
           <RefreshCw
             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
           />
-          Refresh
+         {translate('Refresh')}
         </button>
       </div>
 
@@ -159,7 +164,7 @@ export default function ArchivesClient() {
         <div className="card p-8 text-center">
           <RefreshCw className="h-7 w-7 animate-spin mx-auto text-primary-500" />
           <p className="mt-3 text-sm text-muted">
-            Loading your archives...
+            {translate('Loading your archives...')}
           </p>
         </div>
       )}
@@ -173,7 +178,7 @@ export default function ArchivesClient() {
             onClick={fetchArchives}
             className="mt-3 text-sm text-primary-600 dark:text-primary-400 hover:underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -184,12 +189,11 @@ export default function ArchivesClient() {
           <Archive className="h-12 w-12 mx-auto text-slate-300 dark:text-slate-600" />
 
           <h2 className="mt-4 font-semibold text-slate-800 dark:text-white">
-            No archives yet
+            {translate('No archives yet')}
           </h2>
 
           <p className="mt-2 text-sm text-muted">
-            Your uploaded ZIP, TAR, RAR, and other supported archive files
-            will appear here.
+            {translate('Your uploaded ZIP, TAR, RAR, and other supported archive files will appear here.')}
           </p>
         </div>
       )}
@@ -215,7 +219,10 @@ export default function ArchivesClient() {
               </p>
 
               <p className="text-xs text-slate-400">
-                Uploaded {formatDate(file.createdAt)}
+             {translate('Uploaded {date}').replace(
+  '{date}',
+  formatDate(file.createdAt),
+)}
               </p>
 
               <button
@@ -226,12 +233,12 @@ export default function ArchivesClient() {
                 {downloadingId === file.id ? (
                   <>
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                    Downloading...
+                    {translate('Downloading...')}
                   </>
                 ) : (
                   <>
                     <Download className="h-3.5 w-3.5" />
-                    Download
+                    {translate('Download')}
                   </>
                 )}
               </button>

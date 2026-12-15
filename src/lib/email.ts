@@ -235,6 +235,7 @@ export async function sendVerificationEmail(
 ): Promise<void> {
   const link = new URL('/verify-email', getAppUrl())
   link.searchParams.set('token', token)
+  link.searchParams.set('email', email)
 
   await sendEmail(
     email,

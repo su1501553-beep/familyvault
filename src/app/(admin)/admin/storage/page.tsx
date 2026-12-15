@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { HardDrive, TrendingUp, AlertTriangle } from 'lucide-react'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import TranslatedText from '@/components/providers/TranslatedText'
 
 export const metadata: Metadata = { title: 'Storage Management' }
 
@@ -96,8 +97,8 @@ export default async function AdminStoragePage() {
       color: 'text-blue-500',
     },
     {
-      label: 'Near Quota (≥90%)',
-      value: `${nearQuotaCount} users`,
+      label: 'Near Quota (90%+)',
+      value: String(nearQuotaCount),
       icon: AlertTriangle,
       color: 'text-red-500',
     },
@@ -110,10 +111,10 @@ export default async function AdminStoragePage() {
           <HardDrive className="h-6 w-6 text-orange-500" />
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Storage Management
+              <TranslatedText text="Storage Management" />
             </h1>
             <p className="text-sm text-muted">
-              Actual storage usage across your users
+              <TranslatedText text="Actual storage usage across your users" />
             </p>
           </div>
         </div>
@@ -124,9 +125,9 @@ export default async function AdminStoragePage() {
           <div key={label} className="card">
             <Icon className={`h-6 w-6 ${color} mb-2`} />
             <p className="text-2xl font-bold text-slate-900 dark:text-white">
-              {value}
+              {label === 'Near Quota (90%+)' ? <>{value} <TranslatedText text="users" /></> : value}
             </p>
-            <p className="text-sm text-muted">{label}</p>
+            <p className="text-sm text-muted"><TranslatedText text={label} /></p>
           </div>
         ))}
       </div>
@@ -134,16 +135,16 @@ export default async function AdminStoragePage() {
       <div className="card space-y-4">
         <div>
           <h2 className="font-bold text-slate-900 dark:text-white">
-            Top Storage Users
+            <TranslatedText text="Top Storage Users" />
           </h2>
           <p className="text-xs text-muted mt-1">
-            Ranked by actual storage usage
+            <TranslatedText text="Ranked by actual storage usage" />
           </p>
         </div>
 
         {topUsers.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">
-            No storage usage recorded yet.
+            <TranslatedText text="No storage usage recorded yet." />
           </p>
         ) : (
           <div className="space-y-5">
@@ -187,7 +188,7 @@ export default async function AdminStoragePage() {
                     <div className="flex items-center justify-between gap-3 mb-1">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">
-                          {user.name || 'Unnamed user'}
+                          {user.name || <TranslatedText text="Unnamed user" />}
                         </p>
                         <p className="text-xs text-muted truncate">
                           {user.email}

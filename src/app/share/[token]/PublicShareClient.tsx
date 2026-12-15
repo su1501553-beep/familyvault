@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Video,
 } from 'lucide-react'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 type SharedFolder = {
   id: string
@@ -49,12 +50,12 @@ type PublicShareData = {
   files: SharedFile[]
 }
 
-function formatSize(value: string | undefined) {
-  if (!value) return 'Unknown size'
+function formatSize(value: string | undefined, translate: (text: string) => string) {
+  if (!value) return translate('Unknown size')
 
   const bytes = Number(value)
 
-  if (!Number.isFinite(bytes) || bytes < 0) return 'Unknown size'
+  if (!Number.isFinite(bytes) || bytes < 0) return translate('Unknown size')
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`
   if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`
@@ -78,12 +79,12 @@ function getFileIcon(mimeType: string) {
   return FileText
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, language: string) {
   const date = new Date(value)
 
-  if (Number.isNaN(date.getTime())) return 'Unknown date'
+  if (Number.isNaN(date.getTime())) return language === 'am' ? 'ያልታወቀ ቀን' : 'Unknown date'
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(language === 'am' ? 'am-ET' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -95,6 +96,7 @@ export default function PublicShareClient({
 }: {
   token: string
 }) {
+  const { translate, language } = useLanguage()
   const [data, setData] = useState<PublicShareData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -194,7 +196,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-primary-600 mx-auto mb-4" />
           <p className="text-slate-600 dark:text-slate-300">
-            Loading shared content...
+            {translate('Loading shared content...')}
           </p>
         </div>
       </main>
@@ -210,11 +212,11 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
           </div>
 
           <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-            Shared content unavailable
+            {translate('Shared content unavailable')}
           </h1>
 
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-            {error || 'This shared link may have expired or been revoked.'}
+            {translate(error || 'This shared link may have expired or been revoked.')}
           </p>
 
           <button
@@ -223,7 +225,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
             className="btn-primary w-full"
           >
             <RefreshCw className="w-4 h-4" />
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       </main>
@@ -245,7 +247,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
               FamilyVault
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Secure file sharing
+              {translate('Secure file sharing')}
             </p>
           </div>
         </div>
@@ -269,22 +271,22 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
 
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                   {data.type === 'FOLDER'
-                    ? `${folders.length} folders · ${files.length} files`
-                    : 'A file has been shared with you'}
+                    ? translate('{folders} folders · {files} files').replace('{folders}', String(folders.length)).replace('{files}', String(files.length))
+                    : translate('A file has been shared with you')}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/30 px-3 py-2 rounded-lg shrink-0">
               <ShieldCheck className="w-4 h-4" />
-              View access
+              {translate('View access')}
             </div>
           </div>
 
           {data.expiresAt && (
             <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400">
               <Clock className="w-4 h-4 shrink-0" />
-              Link expires on {formatDate(data.expiresAt)}
+              {translate('Link expires on {date}').replace('{date}', formatDate(data.expiresAt, language))}
             </div>
           )}
         </section>
@@ -300,7 +302,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                   className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 hover:underline"
                 >
                   <Home className="w-4 h-4" />
-                  Shared folder
+                  {translate('Shared folder')}
                 </button>
 
                 {breadcrumbs
@@ -334,7 +336,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                   className="mt-4 inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 hover:text-primary-600"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Back
+                  {translate('Back')}
                 </button>
               )}
             </div>
@@ -342,13 +344,13 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
 
           <div className="flex items-center justify-between gap-3 mb-4">
             <h3 className="font-semibold text-slate-900 dark:text-white">
-              {data.type === 'FILE' ? 'Shared file' : 'Contents'}
+              {translate(data.type === 'FILE' ? 'Shared file' : 'Contents')}
             </h3>
 
             <span className="text-xs text-slate-500 dark:text-slate-400">
               {data.type === 'FILE'
-                ? '1 file'
-                : `${visibleFolders.length + visibleFiles.length} items`}
+                ? translate('1 file')
+                : translate('{count} items').replace('{count}', String(visibleFolders.length + visibleFiles.length))}
             </span>
           </div>
 
@@ -370,7 +372,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                     {files[0].name}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {formatSize(files[0].size)}
+                    {formatSize(files[0].size, translate)}
                   </p>
                 </div>
               </div>
@@ -380,7 +382,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                 className="btn-primary shrink-0"
               >
                 <Download className="w-4 h-4" />
-                Download
+                {translate('Download')}
               </a>
             </div>
           )}
@@ -423,7 +425,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                           {file.name}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                          {formatSize(file.size)}
+                          {formatSize(file.size, translate)}
                         </p>
                       </div>
                     </div>
@@ -433,7 +435,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                       className="btn-outline shrink-0"
                     >
                       <Download className="w-4 h-4" />
-                      Download
+                      {translate('Download')}
                     </a>
                   </div>
                 )
@@ -443,7 +445,7 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
                 <div className="text-center py-12">
                   <Folder className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
                   <p className="text-slate-600 dark:text-slate-400">
-                    This folder is empty.
+                    {translate('This folder is empty.')}
                   </p>
                 </div>
               )}
@@ -452,16 +454,16 @@ const files = useMemo(() => data?.files ?? [], [data?.files])
 
           {data.type === 'FILE' && files.length === 0 && (
             <p className="text-center py-8 text-slate-500 dark:text-slate-400">
-              The shared file is no longer available.
+              {translate('The shared file is no longer available.')}
             </p>
           )}
         </section>
 
         {/* Footer */}
         <footer className="text-center mt-8 text-xs text-slate-500 dark:text-slate-400">
-          <p>Shared securely with FamilyVault.</p>
+          <p>{translate('Shared securely with FamilyVault.')}</p>
           <p className="mt-1">
-            Only download files you trust.
+            {translate('Only download files you trust.')}
           </p>
         </footer>
       </div>

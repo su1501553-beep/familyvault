@@ -1,4 +1,5 @@
 
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/db'
@@ -83,6 +84,8 @@ export async function POST(req: NextRequest) {
   let uploadedPath: string | null = null
 
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const formData = await req.formData()
@@ -195,6 +198,8 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE() {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const currentUser = await prisma.user.findUnique({

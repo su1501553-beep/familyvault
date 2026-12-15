@@ -1,3 +1,5 @@
+
+import TranslatedText from '@/components/providers/TranslatedText'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Shield, Upload, Users, Search, Share2, FolderOpen, Check, ArrowRight } from 'lucide-react'
@@ -57,9 +59,9 @@ export default function HowItWorksPage() {
     <>
       <section className="bg-gradient-to-b from-primary-50 to-white dark:from-navy-950 dark:to-slate-900 py-20">
         <div className="container-custom text-center max-w-3xl mx-auto space-y-5">
-          <h1 className="heading-xl">How <span className="text-gradient">FamilyVault</span> Works</h1>
+          <h1 className="heading-xl"> <TranslatedText text="How" /> <span className="text-gradient"> <TranslatedText text="FamilyVault"/></span> <TranslatedText text="Works" /> </h1>
           <p className="text-muted text-lg">
-           From registration to organized family sharing — here&apos;s everything you need to know.
+           <TranslatedText text="From registration to organized family sharing — here&apos;s everything you need to know." />
           </p>
         </div>
       </section>
@@ -80,15 +82,19 @@ export default function HowItWorksPage() {
               </div>
               <div className="flex-1 space-y-4">
                 <div>
-                  <span className="text-xs font-semibold text-primary-500 uppercase tracking-wider">Step {number}</span>
-                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{title}</h2>
+                  <span className="text-xs font-semibold text-primary-500 uppercase tracking-wider"><TranslatedText text={`Step ${number}`} /></span>
+                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                    <TranslatedText text={title} />
+                  </h2>
                 </div>
-                <p className="text-muted leading-relaxed">{description}</p>
+                <p className="text-muted leading-relaxed">
+                  <TranslatedText text={description} />
+                </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {details.map((detail) => (
                     <li key={detail} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                       <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                      {detail}
+                      <TranslatedText text={detail} />
                     </li>
                   ))}
                 </ul>
@@ -100,15 +106,19 @@ export default function HowItWorksPage() {
 
       <section className="section-padding bg-gradient-to-r from-primary-600 to-navy-700">
         <div className="container-custom text-center space-y-5">
-          <h2 className="text-3xl font-bold text-white">Ready to Get Organized?</h2>
-          <p className="text-primary-100">Create your account and start in minutes.</p>
+          <h2 className="text-3xl font-bold text-white">
+            <TranslatedText text="Ready to Get Organized?" />
+          </h2>
+          <p className="text-primary-100">
+            <TranslatedText text="Create your account and start in minutes." />
+          </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/register" className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-primary-700 font-bold rounded-xl hover:bg-primary-50 transition-all shadow-lg">
               <Shield className="h-5 w-5" />
-              Get Started Free
+              <TranslatedText text="Get Started Free" />
             </Link>
             <Link href="/features" className="inline-flex items-center gap-2 px-8 py-3.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border border-white/20 transition-all">
-              View All Features
+              <TranslatedText text="View All Features" />
               <ArrowRight className="h-5 w-5" />
             </Link>
           </div>

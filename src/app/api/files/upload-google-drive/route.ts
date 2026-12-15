@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { requireAuth } from '@/lib/auth'
@@ -36,6 +38,8 @@ function jsonError(message: string, status: number) {
 export async function POST(req: NextRequest) {
   try {
     // 1. Authenticate the user.
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     // 2. Confirm Google Drive is the selected provider.

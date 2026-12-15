@@ -14,8 +14,37 @@ import {
   Sparkles,
   Loader2,
   Bot,
+  Mic,
+  MicOff,
 } from 'lucide-react'
+import { useLanguage } from '@/components/providers/LanguageProvider'
+interface SpeechRecognitionResultItem {
+  transcript: string
+}
 
+interface SpeechRecognitionResult {
+  [index: number]: SpeechRecognitionResultItem
+}
+
+interface SpeechRecognitionEvent {
+  results: ArrayLike<SpeechRecognitionResult>
+}
+
+interface SpeechRecognitionInstance {
+  lang: string
+  interimResults: boolean
+  maxAlternatives: number
+  onresult: ((event: SpeechRecognitionEvent) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
+  start(): void
+  stop(): void
+}
+
+interface SpeechRecognitionWindow extends Window {
+  SpeechRecognition?: new () => SpeechRecognitionInstance
+  webkitSpeechRecognition?: new () => SpeechRecognitionInstance
+}
 interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
@@ -23,6 +52,8 @@ interface ChatMessage {
 }
 
 export default function FamilyVaultAssistant() {
+  const { translate, language } = useLanguage()
+  const welcomeText = translate('Hello! Welcome to FamilyVault Assistant. 👋\n\nI can help you understand file uploads, storage, family sharing, account settings, and other FamilyVault features.\n\nWhat would you like help with?')
   const [isOpen, setIsOpen] = useState(false)
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -33,12 +64,70 @@ export default function FamilyVaultAssistant() {
         'Hello! Welcome to FamilyVault Assistant. 👋\n\nI can help you understand file uploads, storage, family sharing, account settings, and other FamilyVault features.\n\nWhat would you like help with?',
     },
   ])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+ const [loading, setLoading] = useState(false)
+const [error, setError] = useState('')
+const [isListening, setIsListening] = useState(false)
 
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+const messagesEndRef = useRef<HTMLDivElement>(null)
+const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+useEffect(() => {
+  setMessages((current) => current.map((message) =>
+    message.id === 'welcome' ? { ...message, content: welcomeText } : message
+  ))
+}, [welcomeText])
+function handleMicClick() {
+  if (isListening) {
+    recognitionRef.current?.stop()
+    return
+  }
 
-  useEffect(() => {
+  const speechWindow = window as SpeechRecognitionWindow
+  const SpeechRecognitionAPI =
+    speechWindow.SpeechRecognition ||
+    speechWindow.webkitSpeechRecognition
+
+  if (!SpeechRecognitionAPI) {
+    setError(translate('Voice input is not supported by this browser.'))
+    return
+  }
+
+  setError('')
+
+  const recognition = new SpeechRecognitionAPI()
+
+  recognition.lang = language === 'am' ? 'am-ET' : 'en-US'
+  recognition.interimResults = false
+  recognition.maxAlternatives = 1
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0]?.[0]?.transcript
+
+    if (transcript) {
+      setInput((previous) =>
+        previous ? `${previous} ${transcript}` : transcript
+      )
+    }
+  }
+
+  recognition.onerror = () => {
+    setError(translate('Voice recognition failed. Please try again.'))
+  }
+
+  recognition.onend = () => {
+    setIsListening(false)
+  }
+
+  recognitionRef.current = recognition
+
+  try {
+    recognition.start()
+    setIsListening(true)
+  } catch {
+    setIsListening(false)
+    setError(translate('Unable to start voice recognition.'))
+  }
+}  
+useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: 'smooth',
     })
@@ -89,7 +178,7 @@ body: JSON.stringify({
 
       if (!response.ok) {
         throw new Error(
-          data.error || 'Unable to contact the assistant.'
+          translate(data.error || 'Unable to contact the assistant.')
         )
       }
 
@@ -105,7 +194,7 @@ body: JSON.stringify({
       setError(
         err instanceof Error
           ? err.message
-          : 'Something went wrong. Please try again.'
+          : translate('Something went wrong. Please try again.')
       )
     } finally {
       setLoading(false)
@@ -116,7 +205,7 @@ body: JSON.stringify({
     <>
       {isOpen && (
         <section
-          aria-label="FamilyVault Assistant chat"
+          aria-label={translate('FamilyVault Assistant chat')}
           className="
             fixed bottom-24 right-4 z-[100]
             flex h-[min(620px,calc(100dvh-8rem))]
@@ -142,10 +231,10 @@ body: JSON.stringify({
 
               <div>
                 <h2 className="font-semibold">
-                  FamilyVault Assistant
+                  {translate('FamilyVault Assistant')}
                 </h2>
                 <p className="text-xs text-white/80">
-                  Here to help you
+                  {translate('Here to help you')}
                 </p>
               </div>
             </div>
@@ -153,7 +242,7 @@ body: JSON.stringify({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label="Close assistant"
+              aria-label={translate('Close assistant')}
               className="
                 rounded-lg p-2 transition
                 hover:bg-white/15
@@ -230,7 +319,7 @@ body: JSON.stringify({
                   dark:text-slate-300
                 ">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Thinking...
+                  {translate('Thinking...')}
                 </div>
               </div>
             )}
@@ -249,7 +338,7 @@ body: JSON.stringify({
                 dark:bg-red-950/30 dark:text-red-300
               "
             >
-              {error}
+              {translate(error)}
             </p>
           )}
 
@@ -265,10 +354,10 @@ body: JSON.stringify({
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask about FamilyVault..."
+              placeholder={translate('Ask about FamilyVault...')}
               maxLength={1200}
               disabled={loading}
-              aria-label="Your message"
+              aria-label={translate('Your message')}
               className="
                 min-w-0 flex-1 rounded-xl
                 border border-slate-200 bg-slate-50
@@ -282,11 +371,33 @@ body: JSON.stringify({
                 dark:bg-slate-800 dark:text-white
               "
             />
-
+            <button
+              type="button"
+              onClick={handleMicClick}
+              disabled={loading}
+              aria-label={translate(isListening ? 'Stop voice input' : 'Start voice input')}
+              title={translate(isListening ? 'Stop listening' : 'Speak your message')}
+              className={`
+                flex h-11 w-11 shrink-0 items-center justify-center
+                rounded-xl transition
+                ${
+                  isListening
+                    ? 'bg-red-100 text-red-600 animate-pulse'
+                    : 'bg-slate-100 text-slate-600 hover:bg-green-100 hover:text-green-700'
+                }
+                disabled:opacity-50
+              `}
+            >
+              {isListening ? (
+                <MicOff className="h-5 w-5" />
+              ) : (
+                <Mic className="h-5 w-5" />
+              )}
+            </button>
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              aria-label="Send message"
+              aria-label={translate('Send message')}
               className="
                 flex h-11 w-11 shrink-0 items-center
                 justify-center rounded-xl
@@ -313,37 +424,74 @@ body: JSON.stringify({
             text-[10px] text-slate-400
             dark:bg-slate-900
           ">
-            AI-generated guidance · Avoid sharing sensitive information
+            {translate('AI-generated guidance · Avoid sharing sensitive information')}
           </div>
         </section>
       )}
+{/* Floating assistant wrapper */}
+<div className="group fixed bottom-5 right-5 z-[100]">
 
-      {/* Floating assistant button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((previous) => !previous)}
-        aria-label={
-          isOpen ? 'Close FamilyVault Assistant' : 'Open FamilyVault Assistant'
-        }
-        aria-expanded={isOpen}
-        className="
-          fixed bottom-5 right-5 z-[100]
-          flex h-14 w-14 items-center justify-center
-          rounded-full bg-primary-600 text-white
-          shadow-lg shadow-primary-600/30
-          transition duration-200
-          hover:scale-105 hover:bg-primary-700
-          focus-visible:outline-none
-          focus-visible:ring-4
-          focus-visible:ring-primary-500/30
-        "
-      >
-        {isOpen ? (
-          <X className="h-6 w-6" />
-        ) : (
-          <MessageCircle className="h-6 w-6" />
-        )}
-      </button>
+  {/* Greeting tooltip */}
+  {!isOpen && (
+    <div
+      className="
+        pointer-events-none absolute bottom-2 right-16
+        hidden whitespace-nowrap rounded-xl
+        bg-white px-4 py-2 text-sm font-medium
+        text-slate-700 shadow-lg ring-1 ring-slate-200
+        opacity-0 transition-opacity duration-200
+        group-hover:opacity-100
+        group-focus-within:opacity-100
+        sm:block
+      "
+    >
+      {translate('Hello, how can I help you today?')}
+    </div>
+  )}
+
+  {/* Green animated ring */}
+  {!isOpen && (
+    <span className="
+      absolute inset-0 rounded-full
+      bg-green-400/40 animate-ping
+      pointer-events-none
+    " />
+  )}
+
+  {/* Assistant button */}
+  <button
+    type="button"
+    onClick={() => setIsOpen((previous) => !previous)}
+    aria-label={
+      translate(isOpen ? 'Close FamilyVault Assistant' : 'Open FamilyVault Assistant')
+    }
+    aria-expanded={isOpen}
+    className="
+      relative flex h-14 w-14 items-center justify-center
+      rounded-full bg-primary-600 text-white
+      shadow-lg shadow-green-500/30
+      transition duration-200
+      hover:scale-105 hover:bg-primary-700
+      focus-visible:outline-none
+      focus-visible:ring-4
+      focus-visible:ring-green-500/40
+    "
+  >
+    {isOpen ? (
+      <X className="h-6 w-6" />
+    ) : (
+      <MessageCircle className="h-6 w-6" />
+    )}
+
+    {!isOpen && (
+      <span className="
+        absolute right-0 top-0 h-3 w-3
+        rounded-full bg-green-400
+        ring-2 ring-white animate-pulse
+      " />
+    )}
+  </button>
+</div>
     </>
   )
 }

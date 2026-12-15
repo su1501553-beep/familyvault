@@ -33,6 +33,7 @@ import {
 
 import { cn } from '@/lib/utils'
 import ProfileAvatar from './ProfileAvatar'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 interface DashboardUser {
   id: string
@@ -202,6 +203,7 @@ export default function DashboardSidebar({
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   const pathname = usePathname()
+  const { translate } = useLanguage()
 
   // Keep the sidebar synchronized with the authenticated user.
 useEffect(() => {
@@ -365,7 +367,7 @@ useEffect(() => {
       >
         <Link
           href="/dashboard"
-          aria-label="FamilyVault dashboard"
+          aria-label={translate('FamilyVault dashboard')}
           className="flex min-w-0 items-center gap-3"
         >
           <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800">
@@ -386,7 +388,7 @@ useEffect(() => {
               </span>
 
               <span className="block text-[10px] font-medium uppercase tracking-[0.15em] text-slate-400">
-                Your family space
+                {translate('Your family space')}
               </span>
             </div>
           )}
@@ -402,8 +404,8 @@ useEffect(() => {
       >
         <Link
           href="/dashboard/files?upload=true"
-          title={collapsed ? 'Upload Files' : undefined}
-          aria-label="Upload Files"
+          title={collapsed ? translate('Upload Files') : undefined}
+          aria-label={translate('Upload Files')}
           className={cn(
             'group flex min-h-10 items-center justify-center gap-2.5 rounded-xl bg-primary-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary-600/20 transition-all duration-200 hover:bg-primary-700 hover:shadow-md hover:shadow-primary-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',
             !collapsed && 'justify-start'
@@ -411,13 +413,13 @@ useEffect(() => {
         >
           <Upload className="h-4 w-4 flex-shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5" />
 
-          {!collapsed && <span>Upload Files</span>}
+          {!collapsed && <span>{translate('Upload Files')}</span>}
         </Link>
       </div>
 
       {/* Navigation */}
       <nav
-        aria-label="Dashboard navigation"
+        aria-label={translate('Dashboard navigation')}
         className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1"
       >
         {navItems.map((item, index) => {
@@ -430,7 +432,7 @@ useEffect(() => {
                 {!collapsed ? (
                   <div className="px-3 pb-2">
                     <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
-                      {item.label}
+                      {translate(item.label)}
                     </span>
                   </div>
                 ) : (
@@ -451,8 +453,8 @@ useEffect(() => {
             <Link
               key={item.href}
               href={item.href}
-              title={collapsed ? item.label : undefined}
-              aria-label={item.label}
+              title={collapsed ? translate(item.label) : undefined}
+              aria-label={translate(item.label)}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'group relative flex min-h-10 items-center gap-3 overflow-hidden rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-slate-900',
@@ -477,7 +479,7 @@ useEffect(() => {
 
               {!collapsed && (
                 <span className="min-w-0 flex-1 truncate">
-                  {item.label}
+                  {translate(item.label)}
                 </span>
               )}
 
@@ -498,7 +500,7 @@ useEffect(() => {
           <Link
             href="/dashboard/profile"
             title={collapsed ? displayUser.name : undefined}
-            aria-label={`View profile: ${displayUser.name}`}
+            aria-label={translate('View profile: {name}').replace('{name}', displayUser.name)}
             className={cn(
               'group flex min-w-0 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-slate-800',
               collapsed && 'justify-center'
@@ -535,8 +537,8 @@ useEffect(() => {
           type="button"
           onClick={handleSignOut}
           disabled={isSigningOut}
-          title={collapsed ? 'Sign Out' : undefined}
-          aria-label="Sign Out"
+          title={collapsed ? translate('Sign Out') : undefined}
+          aria-label={translate('Sign Out')}
           className={cn(
             'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-red-500 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10',
             collapsed && 'justify-center px-2'
@@ -550,7 +552,7 @@ useEffect(() => {
 
           {!collapsed && (
             <span>
-              {isSigningOut ? 'Signing out...' : 'Sign Out'}
+              {translate(isSigningOut ? 'Signing out...' : 'Sign Out')}
             </span>
           )}
         </button>
@@ -561,11 +563,11 @@ useEffect(() => {
             setCollapsed((previous) => !previous)
           }
           aria-label={
-            collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+            collapsed ? translate('Expand sidebar') : translate('Collapse sidebar')
           }
           aria-expanded={!collapsed}
           title={
-            collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+            collapsed ? translate('Expand sidebar') : translate('Collapse sidebar')
           }
           className={cn(
             'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-medium text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200',
@@ -577,7 +579,7 @@ useEffect(() => {
           ) : (
             <>
               <ChevronLeft className="h-[18px] w-[18px] flex-shrink-0" />
-              <span>Collapse sidebar</span>
+              <span>{translate('Collapse sidebar')}</span>
             </>
           )}
         </button>

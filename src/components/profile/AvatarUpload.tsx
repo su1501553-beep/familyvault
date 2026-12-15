@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Camera, Loader2, Upload } from 'lucide-react'
 import ProfileAvatar from '@/components/dashboard/ProfileAvatar'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 interface AvatarUploadProps {
   name?: string | null
@@ -15,6 +16,7 @@ export default function AvatarUpload({
   name,
   currentAvatar,
 }: AvatarUploadProps) {
+  const { translate } = useLanguage()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [preview, setPreview] = useState<string | null>(
@@ -96,7 +98,7 @@ export default function AvatarUpload({
           <div className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-primary-500">
             <Image
               src={preview}
-              alt={name || 'Profile photo preview'}
+              alt={name || translate('Profile photo preview')}
               fill
               unoptimized={preview.startsWith('blob:')}
               sizes="112px"
@@ -110,7 +112,7 @@ export default function AvatarUpload({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          aria-label="Choose profile photo"
+          aria-label={translate('Choose profile photo')}
           className="absolute bottom-0 right-0 rounded-full bg-primary-600 p-2 text-white shadow-lg hover:bg-primary-700"
         >
           <Camera className="h-4 w-4" />
@@ -119,11 +121,11 @@ export default function AvatarUpload({
 
       <div className="flex-1 text-center sm:text-left">
         <h3 className="font-semibold text-slate-900 dark:text-white">
-          Profile Photo
+          {translate('Profile Photo')}
         </h3>
 
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Choose a clear photo. JPG, PNG or WebP. Maximum 5 MB.
+          {translate('Choose a clear photo. JPG, PNG or WebP. Maximum 5 MB.')}
         </p>
 
         <input
@@ -144,7 +146,7 @@ export default function AvatarUpload({
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700"
           >
             <Camera className="h-4 w-4" />
-            Choose Photo
+            {translate('Choose Photo')}
           </button>
 
           <button
@@ -158,7 +160,7 @@ export default function AvatarUpload({
             ) : (
               <Upload className="h-4 w-4" />
             )}
-            {loading ? 'Uploading...' : 'Save Photo'}
+            {translate(loading ? 'Uploading...' : 'Save Photo')}
           </button>
         </div>
 
@@ -169,7 +171,7 @@ export default function AvatarUpload({
               error ? 'text-red-500' : 'text-green-600'
             }`}
           >
-            {message}
+            {translate(message)}
           </p>
         )}
       </div>

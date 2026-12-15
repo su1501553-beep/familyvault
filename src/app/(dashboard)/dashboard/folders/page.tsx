@@ -19,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { cn } from '../../../../lib/utils'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 
 type FamilyItem = {
   id: string
@@ -76,6 +77,7 @@ function isShareActive(share: ShareItem) {
 }
 
 export default function FoldersPage() {
+  const { translate } = useLanguage()
   const [showNew, setShowNew] = useState(false)
   const [newName, setNewName] = useState('')
   const [newColor, setNewColor] = useState('blue')
@@ -374,7 +376,7 @@ export default function FoldersPage() {
     if (!shareInfo || revokingShare) return
 
     const confirmed = window.confirm(
-      'Stop sharing this folder with the family? Their access to this folder will be revoked. The folder and its files will not be deleted.',
+      translate('Stop sharing this folder with the family? Their access to this folder will be revoked. The folder and its files will not be deleted.'),
     )
 
     if (!confirmed) return
@@ -413,10 +415,10 @@ export default function FoldersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            My Folders
+            {translate('My Folders')}
           </h1>
           <p className="text-sm text-muted mt-1">
-            Organize your files into folders and share selected folders with your family.
+            {translate('Organize your files into folders and share selected folders with your family.')}
           </p>
         </div>
 
@@ -424,7 +426,7 @@ export default function FoldersPage() {
           <button
             onClick={() => void loadFolders()}
             disabled={loading}
-            aria-label="Refresh folders"
+            aria-label={translate('Refresh folders')}
             className="p-2 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
           >
             <RefreshCw
@@ -441,7 +443,7 @@ export default function FoldersPage() {
             className="btn-primary text-sm py-2 px-4"
           >
             <FolderPlus className="h-4 w-4" />
-            New Folder
+            {translate('New Folder')}
           </button>
         </div>
       </div>
@@ -450,12 +452,12 @@ export default function FoldersPage() {
         <div className="card border-primary-200 dark:border-primary-800 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-800 dark:text-white">
-              Create a new folder
+              {translate('Create a new folder')}
             </h2>
 
             <button
               onClick={cancelCreate}
-              aria-label="Close folder form"
+              aria-label={translate('Close folder form')}
               className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
             >
               <X className="h-4 w-4" />
@@ -466,7 +468,7 @@ export default function FoldersPage() {
             autoFocus
             type="text"
             maxLength={255}
-            placeholder="Enter folder name"
+            placeholder={translate('Enter folder name')}
             value={newName}
             onChange={(event) => setNewName(event.target.value)}
             onKeyDown={(event) => {
@@ -478,7 +480,7 @@ export default function FoldersPage() {
 
           <div>
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Choose folder color
+              {translate('Choose folder color')}
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -486,8 +488,8 @@ export default function FoldersPage() {
                 <button
                   key={color.value}
                   type="button"
-                  title={color.name}
-                  aria-label={`${color.name} folder color`}
+                  title={translate(color.name)}
+                  aria-label={`${translate(color.name)} ${translate('folder color')}`}
                   aria-pressed={newColor === color.value}
                   onClick={() => setNewColor(color.value)}
                   className={cn(
@@ -509,7 +511,7 @@ export default function FoldersPage() {
               className="btn-primary text-sm py-2 px-4 disabled:opacity-50"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              Create Folder
+              {translate('Create Folder')}
             </button>
 
             <button
@@ -517,7 +519,7 @@ export default function FoldersPage() {
               disabled={saving}
               className="text-sm px-4 py-2 rounded-xl text-muted hover:bg-slate-100 dark:hover:bg-slate-700"
             >
-              Cancel
+              {translate('Cancel')}
             </button>
           </div>
         </div>
@@ -525,31 +527,31 @@ export default function FoldersPage() {
 
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {error}
+          {translate(error)}
         </p>
       )}
 
       {success && (
         <p role="status" className="text-sm text-green-600 dark:text-green-400">
-          {success}
+          {translate(success)}
         </p>
       )}
 
       {loading ? (
         <div className="card flex items-center justify-center gap-2 py-10 text-sm text-muted">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Loading folders...
+          {translate('Loading folders...')}
         </div>
       ) : folders.length === 0 ? (
         <div className="card text-center py-12">
           <FolderOpen className="h-12 w-12 text-slate-300 mx-auto mb-3" />
 
           <h2 className="font-semibold text-slate-800 dark:text-white">
-            No folders yet
+            {translate('No folders yet')}
           </h2>
 
           <p className="text-sm text-muted mt-1">
-            Create your first folder to organize your files.
+            {translate('Create your first folder to organize your files.')}
           </p>
 
           <button
@@ -557,7 +559,7 @@ export default function FoldersPage() {
             className="btn-primary text-sm py-2 px-4 mt-4"
           >
             <FolderPlus className="h-4 w-4" />
-            Create Your First Folder
+            {translate('Create Your First Folder')}
           </button>
         </div>
       ) : (
@@ -578,8 +580,8 @@ export default function FoldersPage() {
                   <button
                     type="button"
                     onClick={() => void openShareDialog(folder)}
-                    aria-label={`Share ${folder.name}`}
-                    title="Share with family"
+                    aria-label={`${translate('Share')} ${folder.name}`}
+                    title={translate('Share with family')}
                     className="p-2 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-700"
                   >
                     <Share2 className="h-4 w-4" />
@@ -589,8 +591,8 @@ export default function FoldersPage() {
                     type="button"
                     onClick={() => startRename(folder)}
                     disabled={renaming}
-                    aria-label={`Rename ${folder.name}`}
-                    title="Rename folder"
+                    aria-label={`${translate('Rename')} ${folder.name}`}
+                    title={translate('Rename folder')}
                     className="p-2 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50"
                   >
                     <Pencil className="h-4 w-4" />
@@ -598,8 +600,8 @@ export default function FoldersPage() {
 
                   <Link
                     href={`/dashboard/files?folderId=${encodeURIComponent(folder.id)}`}
-                    aria-label={`Open ${folder.name}`}
-                    title="Open folder"
+                    aria-label={`${translate('Open')} ${folder.name}`}
+                    title={translate('Open folder')}
                     className="p-2 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-700"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -619,7 +621,7 @@ export default function FoldersPage() {
                       if (event.key === 'Enter') void renameFolder(folder.id)
                       if (event.key === 'Escape') cancelRename()
                     }}
-                    aria-label="New folder name"
+                    aria-label={translate('New folder name')}
                     className="input-field py-2"
                   />
 
@@ -635,7 +637,7 @@ export default function FoldersPage() {
                       ) : (
                         <Check className="h-3.5 w-3.5" />
                       )}
-                      Save
+                      {translate('Save')}
                     </button>
 
                     <button
@@ -644,7 +646,7 @@ export default function FoldersPage() {
                       disabled={renaming}
                       className="text-xs px-3 py-2 rounded-xl text-muted hover:bg-slate-100 dark:hover:bg-slate-700"
                     >
-                      Cancel
+                      {translate('Cancel')}
                     </button>
                   </div>
                 </div>
@@ -655,14 +657,14 @@ export default function FoldersPage() {
                   </p>
 
                   <p className="text-xs text-muted mt-1">
-                    Created {new Date(folder.createdAt).toLocaleDateString()}
+                    {translate('Created {date}').replace('{date}', new Date(folder.createdAt).toLocaleDateString())}
                   </p>
 
                   <Link
                     href={`/dashboard/files?folderId=${encodeURIComponent(folder.id)}`}
                     className="inline-flex items-center gap-1 mt-3 text-xs text-primary-600 dark:text-primary-400"
                   >
-                    <span>Open folder</span>
+                    <span>{translate('Open folder')}</span>
                     <ChevronRight className="h-3 w-3" />
                   </Link>
                 </>
@@ -696,7 +698,7 @@ export default function FoldersPage() {
                     id="share-folder-title"
                     className="text-lg font-bold text-slate-900 dark:text-white"
                   >
-                    Share folder
+                    {translate('Share folder')}
                   </h2>
                 </div>
                 <p className="text-sm text-muted mt-2 break-all">
@@ -708,7 +710,7 @@ export default function FoldersPage() {
                 type="button"
                 onClick={closeShareDialog}
                 disabled={savingShare || revokingShare}
-                aria-label="Close sharing dialog"
+                aria-label={translate('Close sharing dialog')}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
               >
                 <X className="h-5 w-5" />
@@ -718,19 +720,19 @@ export default function FoldersPage() {
             {loadingShareData ? (
               <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading family information...
+                {translate('Loading family information...')}
               </div>
             ) : (
               <>
                 {shareError && (
                   <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-                    {shareError}
+                    {translate(shareError)}
                   </p>
                 )}
 
                 {shareSuccess && (
                   <p role="status" className="text-sm text-green-600 dark:text-green-400">
-                    {shareSuccess}
+                    {translate(shareSuccess)}
                   </p>
                 )}
 
@@ -739,16 +741,16 @@ export default function FoldersPage() {
                     <div className="flex items-center gap-2 text-green-700 dark:text-green-400">
                       <ShieldCheck className="h-5 w-5" />
                       <span className="font-semibold text-sm">
-                        Folder is shared
+                        {translate('Folder is shared')}
                       </span>
                     </div>
 
                     <div className="text-sm text-slate-700 dark:text-slate-300">
                       <p>
-                        Family: <strong>{shareInfo.familyName}</strong>
+                        {translate('Family')}: <strong>{shareInfo.familyName}</strong>
                       </p>
                       <p className="mt-1">
-                        Permission:{' '}
+                        {translate('Permission')}:{' '}
                         <strong>
                           {shareInfo.permission === 'CONTRIBUTE'
                             ? 'Contributor'
@@ -759,7 +761,7 @@ export default function FoldersPage() {
                       </p>
                       {shareInfo.expiresAt && (
                         <p className="mt-1 text-xs text-muted">
-                          Expires {new Date(shareInfo.expiresAt).toLocaleString()}
+                          {translate('Expires {date}').replace('{date}', new Date(shareInfo.expiresAt).toLocaleString())}
                         </p>
                       )}
                     </div>
@@ -775,7 +777,7 @@ export default function FoldersPage() {
                       ) : (
                         <Trash2 className="h-4 w-4" />
                       )}
-                      Stop sharing
+                      {translate('Stop sharing')}
                     </button>
                   </div>
                 )}
@@ -786,16 +788,16 @@ export default function FoldersPage() {
                       <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-center space-y-2">
                         <Users className="h-8 w-8 mx-auto text-slate-400" />
                         <p className="text-sm font-medium text-slate-800 dark:text-white">
-                          No family groups available
+                          {translate('No family groups available')}
                         </p>
                         <p className="text-xs text-muted">
-                          You must be the Family Owner to share a folder. Create a family group first or check your family membership.
+                          {translate('You must be the Family Owner to share a folder. Create a family group first or check your family membership.')}
                         </p>
                         <Link
                           href="/dashboard/family"
                           className="inline-block text-sm text-primary-600 dark:text-primary-400 hover:underline"
                         >
-                          Open family management
+                          {translate('Open family management')}
                         </Link>
                       </div>
                     ) : (
@@ -805,7 +807,7 @@ export default function FoldersPage() {
                             htmlFor="share-family"
                             className="block text-sm font-medium text-slate-700 dark:text-slate-300"
                           >
-                            Select family
+                            {translate('Select family')}
                           </label>
 
                           <select
@@ -824,7 +826,7 @@ export default function FoldersPage() {
 
                         <div className="space-y-2">
                           <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                            Choose access permission
+                            {translate('Choose access permission')}
                           </p>
 
                           <label className={cn(
@@ -843,10 +845,10 @@ export default function FoldersPage() {
                             />
                             <span>
                               <span className="block text-sm font-semibold text-slate-800 dark:text-white">
-                                Viewer
+                                {translate('Viewer')}
                               </span>
                               <span className="block text-xs text-muted mt-1">
-                                Can view and download files in this folder.
+                                {translate('Can view and download files in this folder.')}
                               </span>
                             </span>
                           </label>
@@ -867,10 +869,10 @@ export default function FoldersPage() {
                             />
                             <span>
                               <span className="block text-sm font-semibold text-slate-800 dark:text-white">
-                                Contributor
+                                {translate('Contributor')}
                               </span>
                               <span className="block text-xs text-muted mt-1">
-                                Can view, download, upload, and modify shared content where supported.
+                                {translate('Can view, download, upload, and modify shared content where supported.')}
                               </span>
                             </span>
                           </label>
@@ -879,7 +881,7 @@ export default function FoldersPage() {
                         <div className="flex items-start gap-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3">
                           <Lock className="h-4 w-4 shrink-0 mt-0.5 text-slate-500" />
                           <p className="text-xs text-muted">
-                            Only this selected folder and its accessible contents are shared. Other personal folders remain private.
+                            {translate('Only this selected folder and its accessible contents are shared. Other personal folders remain private.')}
                           </p>
                         </div>
 
@@ -894,7 +896,7 @@ export default function FoldersPage() {
                           ) : (
                             <Share2 className="h-4 w-4" />
                           )}
-                          Share folder
+                          {translate('Share folder')}
                         </button>
                       </>
                     )}
@@ -909,7 +911,7 @@ export default function FoldersPage() {
               disabled={savingShare || revokingShare}
               className="w-full rounded-xl px-4 py-2 text-sm text-muted hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
             >
-              Close
+              {translate('Close')}
             </button>
           </div>
         </div>

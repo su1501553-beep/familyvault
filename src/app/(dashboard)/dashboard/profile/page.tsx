@@ -1,6 +1,7 @@
 
 'use client'
 /* eslint-disable @next/next/no-img-element -- Dynamic avatar URLs, Google profile images, and generated QR data URLs are intentionally rendered with native img elements. */
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -74,6 +75,8 @@ function notifyProfileUpdated(detail: {
 }
 
 export default function ProfilePage() {
+  const { translate } = useLanguage()
+
   const [tab, setTab] = useState<'profile' | 'storage'>('profile')
   const [profile, setProfile] = useState<Profile | null>(null)
 
@@ -141,7 +144,7 @@ export default function ProfilePage() {
     itemName: string
   ) => {
     if (!text) {
-      setTwoFactorError('Nothing to copy.')
+      setTwoFactorError(translate('Nothing to copy.'))
       return
     }
 
@@ -167,7 +170,7 @@ export default function ProfilePage() {
         document.body.removeChild(textArea)
 
         if (!copied) {
-          throw new Error('Copy operation was not successful.')
+          throw new Error(translate('Copy operation was not successful.'))
         }
       }
 
@@ -181,7 +184,7 @@ export default function ProfilePage() {
       }, 2000)
     } catch {
       setTwoFactorError(
-        'Could not copy automatically. Please select and copy the text manually.'
+        translate('Could not copy automatically. Please select and copy the text manually.')
       )
     }
   }
@@ -198,11 +201,11 @@ export default function ProfilePage() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error ?? 'Unable to load your profile.')
+        throw new Error(result.error ?? translate('Unable to load your profile.'))
       }
 
       if (!result.user) {
-        throw new Error('Profile information was not returned.')
+        throw new Error(translate('Profile information was not returned.'))
       }
 
       setProfile(result.user)
@@ -215,7 +218,7 @@ export default function ProfilePage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to load your profile.'
+          : translate('Unable to load your profile.')
       )
     } finally {
       setLoading(false)
@@ -237,7 +240,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ?? 'Unable to check Google Drive connection.'
+          result.error ?? translate('Unable to check Google Drive connection.')
         )
       }
 
@@ -246,7 +249,7 @@ export default function ProfilePage() {
       setGoogleDriveError(
         err instanceof Error
           ? err.message
-          : 'Unable to check Google Drive connection.'
+          : translate('Unable to check Google Drive connection.')
       )
     } finally {
       setGoogleDriveLoading(false)
@@ -268,7 +271,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ?? 'Unable to load two-factor settings.'
+          result.error ?? translate('Unable to load two-factor settings.')
         )
       }
 
@@ -281,7 +284,7 @@ export default function ProfilePage() {
       setTwoFactorError(
         err instanceof Error
           ? err.message
-          : 'Unable to load two-factor settings.'
+          : translate('Unable to load two-factor settings.')
       )
     } finally {
       setTwoFactorLoading(false)
@@ -305,7 +308,7 @@ export default function ProfilePage() {
       void loadGoogleDriveStatus()
     } else if (googleDriveResult === 'error') {
       setGoogleDriveError(
-        'Google Drive connection failed. Please try again.'
+        translate('Google Drive connection failed. Please try again.')
       )
     }
 
@@ -334,12 +337,12 @@ export default function ProfilePage() {
     ]
 
     if (!allowedTypes.includes(file.type)) {
-      setError('Choose a JPG, PNG, or WebP image.')
+      setError(translate('Choose a JPG, PNG, or WebP image.'))
       return
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError('Your profile photo must be smaller than 5 MB.')
+      setError(translate('Your profile photo must be smaller than 5 MB.'))
       return
     }
 
@@ -359,7 +362,7 @@ export default function ProfilePage() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error ?? 'Photo upload failed.')
+        throw new Error(result.error ?? translate('Photo upload failed.'))
       }
 
       setProfile(current =>
@@ -372,12 +375,12 @@ export default function ProfilePage() {
         avatarUrl: result.avatarUrl,
       })
 
-      setPhotoMessage('Profile photo updated successfully.')
+      setPhotoMessage(translate('Profile photo updated successfully.'))
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Could not upload your photo.'
+          : translate('Could not upload your photo.')
       )
     } finally {
       setUploading(false)
@@ -388,7 +391,7 @@ export default function ProfilePage() {
   const removePhoto = async () => {
     if (
       !window.confirm(
-        'Are you sure you want to remove your profile photo?'
+        translate('Are you sure you want to remove your profile photo?')
       )
     ) {
       return
@@ -406,7 +409,7 @@ export default function ProfilePage() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error ?? 'Could not remove your photo.')
+        throw new Error(result.error ?? translate('Could not remove your photo.'))
       }
 
       setProfile(current =>
@@ -419,12 +422,12 @@ export default function ProfilePage() {
         avatarUrl: null,
       })
 
-      setPhotoMessage('Profile photo removed.')
+      setPhotoMessage(translate('Profile photo removed.'))
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Could not remove your photo.'
+          : translate('Could not remove your photo.')
       )
     } finally {
       setRemoving(false)
@@ -457,19 +460,19 @@ export default function ProfilePage() {
         result = responseText ? JSON.parse(responseText) : {}
       } catch {
         throw new Error(
-          `Server returned an invalid response (HTTP ${response.status}). Check your API route and server logs.`
+          translate(`Server returned an invalid response (HTTP ${response.status}). Check your API route and server logs.`)
         )
       }
 
       if (!response.ok) {
         throw new Error(
           result.error ||
-            `Unable to save profile (HTTP ${response.status}).`
+            translate(`Unable to save profile (HTTP ${response.status}).`)
         )
       }
 
       if (!result.user) {
-        throw new Error('Profile was not returned by the server.')
+        throw new Error(translate('Profile was not returned by the server.'))
       }
 
       setProfile(current =>
@@ -490,7 +493,7 @@ export default function ProfilePage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to save your profile.'
+          : translate('Unable to save your profile.')
       )
     } finally {
       setSaving(false)
@@ -501,7 +504,7 @@ export default function ProfilePage() {
   const disconnectGoogleDrive = async () => {
     if (
       !window.confirm(
-        'Are you sure you want to disconnect your Google Drive account?'
+        translate('Are you sure you want to disconnect your Google Drive account?')
       )
     ) {
       return
@@ -522,7 +525,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ?? 'Unable to disconnect Google Drive.'
+          translate(result.error ?? 'Unable to disconnect Google Drive.')
         )
       }
 
@@ -537,7 +540,7 @@ export default function ProfilePage() {
       setGoogleDriveError(
         err instanceof Error
           ? err.message
-          : 'Unable to disconnect Google Drive.'
+          : translate('Unable to disconnect Google Drive.')
       )
     } finally {
       setGoogleDriveDisconnecting(false)
@@ -564,7 +567,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ?? 'Unable to start setup.'
+          translate(result.error ?? 'Unable to start setup.')
         )
       }
 
@@ -573,13 +576,13 @@ export default function ProfilePage() {
       setTwoFactorCode('')
 
       setTwoFactorMessage(
-        'Scan the QR code or enter the setup key manually in your authenticator app.'
+        translate('Scan the QR code or enter the setup key manually in your authenticator app.')
       )
     } catch (err) {
       setTwoFactorError(
         err instanceof Error
           ? err.message
-          : 'Unable to start setup.'
+          : translate('Unable to start setup.')
       )
     } finally {
       setTwoFactorSetupLoading(false)
@@ -589,7 +592,7 @@ export default function ProfilePage() {
   // Verify and enable two-factor authentication
   const verifyTwoFactorSetup = async () => {
     if (!/^\d{6}$/.test(twoFactorCode)) {
-      setTwoFactorError('Enter a valid six-digit code.')
+      setTwoFactorError(translate('Enter a valid six-digit code.'))
       return
     }
 
@@ -615,7 +618,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ?? 'Verification failed.'
+          translate(result.error ?? 'Verification failed.')
         )
       }
 
@@ -626,7 +629,7 @@ export default function ProfilePage() {
       setCopiedItem('')
 
       setTwoFactorMessage(
-        'Two-factor authentication enabled successfully!'
+        translate('Two-factor authentication enabled successfully!')
       )
 
       await loadTwoFactorStatus()
@@ -634,7 +637,7 @@ export default function ProfilePage() {
       setTwoFactorError(
         err instanceof Error
           ? err.message
-          : 'Verification failed.'
+          : translate('Verification failed.')
       )
     } finally {
       setTwoFactorVerifyLoading(false)
@@ -645,14 +648,14 @@ export default function ProfilePage() {
   const disableTwoFactor = async () => {
     if (!twoFactorDisableCode.trim()) {
       setTwoFactorError(
-        'Enter your authenticator or recovery code.'
+        translate('Enter your authenticator or recovery code.')
       )
       return
     }
 
     if (
       !window.confirm(
-        'Are you sure you want to disable two-factor authentication?'
+        translate('Are you sure you want to disable two-factor authentication?')
       )
     ) {
       return
@@ -680,7 +683,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ?? 'Unable to disable 2FA.'
+          translate(result.error ?? 'Unable to disable 2FA.')
         )
       }
 
@@ -691,7 +694,7 @@ export default function ProfilePage() {
       setCopiedItem('')
 
       setTwoFactorMessage(
-        'Two-factor authentication disabled successfully.'
+        translate('Two-factor authentication disabled successfully.')
       )
 
       await loadTwoFactorStatus()
@@ -699,7 +702,7 @@ export default function ProfilePage() {
       setTwoFactorError(
         err instanceof Error
           ? err.message
-          : 'Unable to disable 2FA.'
+          : translate('Unable to disable 2FA.')
       )
     } finally {
       setTwoFactorDisableLoading(false)
@@ -728,7 +731,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-        Profile & Settings
+        {translate('Profile & Settings')}
       </h1>
 
       {error && (
@@ -738,7 +741,7 @@ export default function ProfilePage() {
         >
           <AlertCircle className="h-4 w-4 text-red-500 mt-0.5" />
           <p className="text-sm text-red-700 dark:text-red-400">
-            {error}
+            {translate(error)}
           </p>
         </div>
       )}
@@ -748,7 +751,7 @@ export default function ProfilePage() {
           role="status"
           className="text-sm text-green-600 dark:text-green-400"
         >
-          {photoMessage}
+          {translate(photoMessage)}
         </div>
       )}
 
@@ -785,7 +788,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-1.5 mt-1">
               <CheckCircle className="h-3.5 w-3.5 text-green-500" />
               <span className="text-xs text-green-600 dark:text-green-400">
-                Email verified
+                {translate('Email verified')}
               </span>
             </div>
           )}
@@ -813,7 +816,7 @@ export default function ProfilePage() {
                 : 'text-muted hover:text-slate-700 dark:hover:text-slate-300'
             )}
           >
-            {item.label}
+            {translate(item.label)}
           </button>
         ))}
       </div>
@@ -829,10 +832,10 @@ export default function ProfilePage() {
 
               <div className="flex-1 min-w-0">
                 <h2 className="font-bold text-lg text-slate-900 dark:text-white">
-                  Two-Factor Authentication
+                  {translate('Two-Factor Authentication')}
                 </h2>
                 <p className="text-xs text-muted mt-0.5">
-                  Add another layer of security to your account.
+                  {translate('Add another layer of security to your account.')}
                 </p>
               </div>
 
@@ -851,7 +854,7 @@ export default function ProfilePage() {
                       twoFactorEnabled ? 'bg-green-500' : 'bg-slate-400'
                     )}
                   />
-                  {twoFactorEnabled ? 'Enabled' : 'Disabled'}
+                  {translate(twoFactorEnabled ? 'Enabled' : 'Disabled')}
                 </span>
               )}
             </div>
@@ -861,7 +864,7 @@ export default function ProfilePage() {
             {twoFactorLoading ? (
               <div className="flex items-center gap-2 text-sm text-muted py-3">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Checking security settings...
+                {translate('Checking security settings...')}
               </div>
             ) : (
               <>
@@ -872,10 +875,10 @@ export default function ProfilePage() {
                         <CheckCircle className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400 mt-0.5" />
                         <div>
                           <p className="font-semibold text-sm text-green-800 dark:text-green-300">
-                            Your account is protected
+                            {translate('Your account is protected')}
                           </p>
                           <p className="text-xs text-green-700 dark:text-green-400 mt-1">
-                           You&apos;ll need an authenticator code when signing in.
+                            {translate("You'll need an authenticator code when signing in.")}
                           </p>
                         </div>
                       </div>
@@ -883,7 +886,7 @@ export default function ProfilePage() {
 
                     {twoFactorEnabledAt && (
                       <p className="text-xs text-muted">
-                        Enabled on{' '}
+                        {translate('Enabled on')}{' '}
                         {new Date(twoFactorEnabledAt).toLocaleDateString()}
                       </p>
                     )}
@@ -891,10 +894,10 @@ export default function ProfilePage() {
                     <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-800 p-4">
                       <div>
                         <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                          Recovery codes
+                          {translate('Recovery codes')}
                         </p>
                         <p className="text-xs text-muted mt-1">
-                          Available backup codes
+                          {translate('Available backup codes')}
                         </p>
                       </div>
                       <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
@@ -905,10 +908,10 @@ export default function ProfilePage() {
                     <div className="border-t border-slate-100 dark:border-slate-700 pt-4 space-y-3">
                       <div>
                         <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                          Disable two-factor authentication
+                          {translate('Disable two-factor authentication')}
                         </h3>
                         <p className="text-xs text-muted mt-1">
-                          Enter an authenticator code or an unused recovery code to confirm.
+                          {translate('Enter an authenticator code or an unused recovery code to confirm.')}
                         </p>
                       </div>
 
@@ -918,7 +921,7 @@ export default function ProfilePage() {
                         onChange={event =>
                           setTwoFactorDisableCode(event.target.value)
                         }
-                        placeholder="Authenticator or recovery code"
+                       placeholder={translate('Authenticator or recovery code')}
                         autoComplete="one-time-code"
                         maxLength={50}
                         className="input-field"
@@ -936,12 +939,12 @@ export default function ProfilePage() {
                         {twoFactorDisableLoading ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            Disabling...
+                            {translate('Disabling...')}
                           </>
                         ) : (
                           <>
                             <Lock className="h-4 w-4" />
-                            Disable Two-Factor Authentication
+                            {translate('Disable Two-Factor Authentication')}
                           </>
                         )}
                       </button>
@@ -953,10 +956,10 @@ export default function ProfilePage() {
                       <>
                         <div className="space-y-2">
                           <p className="text-sm text-slate-700 dark:text-slate-300">
-                            Protect your FamilyVault account with a six-digit verification code from an authenticator app.
+                            {translate('Protect your FamilyVault account with a six-digit verification code from an authenticator app.')}
                           </p>
                           <p className="text-xs text-muted">
-                            Compatible with Google Authenticator, Microsoft Authenticator, and Authy.
+                            {translate('Compatible with Google Authenticator, Microsoft Authenticator, and Authy.')}
                           </p>
                         </div>
 
@@ -969,12 +972,12 @@ export default function ProfilePage() {
                           {twoFactorSetupLoading ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              Preparing secure setup...
+                              {translate('Preparing secure setup...')}
                             </>
                           ) : (
                             <>
                               <ShieldCheck className="h-4 w-4" />
-                              Enable Two-Factor Authentication
+                              {translate('Enable Two-Factor Authentication')}
                             </>
                           )}
                         </button>
@@ -989,10 +992,10 @@ export default function ProfilePage() {
 
                           <div>
                             <h3 className="font-bold text-slate-900 dark:text-white">
-                              Connect your authenticator app
+                              {translate('Connect your authenticator app')}
                             </h3>
                             <p className="text-xs text-muted mt-1">
-                              Open your app and scan this QR code.
+                              {translate('Open your app and scan this QR code.')}
                             </p>
                           </div>
 
@@ -1005,7 +1008,7 @@ export default function ProfilePage() {
                           </div>
 
                           <p className="text-xs text-muted">
-                            Google Authenticator · Microsoft Authenticator · Authy
+                            {translate('Google Authenticator · Microsoft Authenticator · Authy')}
                           </p>
                         </div>
 
@@ -1015,17 +1018,17 @@ export default function ProfilePage() {
                             <div className="flex items-center gap-2">
                               <Lock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                               <h3 className="font-semibold text-sm text-blue-900 dark:text-blue-200">
-                                Set up manually
+                                {translate('Set up manually')}
                               </h3>
                             </div>
 
                             <p className="text-xs text-blue-800 dark:text-blue-300">
-                             Can&apos;t scan the QR code? Choose the manual setup option in your authenticator app.
+                              {translate("Can't scan the QR code? Choose the manual setup option in your authenticator app.")}
                             </p>
 
                             <div className="space-y-1">
                               <label className="text-xs font-medium text-muted">
-                                Account
+                                {translate('Account')}
                               </label>
                               <p className="text-sm font-medium text-slate-800 dark:text-white break-all">
                                 {profile?.email}
@@ -1034,7 +1037,7 @@ export default function ProfilePage() {
 
                             <div className="space-y-2">
                               <label className="text-xs font-medium text-muted">
-                                Setup key
+                                {translate('Setup key')}
                               </label>
 
                               <div className="flex items-stretch gap-2">
@@ -1051,8 +1054,8 @@ export default function ProfilePage() {
                                     )
                                   }
                                   className="shrink-0 self-stretch min-w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex flex-col items-center justify-center gap-1 px-2"
-                                  title="Copy setup key"
-                                  aria-label="Copy setup key"
+                                  title={translate('Copy setup key')}
+                                  aria-label={translate('Copy setup key')}
                                 >
                                   {copiedItem === 'setup-key' ? (
                                     <CheckCircle className="h-5 w-5 text-green-600" />
@@ -1060,14 +1063,14 @@ export default function ProfilePage() {
                                     <Copy className="h-5 w-5 text-slate-600 dark:text-slate-300" />
                                   )}
                                   <span className="text-[10px] font-medium text-muted">
-                                    {copiedItem === 'setup-key' ? 'Copied' : 'Copy'}
+                                    {copiedItem === 'setup-key' ? translate('Copied') : translate('Copy')}
                                   </span>
                                 </button>
                               </div>
                             </div>
 
                             <p className="text-xs text-amber-700 dark:text-amber-400">
-                              Keep this key private. Anyone who has it could generate verification codes for your account.
+                              {translate('Keep this key private. Anyone who has it could generate verification codes for your account.')}
                             </p>
                           </div>
                         )}
@@ -1076,10 +1079,10 @@ export default function ProfilePage() {
                         <div className="space-y-3">
                           <div>
                             <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                              Verify your authenticator
+                              {translate('Verify your authenticator')}
                             </h3>
                             <p className="text-xs text-muted mt-1">
-                              Enter the six-digit code displayed in your authenticator app.
+                              {translate('Enter the six-digit code displayed in your authenticator app.')}
                             </p>
                           </div>
 
@@ -1110,12 +1113,12 @@ export default function ProfilePage() {
                             {twoFactorVerifyLoading ? (
                               <>
                                 <Loader2 className="h-4 w-4 animate-spin" />
-                                Verifying...
+                                {translate('Verifying...')}
                               </>
                             ) : (
                               <>
                                 <ShieldCheck className="h-4 w-4" />
-                                Verify and Enable
+                                {translate('Verify and Enable')}
                               </>
                             )}
                           </button>
@@ -1132,7 +1135,7 @@ export default function ProfilePage() {
                             }}
                             className="w-full rounded-xl px-4 py-2 text-sm font-medium text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                           >
-                            Cancel setup
+                            {translate('Cancel setup')}
                           </button>
                         </div>
                       </div>
@@ -1149,7 +1152,7 @@ export default function ProfilePage() {
                 className="flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/20 p-3 text-sm text-red-700 dark:text-red-400"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{twoFactorError}</span>
+                <span>{translate(twoFactorError)}</span>
               </div>
             )}
 
@@ -1159,7 +1162,7 @@ export default function ProfilePage() {
                 className="flex items-start gap-2 rounded-xl border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/20 p-3 text-sm text-green-700 dark:text-green-400"
               >
                 <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{twoFactorMessage}</span>
+                <span>{translate(twoFactorMessage)}</span>
               </div>
             )}
 
@@ -1169,12 +1172,12 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                   <h3 className="font-bold text-amber-800 dark:text-amber-300">
-                    Save your recovery codes!
+                    {translate('Save your recovery codes!')}
                   </h3>
                 </div>
 
                 <p className="text-xs text-amber-800 dark:text-amber-300">
-                  These codes are displayed only once. Each code can be used once if you lose access to your authenticator. Store them somewhere safe.
+                  {translate('These codes are displayed only once. Each code can be used once if you lose access to your authenticator. Store them somewhere safe.')}
                 </p>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -1201,12 +1204,12 @@ export default function ProfilePage() {
                   {copiedItem === 'recovery-codes' ? (
                     <>
                       <CheckCircle className="h-4 w-4 text-green-600" />
-                      Recovery Codes Copied
+                      {translate('Recovery Codes Copied')}
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      Copy All Recovery Codes
+                      {translate('Copy All Recovery Codes')}
                     </>
                   )}
                 </button>
@@ -1223,11 +1226,11 @@ export default function ProfilePage() {
 
               <div className="flex-1 min-w-0">
                 <h2 className="font-bold text-slate-900 dark:text-white">
-                  Google Drive Integration
+                  {translate('Google Drive Integration')}
                 </h2>
 
                 <p className="text-xs text-muted">
-                  Connect your personal Google Drive account.
+                  {translate('Connect your personal Google Drive account.')}
                 </p>
               </div>
 
@@ -1241,8 +1244,8 @@ export default function ProfilePage() {
                   )}
                 >
                   {googleDrive?.connected
-                    ? 'Connected'
-                    : 'Not connected'}
+                    ? translate('Connected')
+                    : translate('Not connected')}
                 </span>
               )}
             </div>
@@ -1250,7 +1253,7 @@ export default function ProfilePage() {
             {googleDriveLoading ? (
               <div className="flex items-center gap-2 text-sm text-muted">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Checking Google Drive connection...
+                {translate('Checking Google Drive connection...')}
               </div>
             ) : googleDrive?.connected ? (
               <div className="space-y-3">
@@ -1269,7 +1272,7 @@ export default function ProfilePage() {
 
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Google account connected
+                      {translate('Google account connected')}
                     </p>
 
                     <p className="text-sm text-muted truncate">
@@ -1282,7 +1285,7 @@ export default function ProfilePage() {
 
                 {googleDrive.connectedAt && (
                   <p className="text-xs text-muted">
-                    Connected on{' '}
+                    {translate('Connected on')}{' '}
                     {new Date(
                       googleDrive.connectedAt
                     ).toLocaleDateString()}
@@ -1298,18 +1301,17 @@ export default function ProfilePage() {
                   {googleDriveDisconnecting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Disconnecting...
+                      {translate('Disconnecting...')}
                     </>
                   ) : (
-                    'Disconnect Google Drive'
+                  translate('Disconnect Google Drive')
                   )}
                 </button>
               </div>
             ) : (
               <div className="space-y-3">
                 <p className="text-sm text-muted">
-                  Your Google Drive is not connected yet. Connect your own
-                  Google account to enable Google Drive integration.
+                  {translate('Your Google Drive is not connected yet. Connect your own Google account to enable Google Drive integration.')}
                 </p>
 
                 <a
@@ -1317,7 +1319,7 @@ export default function ProfilePage() {
                   className="btn-primary inline-flex items-center justify-center gap-2 text-sm py-2 w-full"
                 >
                   <HardDrive className="h-4 w-4" />
-                  Connect Google Drive
+                  {translate('Connect Google Drive')}
                 </a>
               </div>
             )}
@@ -1336,7 +1338,7 @@ export default function ProfilePage() {
           {/* Profile Photo */}
           <div className="card space-y-4">
             <h2 className="font-bold text-slate-900 dark:text-white">
-              Profile Photo
+              {translate('Profile Photo')}
             </h2>
 
             <div className="flex items-center gap-4">
@@ -1370,14 +1372,14 @@ export default function ProfilePage() {
                   {uploading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Uploading…
+                      {translate('Uploading…')}
                     </>
                   ) : (
                     <>
                       <Camera className="h-4 w-4" />
                       {profile?.avatarUrl
-                        ? 'Change Photo'
-                        : 'Upload Photo'}
+                        ? translate('Change Photo')
+                        : translate('Upload Photo')}
                     </>
                   )}
                 </button>
@@ -1394,12 +1396,12 @@ export default function ProfilePage() {
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}
-                    Remove Photo
+                    {translate('Remove Photo')}
                   </button>
                 )}
 
                 <p className="text-xs text-muted">
-                  JPG, PNG, or WebP · Maximum 5 MB
+                  {translate('JPG, PNG, or WebP · Maximum 5 MB')}
                 </p>
               </div>
             </div>
@@ -1408,7 +1410,7 @@ export default function ProfilePage() {
           {/* Edit Profile */}
           <div className="card space-y-5">
             <h2 className="font-bold text-slate-900 dark:text-white">
-              Edit Profile
+              {translate('Edit Profile')}
             </h2>
 
             <form
@@ -1420,7 +1422,7 @@ export default function ProfilePage() {
                   htmlFor="profile-name"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Full Name
+                  {translate('Full Name')}
                 </label>
 
                 <input
@@ -1445,7 +1447,7 @@ export default function ProfilePage() {
                   htmlFor="profile-username"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Username
+                  {translate('Username')}
                 </label>
 
                 <input
@@ -1470,7 +1472,7 @@ export default function ProfilePage() {
                   htmlFor="profile-email"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Email Address
+                  {translate('Email Address')}
                 </label>
 
                 <input
@@ -1481,7 +1483,7 @@ export default function ProfilePage() {
                 />
 
                 <p className="text-xs text-muted mt-1">
-                  Email cannot be changed here.
+                  {translate('Email cannot be changed here.')}
                 </p>
               </div>
 
@@ -1493,15 +1495,15 @@ export default function ProfilePage() {
                 {saving ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving…
+                    {translate('Saving…')}
                   </>
                 ) : saved ? (
                   <>
                     <CheckCircle className="h-4 w-4" />
-                    Saved
+                    {translate('Saved')}
                   </>
                 ) : (
-                  'Save Changes'
+                  translate('Save Changes')
                 )}
               </button>
             </form>
@@ -1512,7 +1514,7 @@ export default function ProfilePage() {
                 className="inline-flex items-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:underline"
               >
                 <Lock className="h-4 w-4" />
-                Reset your password
+                {translate('Reset your password')}
               </Link>
             </div>
           </div>
@@ -1520,18 +1522,18 @@ export default function ProfilePage() {
           {/* Account Information */}
           <div className="card space-y-3">
             <h2 className="font-bold text-slate-900 dark:text-white">
-              Account Information
+              {translate('Account Information')}
             </h2>
 
             <div className="flex justify-between gap-4 text-sm">
-              <span className="text-muted">Account role</span>
+              <span className="text-muted">{translate('Account role')}</span>
               <span className="font-medium text-slate-800 dark:text-slate-200">
                 {profile?.role.replace('_', ' ') ?? '—'}
               </span>
             </div>
 
             <div className="flex justify-between gap-4 text-sm">
-              <span className="text-muted">Member since</span>
+              <span className="text-muted">{translate('Member since')}</span>
               <span className="text-slate-800 dark:text-slate-200">
                 {profile?.createdAt
                   ? new Date(profile.createdAt).toLocaleDateString()
@@ -1540,7 +1542,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="flex justify-between gap-4 text-sm">
-              <span className="text-muted">Last login</span>
+              <span className="text-muted">{translate('Last login')}</span>
               <span className="text-slate-800 dark:text-slate-200">
                 {profile?.lastLoginAt
                   ? new Date(profile.lastLoginAt).toLocaleString()
@@ -1555,22 +1557,22 @@ export default function ProfilePage() {
       {tab === 'storage' && (
         <div className="card space-y-4">
           <h2 className="font-bold text-slate-900 dark:text-white">
-            Storage Usage
+            {translate('Storage Usage')}
           </h2>
 
           {loading ? (
             <p className="text-sm text-muted">
-              Loading storage information…
+              {translate('Loading storage information…')}
             </p>
           ) : (
             <>
               <div className="flex justify-between text-sm">
                 <span className="text-muted">
-                  Used: {formatBytes(String(storageUsed))}
+                  {translate('Used')}: {formatBytes(String(storageUsed))}
                 </span>
 
                 <span className="font-medium text-slate-700 dark:text-slate-300">
-                  {formatBytes(String(storageQuota))} total
+                  {formatBytes(String(storageQuota))} {translate('total')}
                 </span>
               </div>
 
@@ -1586,12 +1588,12 @@ export default function ProfilePage() {
                 {formatBytes(
                   String(Math.max(storageQuota - storageUsed, 0))
                 )}{' '}
-                available
+                {translate('available')}
               </p>
 
               <div className="flex items-center gap-2 text-sm text-muted">
                 <HardDrive className="h-4 w-4" />
-                Storage totals update when file uploads complete.
+                {translate('Storage totals update when file uploads complete.')}
               </div>
             </>
           )}

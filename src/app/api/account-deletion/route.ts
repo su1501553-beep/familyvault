@@ -12,6 +12,12 @@ export async function POST(req: NextRequest) {
   try {
     const user = await requireAuth()
 
+    const forwardedFor = req.headers.get('x-forwarded-for')
+const ipAddress =
+  req.headers.get('x-real-ip') ??
+  forwardedFor?.split(',')[0]?.trim() ??
+  null
+
     let body: unknown = {}
 
     try {
@@ -63,9 +69,10 @@ export async function POST(req: NextRequest) {
   })
 
   await tx.auditLog.create({
-    data: {
-      userId: user.id,
-      action: 'ACCOUNT_DELETION_REQUESTED',
+  data: {
+    userId: user.id,
+    ipAddress,
+    action: 'ACCOUNT_DELETION_REQUESTED',
       entity: 'AccountDeletion',
       entityId: request.id,
     },

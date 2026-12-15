@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Star,
   Download,
@@ -98,6 +99,7 @@ function FileIcon({ file }: { file: FavoriteFile }) {
 }
 
 export default function FavoritesPage() {
+  const { translate } = useLanguage()
   const [favorites, setFavorites] = useState<Favorite[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -171,10 +173,10 @@ export default function FavoritesPage() {
           <Star className="h-6 w-6 fill-yellow-400 text-yellow-400" />
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Favorites
+              {translate('Favorites')}
             </h1>
             <p className="text-sm text-muted">
-              Your saved favorite files
+              {translate('Your saved favorite files')}
             </p>
           </div>
         </div>
@@ -188,41 +190,41 @@ export default function FavoritesPage() {
           <RefreshCw
             className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
           />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-          {error}
+          {translate(error)}
           <button
             type="button"
             onClick={() => loadFavorites()}
             className="ml-2 font-semibold underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
 
       {loading ? (
         <div className="card py-16 text-center text-muted">
-          Loading your favorites...
+          {translate('Loading your favorites...')}
         </div>
       ) : favorites.length === 0 ? (
         <div className="card py-16 text-center">
           <Star className="mx-auto mb-3 h-12 w-12 text-slate-200 dark:text-slate-600" />
           <p className="font-medium text-slate-700 dark:text-slate-300">
-            No favorites yet
+            {translate('No favorites yet')}
           </p>
           <p className="mt-1 text-sm text-muted">
-            Add files to your favorites to find them quickly here.
+            {translate('Add files to your favorites to find them quickly here.')}
           </p>
           <Link
             href="/dashboard/files"
             className="mt-4 inline-block font-medium text-primary-600 hover:underline dark:text-primary-400"
           >
-            Browse My Files
+            {translate('Browse My Files')}
           </Link>
         </div>
       ) : (
@@ -251,19 +253,19 @@ export default function FavoritesPage() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:underline dark:text-primary-400"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Download
+                  {translate('Download')}
                 </a>
 
                 <button
                   type="button"
                   onClick={() => removeFavorite(file.id)}
                   disabled={removingId === file.id}
-                  title="Remove from favorites"
-                  aria-label={`Remove ${file.name} from favorites`}
+                  title={translate('Remove from favorites')}
+                  aria-label={`${translate('Remove')} ${file.name} ${translate('from favorites')}`}
                   className="inline-flex items-center gap-1.5 rounded-lg p-2 text-xs text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/30"
                 >
                   <Trash2 className="h-4 w-4" />
-                  {removingId === file.id ? 'Removing...' : 'Remove'}
+                  {translate(removingId === file.id ? 'Removing...' : 'Remove')}
                 </button>
               </div>
             </div>
@@ -273,7 +275,7 @@ export default function FavoritesPage() {
 
       {!loading && favorites.length > 0 && (
         <p className="text-xs text-muted">
-          Showing {favorites.length} favorite files.
+          {translate('Showing {count} favorite files.').replace('{count}', String(favorites.length))}
         </p>
       )}
     </div>

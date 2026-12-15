@@ -18,7 +18,7 @@ import {
   Target,
   Lightbulb,
 } from 'lucide-react'
-
+import TranslatedText from '@/components/providers/TranslatedText'
 export const metadata: Metadata = {
   title: 'About',
   description:
@@ -126,20 +126,18 @@ export default function AboutPage() {
       <section className="bg-gradient-to-b from-primary-50 to-white py-20 dark:from-navy-950 dark:to-slate-900">
         <div className="container-custom mx-auto max-w-3xl space-y-5 text-center">
           <div className="badge mx-auto bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
-            About FamilyVault
+            <TranslatedText text="About FamilyVault" />
           </div>
 
           <h1 className="heading-xl">
-            Built for Families,{' '}
+            <TranslatedText text="Built for Families" />,{' '}
             <span className="text-gradient">
-              Designed for Everyone
+              <TranslatedText text="Designed for Everyone" />
             </span>
           </h1>
 
           <p className="text-lg leading-relaxed text-muted">
-            FamilyVault is a family-oriented digital storage platform
-            designed to help individuals and families manage their
-            important digital information in one convenient place.
+            <TranslatedText text="FamilyVault is a family-oriented digital storage platform designed to help individuals and families manage their important digital information in one convenient place." />
           </p>
         </div>
       </section>
@@ -149,19 +147,11 @@ export default function AboutPage() {
         <div className="container-custom mx-auto max-w-4xl space-y-6">
           <div className="prose prose-slate max-w-none dark:prose-invert">
             <p className="text-lg leading-relaxed text-muted">
-              From personal documents and family photographs to
-              videos, music, and other digital files, FamilyVault
-              provides tools for organizing, accessing, and
-              selectively sharing digital content.
+              <TranslatedText text="From personal documents and family photographs to videos, music, and other digital files, FamilyVault provides tools for organizing, accessing, and selectively sharing digital content." />
             </p>
 
             <p className="leading-relaxed text-muted">
-              The platform combines personal storage with shared
-              family folders, allowing users to maintain privacy
-              while collaborating with authorized family members.
-              FamilyVault aims to make digital file management more
-              organized, accessible, and convenient across supported
-              devices.
+              <TranslatedText text="The platform combines personal storage with shared family folders, allowing users to maintain privacy while collaborating with authorized family members. FamilyVault aims to make digital file management more organized, accessible, and convenient across supported devices." />
             </p>
           </div>
         </div>
@@ -178,16 +168,12 @@ export default function AboutPage() {
                 </div>
 
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Our Mission
+                  <TranslatedText text="Our Mission" />
                 </h2>
               </div>
 
               <p className="leading-relaxed text-muted">
-                Our mission is to make personal and family digital
-                storage simpler, more organized, and accessible —
-                helping people preserve important information and
-                memories while maintaining full control over how
-                their files are shared.
+                <TranslatedText text="Our mission is to make personal and family digital storage simpler, more organized, and accessible — helping people preserve important information and memories while maintaining full control over how their files are shared." />
               </p>
             </div>
 
@@ -198,16 +184,12 @@ export default function AboutPage() {
                 </div>
 
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Our Vision
+                  <TranslatedText text="Our Vision" />
                 </h2>
               </div>
 
               <p className="leading-relaxed text-muted">
-                Our vision is to create a convenient and dependable
-                digital space where families can organize their
-                documents and memories, stay connected through
-                shared content, and manage their digital lives
-                more effectively.
+                <TranslatedText text="Our vision is to create a convenient and dependable digital space where families can organize their documents and memories, stay connected through shared content, and manage their digital lives more effectively." />
               </p>
             </div>
           </div>
@@ -218,11 +200,12 @@ export default function AboutPage() {
       <section className="section-padding bg-white dark:bg-slate-900">
         <div className="container-custom">
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="heading-lg mb-4">Our Values</h2>
+            <h2 className="heading-lg mb-4">
+              <TranslatedText text="Our Values" />
+            </h2>
 
             <p className="text-muted">
-              The principles that guide every decision in building
-              FamilyVault.
+              <TranslatedText text="The principles that guide every decision in building FamilyVault." />
             </p>
           </div>
 
@@ -237,11 +220,11 @@ export default function AboutPage() {
                   </div>
 
                   <h3 className="mb-2 font-bold text-slate-900 dark:text-white">
-                    {title}
+                    <TranslatedText text={title} />
                   </h3>
 
                   <p className="text-sm leading-relaxed text-muted">
-                    {description}
+                    <TranslatedText text={description} />
                   </p>
                 </div>
               )
@@ -256,14 +239,12 @@ export default function AboutPage() {
           <div className="mx-auto flex max-w-5xl flex-col items-start gap-12 lg:flex-row">
             <div className="flex-1 space-y-5">
               <h2 className="heading-lg">
-                Who Can Use FamilyVault?
+                <TranslatedText text="Who Can Use FamilyVault?" />
               </h2>
 
               <p className="leading-relaxed text-muted">
-                FamilyVault is designed for anyone who wants a more
-                organized approach to managing digital files.
-                Appropriate account permissions, storage capacity,
-                and supported file types apply to all users.
+               <TranslatedText text="FamilyVault is designed for anyone who wants a more organized approach to managing digital files." />{' '}
+<TranslatedText text="Appropriate account permissions, storage capacity, and supported file types apply to all users." />
               </p>
 
               <ul className="space-y-3">
@@ -276,7 +257,9 @@ export default function AboutPage() {
                       <Icon className="h-4 w-4 text-primary-600 dark:text-primary-400" />
                     </div>
 
-                    <span className="text-sm">{label}</span>
+                    <span className="text-sm">
+                      <TranslatedText text={label} />
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -284,13 +267,11 @@ export default function AboutPage() {
 
             <div className="flex-1 space-y-4">
               <h2 className="heading-lg">
-                What Makes It Useful?
+                <TranslatedText text="What Makes It Useful?" />
               </h2>
 
               <p className="text-sm leading-relaxed text-muted">
-                FamilyVault combines several useful tools in one
-                place, rather than requiring multiple separate
-                services for different file types.
+                <TranslatedText text="FamilyVault combines several useful tools in one place, rather than requiring multiple separate services for different file types." />
               </p>
 
               <ul className="space-y-2.5">
@@ -300,7 +281,7 @@ export default function AboutPage() {
                     className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300"
                   >
                     <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-500" />
-                    {item}
+                    <TranslatedText text={item} />
                   </li>
                 ))}
               </ul>
@@ -320,12 +301,11 @@ export default function AboutPage() {
       <section className="section-padding bg-gradient-to-r from-primary-600 to-navy-700">
         <div className="container-custom space-y-6 text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-primary-200">
-            Get Started
+            <TranslatedText text="Get Started" />
           </p>
 
           <h2 className="text-3xl font-bold text-white md:text-4xl">
-            Keep your family&apos;s digital world organized with
-            FamilyVault.
+            <TranslatedText text="Keep your family&apos;s digital world organized with FamilyVault." />
           </h2>
 
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
@@ -334,14 +314,14 @@ export default function AboutPage() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 font-bold text-primary-700 shadow-lg transition-all hover:bg-primary-50"
             >
               <Shield className="h-5 w-5" />
-              Create Your Account
+              <TranslatedText text="Create Your Account" />
             </Link>
 
             <Link
               href="/features"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-8 py-3.5 font-semibold text-white transition-all hover:bg-white/20"
             >
-              Explore Features
+              <TranslatedText text="Explore Features" />
               <ArrowRight className="h-5 w-5" />
             </Link>
 
@@ -350,7 +330,7 @@ export default function AboutPage() {
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-8 py-3.5 font-semibold text-white transition-all hover:bg-white/20"
             >
               <Mail className="h-5 w-5" />
-              Contact Developer
+              <TranslatedText text="Contact Developer" />
             </Link>
           </div>
         </div>

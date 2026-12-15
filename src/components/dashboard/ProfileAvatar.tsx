@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 interface ProfileAvatarProps {
   src?: string | null
@@ -19,6 +20,7 @@ export default function ProfileAvatar({
   size = 40,
   className,
 }: ProfileAvatarProps) {
+  const { translate } = useLanguage()
   const [imageFailed, setImageFailed] = useState(false)
 
   const imageSrc = src?.trim() || null
@@ -60,7 +62,7 @@ export default function ProfileAvatar({
         height: avatarSize,
       }}
       role="img"
-      aria-label={`${displayName || 'User'} profile picture`}
+      aria-label={translate('{name} profile picture').replace('{name}', displayName || translate('User'))}
     >
       {showImage && imageSrc ? (
         <Image

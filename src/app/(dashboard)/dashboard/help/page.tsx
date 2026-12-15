@@ -1,6 +1,7 @@
 
 'use client'
 
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import Link from 'next/link'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
@@ -198,6 +199,7 @@ const faqs = [
 ]
 
 export default function HelpPage() {
+const { translate, language } = useLanguage()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [subject, setSubject] = useState('')
@@ -318,9 +320,9 @@ export default function HelpPage() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold">Help & Support</h1>
+         <h1 className="text-2xl font-bold">{translate('Help & Support')}</h1>
             <p className="text-sm text-muted">
-              Learn how to use FamilyVault and get help when you need it.
+             {translate('Learn how to use FamilyVault and get help when you need it.')}
             </p>
           </div>
         </div>
@@ -331,17 +333,15 @@ export default function HelpPage() {
         <div className="max-w-3xl">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-gray-900/60 dark:text-blue-300">
             <BookOpen className="h-4 w-4" />
-            FamilyVault User Guide
+            {translate('FamilyVault User Guide')}
           </div>
 
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white md:text-3xl">
-            Welcome to FamilyVault
+            {translate('Welcome to FamilyVault')}
           </h2>
 
           <p className="mt-3 text-sm leading-7 text-gray-600 dark:text-gray-300 md:text-base">
-            FamilyVault helps you manage your digital files and share content
-            with family. If you are new here, follow this guide to understand
-            the main features and get started.
+            {translate('FamilyVault helps you manage your digital files and share content with family. If you are new here, follow this guide to understand the main features and get started.')}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -349,7 +349,7 @@ export default function HelpPage() {
               href="#getting-started"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
-              Start the guide
+              {translate('Start the guide')}
               <ChevronRight className="h-4 w-4" />
             </a>
 
@@ -357,7 +357,7 @@ export default function HelpPage() {
               href="/faq"
               className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
             >
-              Frequently asked questions
+              {translate('Frequently asked questions')}
               <ExternalLink className="h-4 w-4" />
             </Link>
           </div>
@@ -367,9 +367,9 @@ export default function HelpPage() {
       {/* Getting started */}
       <section id="getting-started" className="space-y-4 scroll-mt-6">
         <div>
-          <h2 className="text-xl font-bold">Getting started</h2>
+          <h2 className="text-xl font-bold">{translate('Getting started')}</h2>
           <p className="mt-1 text-sm text-muted">
-            Follow these five steps to start using FamilyVault.
+            {translate('Follow these five steps to start using FamilyVault.')}
           </p>
         </div>
 
@@ -388,20 +388,20 @@ export default function HelpPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 text-xs font-bold tracking-wider text-blue-600 dark:text-blue-400">
-                    STEP {step.number}
+                    {translate('STEP')} {step.number}
                   </div>
 
-                  <h3 className="font-semibold">{step.title}</h3>
+                  <h3 className="font-semibold">{translate(step.title)}</h3>
 
                   <p className="mt-2 text-sm leading-6 text-muted">
-                    {step.description}
+                    {translate(step.description)}
                   </p>
 
                   <Link
                     href={step.href}
                     className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
                   >
-                    {step.link}
+                    {translate(step.link)}
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -414,9 +414,9 @@ export default function HelpPage() {
       {/* Storage providers */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Understand your storage options</h2>
+          <h2 className="text-xl font-bold">{translate('Understand your storage options')}</h2>
           <p className="mt-1 text-sm text-muted">
-            FamilyVault supports two storage providers.
+            {translate('FamilyVault supports two storage providers.')}
           </p>
         </div>
 
@@ -427,28 +427,26 @@ export default function HelpPage() {
                 <div className="rounded-xl bg-blue-100 p-3 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
                   <Cloud className="h-6 w-6" />
                 </div>
-                <h3 className="font-semibold">Google Drive</h3>
+                <h3 className="font-semibold"> {translate('Google Drive')}</h3>
               </div>
 
               <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                Recommended
+                {translate('Recommended')}
               </span>
             </div>
 
             <p className="text-sm leading-6 text-muted">
-              Connect your Google account and store new FamilyVault uploads in
-              your connected Google Drive. You control the Google account
-              connection.
+              {translate('Connect your Google account and store new FamilyVault uploads in your connected Google Drive. You control the Google account connection.')}
             </p>
 
             <ul className="space-y-2 text-sm text-muted">
               <li className="flex gap-2">
                 <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                Uses your connected Google account
+                {translate('Uses your connected Google account')}
               </li>
               <li className="flex gap-2">
                 <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                Requires Google authorization
+                {translate('Requires Google authorization')}
               </li>
             </ul>
           </div>
@@ -458,22 +456,21 @@ export default function HelpPage() {
               <div className="rounded-xl bg-indigo-100 p-3 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400">
                 <HardDrive className="h-6 w-6" />
               </div>
-              <h3 className="font-semibold">Supabase Storage</h3>
+              <h3 className="font-semibold"> {translate('Supabase Storage')}</h3>
             </div>
 
             <p className="text-sm leading-6 text-muted">
-             Use FamilyVault&apos;s Supabase Storage integration as an alternative
-              storage provider.
+          {translate("Use FamilyVault's Supabase Storage integration as an alternative storage provider.")}
             </p>
 
             <ul className="space-y-2 text-sm text-muted">
               <li className="flex gap-2">
                 <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                Available as an alternative
+                {translate('Available as an alternative')}
               </li>
               <li className="flex gap-2">
                 <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                Does not require connecting your personal Google Drive
+                {translate('Does not require connecting your personal Google Drive')}
               </li>
             </ul>
           </div>
@@ -483,10 +480,7 @@ export default function HelpPage() {
           <div className="flex gap-3">
             <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
             <div className="text-sm leading-6 text-amber-900 dark:text-amber-200">
-              <strong>Important:</strong> Changing your storage provider
-              affects future uploads only. Existing files remain with their
-              original storage provider. Switching providers does not
-              automatically migrate existing files.
+              <strong>{translate('Important')}:</strong> {translate('Changing your storage provider affects future uploads only. Existing files remain with their original storage provider. Switching providers does not automatically migrate existing files.')}
             </div>
           </div>
         </div>
@@ -495,7 +489,7 @@ export default function HelpPage() {
           href="/dashboard/settings"
           className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
         >
-          Manage storage settings
+           {translate('Manage storage settings')}
           <ChevronRight className="h-4 w-4" />
         </Link>
       </section>
@@ -503,9 +497,9 @@ export default function HelpPage() {
       {/* Quick links */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Explore FamilyVault</h2>
+          <h2 className="text-xl font-bold"> {translate('Explore FamilyVault')}</h2>
           <p className="mt-1 text-sm text-muted">
-            Quickly access the main areas of your dashboard.
+            {translate('Quickly access the main areas of your dashboard.')}
           </p>
         </div>
 
@@ -524,9 +518,9 @@ export default function HelpPage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold">{item.title}</h3>
+                  <h3 className="text-sm font-semibold">{translate(item.title)}</h3>
                   <p className="mt-1 text-xs leading-5 text-muted">
-                    {item.description}
+                    {translate(item.description)}
                   </p>
                 </div>
 
@@ -540,9 +534,9 @@ export default function HelpPage() {
       {/* Helpful things to know */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Helpful things to know</h2>
+          <h2 className="text-xl font-bold"> {translate('Helpful things to know')}</h2>
           <p className="mt-1 text-sm text-muted">
-            A few important tips for managing your FamilyVault account.
+            {translate('A few important tips for managing your FamilyVault account.')}
           </p>
         </div>
 
@@ -550,16 +544,15 @@ export default function HelpPage() {
           <div className="card flex gap-3">
             <ShieldCheck className="h-5 w-5 shrink-0 text-green-600" />
             <div>
-              <h3 className="font-semibold">Protect your account</h3>
+              <h3 className="font-semibold"> {translate('Protect your account')}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Use a strong password, protect your email account, and enable
-                two-factor authentication if available.
+                {translate('Use a strong password, protect your email account, and enable two-factor authentication if available.')}
               </p>
               <Link
                 href="/dashboard/profile"
                 className="mt-2 inline-block text-sm font-semibold text-blue-600 dark:text-blue-400"
               >
-                Manage your profile
+                {translate('Manage your profile')}
               </Link>
             </div>
           </div>
@@ -567,16 +560,15 @@ export default function HelpPage() {
           <div className="card flex gap-3">
             <FolderOpen className="h-5 w-5 shrink-0 text-blue-600" />
             <div>
-              <h3 className="font-semibold">Keep files organized</h3>
+              <h3 className="font-semibold"> {translate('Keep files organized')}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Use folders and favorites to make your files easier to find.
-                Review your recent files regularly.
+                {translate('Use folders and favorites to make your files easier to find. Review your recent files regularly.')}
               </p>
               <Link
                 href="/dashboard/folders"
                 className="mt-2 inline-block text-sm font-semibold text-blue-600 dark:text-blue-400"
               >
-                Organize files
+                {translate('Organize files')}
               </Link>
             </div>
           </div>
@@ -584,16 +576,15 @@ export default function HelpPage() {
           <div className="card flex gap-3">
             <Users className="h-5 w-5 shrink-0 text-indigo-600" />
             <div>
-              <h3 className="font-semibold">Review sharing access</h3>
+              <h3 className="font-semibold"> {translate('Review sharing access')}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Share files only with people you trust. Review your shared
-                content and access permissions.
+                {translate('Share files only with people you trust. Review your shared content and access permissions.')}
               </p>
               <Link
                 href="/dashboard/shared-by-me"
                 className="mt-2 inline-block text-sm font-semibold text-blue-600 dark:text-blue-400"
               >
-                Review shared files
+                {translate('Review shared files')}
               </Link>
             </div>
           </div>
@@ -601,16 +592,15 @@ export default function HelpPage() {
           <div className="card flex gap-3">
             <Trash2 className="h-5 w-5 shrink-0 text-orange-600" />
             <div>
-              <h3 className="font-semibold">Check your Trash</h3>
+              <h3 className="font-semibold"> {translate('Check your Trash')}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Visit Trash to review deleted files. Restore items when
-                available or permanently delete them when appropriate.
+                {translate('Visit Trash to review deleted files. Restore items when available or permanently delete them when appropriate.')}
               </p>
               <Link
                 href="/dashboard/trash"
                 className="mt-2 inline-block text-sm font-semibold text-blue-600 dark:text-blue-400"
               >
-                Open Trash
+                 {translate('Open Trash')}
               </Link>
             </div>
           </div>
@@ -618,16 +608,15 @@ export default function HelpPage() {
           <div className="card flex gap-3">
             <Lock className="h-5 w-5 shrink-0 text-purple-600" />
             <div>
-              <h3 className="font-semibold">Understand your privacy</h3>
+              <h3 className="font-semibold"> {translate('Understand your privacy')}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Read how FamilyVault handles account information and
-                connected storage services.
+                {translate('Read how FamilyVault handles account information and connected storage services.')}
               </p>
               <Link
                 href="/privacy"
                 className="mt-2 inline-block text-sm font-semibold text-blue-600 dark:text-blue-400"
               >
-                Read privacy policy
+                {translate('Read privacy policy')}
               </Link>
             </div>
           </div>
@@ -635,16 +624,15 @@ export default function HelpPage() {
           <div className="card flex gap-3">
             <CircleHelp className="h-5 w-5 shrink-0 text-blue-600" />
             <div>
-              <h3 className="font-semibold">Need more information?</h3>
+              <h3 className="font-semibold"> {translate('Need more information?')}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">
-                Browse common questions or contact the support team if you
-                cannot find the answer.
+                {translate('Browse common questions or contact the support team if you cannot find the answer.')}
               </p>
               <Link
                 href="/faq"
                 className="mt-2 inline-block text-sm font-semibold text-blue-600 dark:text-blue-400"
               >
-                Browse FAQs
+                {translate('Browse FAQs')}
               </Link>
             </div>
           </div>
@@ -654,9 +642,9 @@ export default function HelpPage() {
       {/* Frequently asked questions */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Frequently asked questions</h2>
+          <h2 className="text-xl font-bold"> {translate('Frequently asked questions')}</h2>
           <p className="mt-1 text-sm text-muted">
-            Quick answers to common FamilyVault questions.
+            {translate('Quick answers to common FamilyVault questions.')}
           </p>
         </div>
 
@@ -664,12 +652,12 @@ export default function HelpPage() {
           {faqs.map((faq) => (
             <details key={faq.question} className="group py-4 first:pt-0 last:pb-0">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                <span>{faq.question}</span>
+                <span>{translate(faq.question)}</span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-90" />
               </summary>
 
               <p className="mt-3 pr-6 text-sm leading-7 text-muted">
-                {faq.answer}
+                {translate(faq.answer)}
               </p>
             </details>
           ))}
@@ -679,9 +667,9 @@ export default function HelpPage() {
       {/* Contact support and request history */}
       <section id="contact-support" className="space-y-4 scroll-mt-6">
         <div>
-          <h2 className="text-xl font-bold">Contact Support</h2>
+          <h2 className="text-xl font-bold"> {translate('Contact Support')}</h2>
           <p className="mt-1 text-sm text-muted">
-            Still need help? Send a message and review your support requests.
+            {translate('Still need help? Send a message and review your support requests.')}
           </p>
         </div>
 
@@ -690,17 +678,17 @@ export default function HelpPage() {
             <div>
               <h3 className="flex items-center gap-2 text-lg font-semibold">
                 <MessageSquare className="h-5 w-5 text-blue-500" />
-                Submit a support request
+                {translate('Submit a support request')}
               </h3>
               <p className="mt-1 text-sm text-muted">
-                Describe your problem and our support team can review it.
+                {translate('Describe your problem and our support team can review it.')}
               </p>
             </div>
 
             {profile && (
               <div className="rounded-xl bg-gray-50 p-4 text-sm dark:bg-gray-800/50">
-                <p><strong>Name:</strong> {profile.name}</p>
-                <p className="mt-1"><strong>Email:</strong> {profile.email}</p>
+                <p><strong>{translate('Name')}:</strong> {profile.name}</p>
+                <p className="mt-1"><strong>{translate('Email')}:</strong> {profile.email}</p>
               </div>
             )}
 
@@ -730,7 +718,7 @@ export default function HelpPage() {
                   htmlFor="category"
                   className="mb-2 block text-sm font-medium"
                 >
-                  Support category
+                  {translate('Support category')}
                 </label>
 
                 <select
@@ -754,7 +742,7 @@ export default function HelpPage() {
                   htmlFor="subject"
                   className="mb-2 block text-sm font-medium"
                 >
-                  Subject
+                  {translate('Subject')}
                 </label>
 
                 <input
@@ -762,7 +750,7 @@ export default function HelpPage() {
                   type="text"
                   value={subject}
                   onChange={(event) => setSubject(event.target.value)}
-                  placeholder="What do you need help with?"
+                  placeholder={translate('What do you need help with?')}
                   maxLength={120}
                   required
                   className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-900"
@@ -774,23 +762,23 @@ export default function HelpPage() {
                   htmlFor="message"
                   className="mb-2 block text-sm font-medium"
                 >
-                  Your message
+                  {translate('Your message')}
                 </label>
 
                 <textarea
                   id="message"
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Explain your problem in detail..."
+                  placeholder={translate('Explain your problem in detail...')}
                   rows={6}
                   maxLength={5000}
                   required
                   className="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-900"
                 />
 
-                <p className="mt-1 text-right text-xs text-muted">
-                  {message.length}/5000
-                </p>
+               <p className="mt-1 text-right text-xs text-muted">
+{`${message.length}/5000`}
+</p>
               </div>
 
               <button
@@ -801,12 +789,12 @@ export default function HelpPage() {
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Submitting...
+                    {translate('Submitting...')}
                   </>
                 ) : (
                   <>
                     <Send className="h-4 w-4" />
-                    Submit Support Request
+                    {translate('Submit Support Request')}
                   </>
                 )}
               </button>
@@ -817,26 +805,24 @@ export default function HelpPage() {
             <div className="card space-y-3">
               <div className="flex items-center gap-2">
                 <LifeBuoy className="h-5 w-5 text-blue-500" />
-                <h3 className="font-semibold">Support information</h3>
+                <h3 className="font-semibold">{translate('Support information')}</h3>
               </div>
 
               <p className="text-sm leading-6 text-muted">
-                Your support message is associated with your account.
-                Provide enough information to help us understand the issue.
+                {translate('Your support message is associated with your account. Provide enough information to help us understand the issue.')}
               </p>
 
               <div className="flex items-start gap-2 text-sm text-muted">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  Check your request history for status updates.
+                  {translate('Check your request history for status updates.')}
                 </span>
               </div>
 
               <div className="flex items-start gap-2 text-sm text-muted">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  Never include your password, verification codes, or
-                  private access tokens in a support message.
+                  {translate('Never include your password, verification codes, or private access tokens in a support message.')}
                 </span>
               </div>
             </div>
@@ -844,13 +830,13 @@ export default function HelpPage() {
             <div className="card space-y-3">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-blue-500" />
-                <h3 className="font-semibold">Your support requests</h3>
+                <h3 className="font-semibold">{translate('Your support requests')}</h3>
 
                 <button
                   type="button"
                   onClick={loadHelpData}
                   disabled={loading}
-                  aria-label="Refresh support requests"
+                  aria-label={translate('Refresh support requests')}
                   className="ml-auto rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-800"
                 >
                   <RefreshCw
@@ -862,11 +848,11 @@ export default function HelpPage() {
               {loading ? (
                 <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Loading requests...
+                  {translate('Loading requests...')}
                 </div>
               ) : inquiries.length === 0 ? (
                 <p className="py-5 text-center text-sm text-muted">
-                  You haven&apos;t submitted any support requests yet.
+                  {translate("You haven't submitted any support requests yet.")}
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -880,18 +866,20 @@ export default function HelpPage() {
                       </p>
 
                       <p className="mt-1 text-xs text-muted">
-                        {inquiry.category.replaceAll('_', ' ')}
+                        {translate(inquiry.category.replaceAll('_', ' '))}
                       </p>
 
                       <div className="mt-3 flex items-center justify-between gap-2">
                         <span
                           className={`rounded-full px-2 py-1 text-xs font-medium ${getStatusStyle(inquiry.status)}`}
                         >
-                          {inquiry.status.replaceAll('_', ' ')}
+                          {translate(inquiry.status.replaceAll('_', ' '))}
                         </span>
 
                         <span className="text-xs text-muted">
-                          {new Date(inquiry.createdAt).toLocaleDateString()}
+                        {new Date(inquiry.createdAt).toLocaleDateString(
+  language === 'am' ? 'am-ET' : 'en-US'
+)}
                         </span>
                       </div>
                     </div>
@@ -907,18 +895,18 @@ export default function HelpPage() {
       <footer className="border-t border-gray-200 pt-5 dark:border-gray-800">
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
           <Link href="/privacy" className="hover:text-blue-600">
-            Privacy Policy
+            {translate('Privacy Policy')}
           </Link>
           <Link href="/terms" className="hover:text-blue-600">
-            Terms of Service
+            {translate('Terms of Service')}
           </Link>
           <Link href="/faq" className="hover:text-blue-600">
-            FAQs
+            {translate('FAQs')}
           </Link>
         </div>
 
         <p className="mt-3 text-center text-xs text-muted">
-          FamilyVault Help Center
+          {translate('FamilyVault Help Center')}
         </p>
       </footer>
     </div>

@@ -5,8 +5,11 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import SignInForm from '@/components/auth/SignInForm'
+import TranslatedText from '@/components/providers/TranslatedText'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 export default function AdminSignInPage() {
+  const { translate } = useLanguage()
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
       {/* Top navigation */}
@@ -14,16 +17,16 @@ export default function AdminSignInPage() {
         <Link
           href="/"
           className="inline-flex items-center gap-3"
-          aria-label="FamilyVault home"
+          aria-label={translate('FamilyVault home')}
         >
-<Image
-  src="/images/family-logo.webp"
-  alt="FamilyVault Logo"
-  width={44}
-  height={44}
-  className="h-11 w-11 shrink-0 object-contain"
-  priority
-/>
+          <Image
+            src="/images/family-logo.webp"
+            alt={translate('FamilyVault Logo')}
+            width={44}
+            height={44}
+            className="h-11 w-11 shrink-0 object-contain"
+            priority
+          />
 
           <span className="text-xl font-bold text-slate-900 dark:text-white">
             FamilyVault
@@ -36,7 +39,7 @@ export default function AdminSignInPage() {
         <Suspense
           fallback={
             <div className="card w-full max-w-md">
-              Loading administrator sign in...
+              <TranslatedText text="Loading administrator sign in..." />
             </div>
           }
         >
@@ -47,14 +50,14 @@ export default function AdminSignInPage() {
       {/* Footer */}
       <footer className="w-full px-6 py-6 text-center">
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          © 2026 FamilyVault
+          © {new Date().getFullYear()} FamilyVault
           <span className="mx-2">·</span>
           <Link href="/privacy" className="hover:underline">
-            Privacy
+            <TranslatedText text="Privacy" />
           </Link>
           <span className="mx-2">·</span>
           <Link href="/terms" className="hover:underline">
-            Terms
+            <TranslatedText text="Terms" />
           </Link>
         </p>
       </footer>

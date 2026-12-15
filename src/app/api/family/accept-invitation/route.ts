@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
@@ -10,6 +12,8 @@ const acceptInvitationSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     // 1. Authenticate the current user
     const user = await requireAuth()
 

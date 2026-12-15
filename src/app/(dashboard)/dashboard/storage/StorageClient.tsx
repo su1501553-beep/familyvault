@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import { RefreshCw, HardDrive, Image, Video, FileText, Music, Archive, Folder } from 'lucide-react'
 
 interface StorageData {
@@ -43,6 +44,7 @@ function formatBytes(value: string) {
 }
 
 export default function StorageClient() {
+  const { translate } = useLanguage()
   const [storage, setStorage] = useState<StorageData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -82,15 +84,15 @@ export default function StorageClient() {
   }, [loadStorage])
 
   if (loading && !storage) {
-    return <div className="p-6 text-muted">Loading storage information...</div>
+    return <div className="p-6 text-muted">{translate('Loading storage information...')}</div>
   }
 
   if (error && !storage) {
     return (
       <div className="card p-6">
-        <p className="text-red-500 mb-4">{error}</p>
+        <p className="text-red-500 mb-4">{translate(error)}</p>
         <button onClick={loadStorage} className="btn-primary">
-          Try again
+          {translate('Try again')}
         </button>
       </div>
     )
@@ -102,8 +104,8 @@ export default function StorageClient() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Storage</h1>
-          <p className="text-muted mt-1">Manage your storage usage.</p>
+          <h1 className="text-2xl font-semibold">{translate('Storage')}</h1>
+          <p className="text-muted mt-1">{translate('Manage your storage usage.')}</p>
         </div>
 
         <button
@@ -112,27 +114,27 @@ export default function StorageClient() {
           className="btn-primary flex items-center gap-2"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
       <div className="card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <HardDrive size={28} />
-          <h2 className="text-lg font-semibold">Storage overview</h2>
+          <h2 className="text-lg font-semibold">{translate('Storage overview')}</h2>
         </div>
 
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <p className="text-muted text-sm">Used storage</p>
+            <p className="text-muted text-sm">{translate('Used storage')}</p>
             <p className="text-2xl font-bold">{formatBytes(storage.used)}</p>
           </div>
           <div>
-            <p className="text-muted text-sm">Total storage</p>
+            <p className="text-muted text-sm">{translate('Total storage')}</p>
             <p className="text-xl font-semibold">{formatBytes(storage.quota)}</p>
           </div>
           <div>
-            <p className="text-muted text-sm">Available</p>
+            <p className="text-muted text-sm">{translate('Available')}</p>
             <p className="text-xl font-semibold">{formatBytes(storage.available)}</p>
           </div>
         </div>
@@ -145,12 +147,12 @@ export default function StorageClient() {
         </div>
 
         <p className="text-muted text-sm">
-          {storage.percentage.toFixed(1)}% of your storage used
+          {storage.percentage.toFixed(1)}% {translate('of your storage used')}
         </p>
       </div>
 
       <div>
-        <h2 className="text-lg font-semibold mb-4">Storage breakdown</h2>
+        <h2 className="text-lg font-semibold mb-4">{translate('Storage breakdown')}</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.map((category) => {
@@ -160,7 +162,7 @@ export default function StorageClient() {
               <div key={category.key} className="card p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <Icon size={22} />
-                  <span className="font-medium">{category.label}</span>
+                  <span className="font-medium">{translate(category.label)}</span>
                 </div>
 
                 <p className="text-xl font-semibold">
@@ -172,7 +174,7 @@ export default function StorageClient() {
         </div>
       </div>
 
-      {error && <p className="text-amber-600 text-sm">{error}</p>}
+      {error && <p className="text-amber-600 text-sm">{translate(error)}</p>}
     </div>
   )
 }

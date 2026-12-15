@@ -58,6 +58,8 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 Create an empty database named `familyvault` in PostgreSQL (for example, from `psql`, run `CREATE DATABASE familyvault;`), then run:
 
 ```powershell
+cd "C:\Users\user\Desktop\Family 
+website\familyvault"
 cd "C:\Users\user\Desktop\Family website\familyvault"
 dir package.json
 npm run dev
@@ -111,6 +113,7 @@ npx prisma studio
 ```bash
 npm run build
 npm start
+cd "C:\Users\user\Desktop\Family website\familyvault"
 ```
 
 Before deploying, configure a production PostgreSQL database, private S3-compatible bucket, and working email provider. Set `NEXT_PUBLIC_APP_URL` to the HTTPS site URL and keep credentials in your hosting provider's secrets/environment variables, not in source control. Run `npx prisma migrate deploy` against the production database before starting the application.

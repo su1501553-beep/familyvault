@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import TranslatedText from '@/components/providers/TranslatedText'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,9 +22,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Auth Footer */}
       <footer className="text-center py-4 text-xs text-muted">
         <span>© {new Date().getFullYear()} FamilyVault · </span>
-        <Link href="/privacy" className="hover:underline text-primary-600 dark:text-primary-400">Privacy</Link>
+        <Link href="/privacy" className="hover:underline text-primary-600 dark:text-primary-400"><TranslatedText text="Privacy" /></Link>
         <span> · </span>
-        <Link href="/terms" className="hover:underline text-primary-600 dark:text-primary-400">Terms</Link>
+        <Link href="/terms" className="hover:underline text-primary-600 dark:text-primary-400"><TranslatedText text="Terms" /></Link>
       </footer>
     </div>
   )

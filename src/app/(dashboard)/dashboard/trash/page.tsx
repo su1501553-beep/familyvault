@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Trash2,
   RefreshCw,
@@ -32,27 +33,27 @@ function formatSize(bytes: string | number): string {
   return `${(size / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 1)} ${units[index]}`
 }
 
-function formatTimeAgo(date: string | null): string {
-  if (!date) return 'Unknown date'
+function formatTimeAgo(date: string | null, translate: (text: string) => string): string {
+  if (!date) return translate('Unknown date')
 
   const timestamp = new Date(date).getTime()
-  if (Number.isNaN(timestamp)) return 'Unknown date'
+  if (Number.isNaN(timestamp)) return translate('Unknown date')
 
   const days = Math.max(
     0,
     Math.floor((Date.now() - timestamp) / (1000 * 60 * 60 * 24)),
   )
 
-  if (days === 0) return 'Today'
-  if (days === 1) return '1 day ago'
-  if (days < 7) return `${days} days ago`
+  if (days === 0) return translate('Today')
+  if (days === 1) return translate('1 day ago')
+  if (days < 7) return translate('{count} days ago').replace('{count}', String(days))
   if (days < 30) {
     const weeks = Math.floor(days / 7)
-    return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`
+    return translate(weeks === 1 ? '1 week ago' : '{count} weeks ago').replace('{count}', String(weeks))
   }
 
   const months = Math.floor(days / 30)
-  return `${months} ${months === 1 ? 'month' : 'months'} ago`
+  return translate(months === 1 ? '1 month ago' : '{count} months ago').replace('{count}', String(months))
 }
 
 function getDaysRemaining(date: string | null): number | null {
@@ -77,6 +78,7 @@ function getFileIcon(mimeType: string): string {
 }
 
 export default function TrashPage() {
+  const { translate } = useLanguage()
   const [files, setFiles] = useState<TrashedFile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -130,7 +132,7 @@ export default function TrashPage() {
 
       setFiles((current) => current.filter((file) => file.id !== id))
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Restore failed.')
+      alert(translate(err instanceof Error ? err.message : 'Restore failed.'))
     } finally {
       setBusyId(null)
     }
@@ -138,7 +140,7 @@ export default function TrashPage() {
 
   const deleteFile = async (id: string) => {
     if (!window.confirm(
-      'Permanently delete this file? This action cannot be undone.',
+      translate('Permanently delete this file? This action cannot be undone.'),
     )) {
       return
     }
@@ -158,7 +160,7 @@ export default function TrashPage() {
 
       setFiles((current) => current.filter((file) => file.id !== id))
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Delete failed.')
+      alert(translate(err instanceof Error ? err.message : 'Delete failed.'))
     } finally {
       setBusyId(null)
     }
@@ -168,7 +170,7 @@ export default function TrashPage() {
     if (files.length === 0) return
 
     if (!window.confirm(
-      `Permanently delete all ${files.length} trashed files? This cannot be undone.`,
+      translate('Permanently delete all {count} trashed files? This cannot be undone.').replace('{count}', String(files.length)),
     )) {
       return
     }
@@ -189,10 +191,10 @@ export default function TrashPage() {
       await fetchTrash()
 
       if (data.failedCount > 0) {
-        alert(data.message)
+        alert(translate(data.message))
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Empty Trash failed.')
+      alert(translate(err instanceof Error ? err.message : 'Empty Trash failed.'))
     } finally {
       setEmptying(false)
     }
@@ -204,12 +206,13 @@ export default function TrashPage() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Trash
+            {translate('Trash')}
           </h1>
 
           <p className="text-muted text-sm">
-            {files.length} {files.length === 1 ? 'item' : 'items'} ·
-            {' '}Auto-deleted after 30 days
+            {translate('{count} {itemLabel} · Auto-deleted after 30 days')
+              .replace('{count}', String(files.length))
+              .replace('{itemLabel}', translate(files.length === 1 ? 'item' : 'items'))}
           </p>
         </div>
 
@@ -217,7 +220,7 @@ export default function TrashPage() {
           <button
             onClick={fetchTrash}
             disabled={loading || emptying}
-            title="Refresh Trash"
+            title={translate('Refresh Trash')}
             className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary-600 disabled:opacity-50"
           >
             <RefreshCw
@@ -236,7 +239,7 @@ export default function TrashPage() {
               ) : (
                 <Trash2 className="h-4 w-4" />
               )}
-              {emptying ? 'Emptying...' : 'Empty Trash'}
+              {translate(emptying ? 'Emptying...' : 'Empty Trash')}
             </button>
           )}
         </div>
@@ -247,8 +250,7 @@ export default function TrashPage() {
         <AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" />
 
         <p className="text-sm text-yellow-700 dark:text-yellow-400">
-          Files in Trash are scheduled for permanent deletion after 30 days.
-          Restore files before they expire.
+          {translate('Files in Trash are scheduled for permanent deletion after 30 days.')} {translate('Restore files before they expire.')}
         </p>
       </div>
 
@@ -256,19 +258,19 @@ export default function TrashPage() {
       {loading && (
         <div className="card py-12 text-center">
           <RefreshCw className="h-7 w-7 animate-spin text-primary-500 mx-auto" />
-          <p className="text-sm text-muted mt-3">Loading your Trash...</p>
+          <p className="text-sm text-muted mt-3">{translate('Loading your Trash...')}</p>
         </div>
       )}
 
       {/* Error */}
       {!loading && error && (
         <div className="card p-6 text-center">
-          <p className="text-sm text-red-500">{error}</p>
+          <p className="text-sm text-red-500">{translate(error)}</p>
           <button
             onClick={fetchTrash}
             className="mt-3 text-sm text-primary-600 hover:underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -278,10 +280,10 @@ export default function TrashPage() {
         <div className="card text-center py-12">
           <Trash2 className="h-10 w-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
           <p className="font-medium text-slate-700 dark:text-slate-300">
-            Trash is empty
+            {translate('Trash is empty')}
           </p>
           <p className="text-sm text-muted mt-1">
-            Deleted files will appear here
+            {translate('Deleted files will appear here')}
           </p>
         </div>
       )}
@@ -294,13 +296,13 @@ export default function TrashPage() {
               <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
                 <tr>
                   <th className="text-left p-4 text-xs font-semibold text-muted uppercase tracking-wider">
-                    Name
+                    {translate('Name')}
                   </th>
                   <th className="text-left p-4 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">
-                    Size
+                    {translate('Size')}
                   </th>
                   <th className="text-left p-4 text-xs font-semibold text-muted uppercase tracking-wider">
-                    Deleted
+                    {translate('Deleted')}
                   </th>
                   <th className="p-4" />
                 </tr>
@@ -334,8 +336,8 @@ export default function TrashPage() {
                                   : 'text-slate-400'
                               }`}>
                                 {daysRemaining === 0
-                                  ? 'Scheduled for cleanup'
-                                  : `${daysRemaining} days remaining`}
+                                  ? translate('Scheduled for cleanup')
+                                  : translate('{days} days remaining').replace('{days}', String(daysRemaining))}
                               </p>
                             )}
                           </div>
@@ -343,13 +345,13 @@ export default function TrashPage() {
                       </td>
 
                       <td className="p-4 text-muted hidden sm:table-cell">
-                        {formatSize(file.size)}
+                        {translate(formatSize(file.size))}
                       </td>
 
                       <td className="p-4">
                         <div className="flex items-center gap-1.5 text-muted text-xs">
                           <Clock className="h-3.5 w-3.5 flex-shrink-0" />
-                          {formatTimeAgo(file.trashedAt)}
+                          {formatTimeAgo(file.trashedAt, translate)}
                         </div>
                       </td>
 
@@ -361,7 +363,7 @@ export default function TrashPage() {
                             className="inline-flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:underline disabled:opacity-50"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
-                            Restore
+                            {translate('Restore')}
                           </button>
 
                           <button
@@ -370,7 +372,7 @@ export default function TrashPage() {
                             className="inline-flex items-center gap-1.5 text-xs text-red-500 hover:underline disabled:opacity-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            Delete
+                            {translate('Delete')}
                           </button>
                         </div>
                       </td>

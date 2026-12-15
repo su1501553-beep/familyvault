@@ -2,6 +2,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Code2 } from 'lucide-react'
+import TranslatedText from '../providers/TranslatedText'
 
 export default function AboutProfile() {
   return (
@@ -23,29 +24,27 @@ export default function AboutProfile() {
         <div className="mb-2 flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400 sm:justify-start">
           <Code2 className="h-5 w-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
-            About the Developer
+            <TranslatedText text="About the Developer" />
           </span>
         </div>
 
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Mandela Gewado
+          <TranslatedText text="Mandela Gewado" />
         </h2>
 
         <p className="mt-1 font-semibold text-primary-600 dark:text-primary-400">
-          Full-Stack Developer
+          <TranslatedText text="Full-Stack Developer" />
         </p>
 
         <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-          Building modern, responsive and user-friendly web applications
-          with a focus on clean design, reliable functionality and
-          practical solutions.
+          <TranslatedText text="Building modern, responsive and user-friendly web applications with a focus on clean design, reliable functionality and practical solutions." />
         </p>
 
         <Link
           href="/about"
           className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
         >
-          Learn More
+          <TranslatedText text="Learn More" />
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

@@ -16,6 +16,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { cn } from '../../../../lib/utils'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 
 type FamilyRole = 'OWNER' | 'FOLDER_MANAGER' | 'CONTRIBUTOR' | 'VIEWER'
 
@@ -64,14 +65,15 @@ function getInitials(name: string) {
     .toUpperCase()
 }
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat('en', {
+function formatDate(date: string, language: 'en' | 'am') {
+  return new Intl.DateTimeFormat(language === 'am' ? 'am-ET' : 'en-US', {
     month: 'long',
     year: 'numeric',
   }).format(new Date(date))
 }
 
 export default function FamilyPage() {
+  const { translate, language } = useLanguage()
   const [families, setFamilies] = useState<Family[]>([])
   const [selectedFamilyId, setSelectedFamilyId] = useState('')
   const [loading, setLoading] = useState(true)
@@ -213,7 +215,12 @@ export default function FamilyPage() {
       setInviteEmail('')
       setInviteRole('VIEWER')
       setShowInvite(false)
-      setSuccess(`Invitation request submitted for ${normalizedEmail}.`)
+      setSuccess(
+        translate('Invitation request submitted for {email}.').replace(
+          '{email}',
+          normalizedEmail
+        )
+      )
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Could not send invitation.'
@@ -233,10 +240,10 @@ export default function FamilyPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Family Space
+            {translate('Family Space')}
           </h1>
           <p className="text-muted text-sm mt-0.5">
-            Manage your family group and sharing permissions
+            {translate('Manage your family group and sharing permissions')}
           </p>
         </div>
 
@@ -250,7 +257,7 @@ export default function FamilyPage() {
             className="btn-outline text-sm py-2 px-4"
           >
             <Plus className="h-4 w-4" />
-            Create Family
+            {translate('Create Family')}
           </button>
 
           {selectedFamily && canInvite && (
@@ -263,7 +270,7 @@ export default function FamilyPage() {
               className="btn-primary text-sm py-2 px-4"
             >
               <UserPlus className="h-4 w-4" />
-              Invite Member
+              {translate('Invite Member')}
             </button>
           )}
         </div>
@@ -273,8 +280,8 @@ export default function FamilyPage() {
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-300">
           <X className="h-4 w-4 mt-0.5 shrink-0" />
-          <p className="flex-1">{error}</p>
-          <button onClick={() => setError('')} aria-label="Dismiss error">
+          <p className="flex-1">{translate(error)}</p>
+          <button onClick={() => setError('')} aria-label={translate('Dismiss error')}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -283,8 +290,8 @@ export default function FamilyPage() {
       {success && (
         <div className="flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-3 text-sm text-green-700 dark:text-green-300">
           <Check className="h-4 w-4 mt-0.5 shrink-0" />
-          <p className="flex-1">{success}</p>
-          <button onClick={() => setSuccess('')} aria-label="Dismiss message">
+          <p className="flex-1">{translate(success)}</p>
+          <button onClick={() => setSuccess('')} aria-label={translate('Dismiss message')}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -294,7 +301,7 @@ export default function FamilyPage() {
       {loading && (
         <div className="card flex items-center justify-center gap-3 py-12">
           <Loader2 className="h-5 w-5 animate-spin text-primary-600" />
-          <p className="text-sm text-muted">Loading your family information...</p>
+          <p className="text-sm text-muted">{translate('Loading your family information...')}</p>
         </div>
       )}
 
@@ -307,14 +314,14 @@ export default function FamilyPage() {
               className="card border-primary-200 dark:border-primary-800 space-y-4"
             >
               <h3 className="font-bold text-slate-900 dark:text-white">
-                Create a Family
+                {translate('Create a Family')}
               </h3>
 
               <input
                 type="text"
                 value={familyName}
                 onChange={e => setFamilyName(e.target.value)}
-                placeholder="Enter family name"
+                placeholder={translate('Enter family name')}
                 maxLength={100}
                 required
                 className="input-field py-2"
@@ -331,7 +338,7 @@ export default function FamilyPage() {
                   ) : (
                     <Check className="h-4 w-4" />
                   )}
-                  {creatingFamily ? 'Creating...' : 'Create Family'}
+                  {translate(creatingFamily ? 'Creating...' : 'Create Family')}
                 </button>
 
                 <button
@@ -340,7 +347,7 @@ export default function FamilyPage() {
                   className="btn-outline text-sm py-2 px-4"
                 >
                   <X className="h-4 w-4" />
-                  Cancel
+                  {translate('Cancel')}
                 </button>
               </div>
             </form>
@@ -353,7 +360,7 @@ export default function FamilyPage() {
                 htmlFor="family-select"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
               >
-                Select Family
+                {translate('Select Family')}
               </label>
 
               <select
@@ -377,12 +384,11 @@ export default function FamilyPage() {
               <Users className="h-12 w-12 mx-auto text-slate-400" />
 
               <h2 className="font-bold text-lg text-slate-900 dark:text-white">
-                You don&apos;t belong to a family yet
+                {translate("You don't belong to a family yet")}
               </h2>
 
               <p className="text-sm text-muted max-w-md mx-auto">
-                Create a family group to organize and share files with your
-                family members.
+                {translate('Create a family group to organize and share files with your family members.')}
               </p>
 
               <button
@@ -390,7 +396,7 @@ export default function FamilyPage() {
                 className="btn-primary text-sm py-2 px-4 mx-auto"
               >
                 <Plus className="h-4 w-4" />
-                Create Your Family
+                {translate('Create Your Family')}
               </button>
             </div>
           )}
@@ -411,10 +417,10 @@ export default function FamilyPage() {
                       </h2>
 
                       <p className="text-muted text-sm">
-                        {selectedFamily.memberCount}{' '}
-                        {selectedFamily.memberCount === 1 ? 'member' : 'members'}
-                        {' · '}
-                        Created {formatDate(selectedFamily.createdAt)}
+                {selectedFamily.memberCount}{' '}
+                {translate(selectedFamily.memberCount === 1 ? 'member' : 'members')}
+                {' · '}
+                {translate('Created {date}').replace('{date}', formatDate(selectedFamily.createdAt, language))}
                       </p>
 
                       <div className="flex -space-x-2 mt-2">
@@ -441,7 +447,7 @@ export default function FamilyPage() {
 
                   <button
                     onClick={loadFamilies}
-                    title="Refresh family information"
+                    title={translate('Refresh family information')}
                     className="p-2 rounded-lg hover:bg-white/60 dark:hover:bg-slate-800/60 text-slate-500"
                   >
                     <RefreshCw className="h-4 w-4" />
@@ -456,7 +462,7 @@ export default function FamilyPage() {
                   className="card border-primary-200 dark:border-primary-800 space-y-4"
                 >
                   <h3 className="font-bold text-slate-900 dark:text-white">
-                    Invite a Family Member
+                    {translate('Invite a Family Member')}
                   </h3>
 
                   <div className="flex flex-col sm:flex-row gap-3">
@@ -465,7 +471,7 @@ export default function FamilyPage() {
 
                       <input
                         type="email"
-                        placeholder="Email address"
+                        placeholder={translate('Email address')}
                         value={inviteEmail}
                         onChange={e => setInviteEmail(e.target.value)}
                         required
@@ -480,9 +486,9 @@ export default function FamilyPage() {
                       }
                       className="input-field py-2 sm:w-44"
                     >
-                      <option value="VIEWER">Viewer</option>
-                      <option value="CONTRIBUTOR">Contributor</option>
-                      <option value="FOLDER_MANAGER">Folder Manager</option>
+                      <option value="VIEWER">{translate('Viewer')}</option>
+                      <option value="CONTRIBUTOR">{translate('Contributor')}</option>
+                      <option value="FOLDER_MANAGER">{translate('Folder Manager')}</option>
                     </select>
                   </div>
 
@@ -497,7 +503,7 @@ export default function FamilyPage() {
                       ) : (
                         <Check className="h-4 w-4" />
                       )}
-                      {sendingInvite ? 'Sending...' : 'Send Invitation'}
+                      {translate(sendingInvite ? 'Sending...' : 'Send Invitation')}
                     </button>
 
                     <button
@@ -507,7 +513,7 @@ export default function FamilyPage() {
                       className="btn-outline text-sm py-2 px-4"
                     >
                       <X className="h-4 w-4" />
-                      Cancel
+                      {translate('Cancel')}
                     </button>
                   </div>
                 </form>
@@ -516,12 +522,12 @@ export default function FamilyPage() {
               {/* Members */}
               <div className="card space-y-3">
                 <h2 className="font-bold text-slate-900 dark:text-white">
-                  Members ({selectedFamily.members.length})
+                  {translate('Members ({count})').replace('{count}', String(selectedFamily.members.length))}
                 </h2>
 
                 {selectedFamily.members.length === 0 ? (
                   <p className="text-sm text-muted py-4">
-                    No members found in this family.
+                    {translate('No members found in this family.')}
                   </p>
                 ) : (
                   selectedFamily.members.map(member => {
@@ -561,7 +567,7 @@ export default function FamilyPage() {
                           )}
                         >
                           <RoleIcon className="h-3 w-3" />
-                          {member.role.replace('_', ' ')}
+                          {translate(member.role === 'OWNER' ? 'Family Owner' : member.role === 'FOLDER_MANAGER' ? 'Folder Manager' : member.role === 'CONTRIBUTOR' ? 'Contributor' : 'Viewer')}
                         </span>
                       </div>
                     )
@@ -574,7 +580,7 @@ export default function FamilyPage() {
           {/* Permission descriptions */}
           <div className="card space-y-3">
             <h2 className="font-bold text-slate-900 dark:text-white">
-              Permission Levels
+              {translate('Permission Levels')}
             </h2>
 
             {[
@@ -606,9 +612,9 @@ export default function FamilyPage() {
 
                 <div>
                   <p className={`text-sm font-semibold ${color}`}>
-                    {role}
+                    {translate(role)}
                   </p>
-                  <p className="text-xs text-muted">{desc}</p>
+                  <p className="text-xs text-muted">{translate(desc)}</p>
                 </div>
               </div>
             ))}

@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -32,6 +34,8 @@ function handleAuthError(error: unknown) {
 
 export async function GET(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const unreadOnly =
@@ -81,6 +85,8 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     let body: unknown

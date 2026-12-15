@@ -1,6 +1,6 @@
 
 'use client'
-
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -24,8 +24,10 @@ interface AdminNotification {
 }
 
 export default function AdminNotificationsPage() {
-  const router = useRouter()
 
+ 
+  const router = useRouter()
+const { translate, language } = useLanguage()
   const [notifications, setNotifications] = useState<
     AdminNotification[]
   >([])
@@ -167,7 +169,9 @@ export default function AdminNotificationsPage() {
 
     if (Number.isNaN(parsedDate.getTime())) return ''
 
-    return parsedDate.toLocaleString()
+    return parsedDate.toLocaleString(
+  language === 'am' ? 'am-ET' : 'en-US'
+)
   }
 
   const filteredNotifications = notifications.filter(
@@ -187,10 +191,10 @@ export default function AdminNotificationsPage() {
 
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Notifications
+             {translate('Notifications')}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Monitor important FamilyVault events.
+             {translate('Monitor important FamilyVault events.')}
             </p>
           </div>
         </div>
@@ -203,7 +207,7 @@ export default function AdminNotificationsPage() {
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <RefreshCw className="h-4 w-4" />
-            Refresh
+            {translate('Refresh')}
           </button>
 
           <button
@@ -213,7 +217,7 @@ export default function AdminNotificationsPage() {
             className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CheckCheck className="h-4 w-4" />
-            Mark all as read
+            {translate('Mark all as read')}
           </button>
         </div>
       </div>
@@ -222,7 +226,7 @@ export default function AdminNotificationsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Total notifications
+            {translate('Total notifications')}
           </p>
           <p className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
             {notifications.length}
@@ -231,7 +235,7 @@ export default function AdminNotificationsPage() {
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Unread notifications
+            {translate('Unread notifications')}
           </p>
           <p className="mt-2 text-3xl font-bold text-red-600">
             {unreadCount}
@@ -251,7 +255,7 @@ export default function AdminNotificationsPage() {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
             }`}
           >
-            All ({notifications.length})
+            {translate('All')} ({notifications.length})
           </button>
 
           <button
@@ -263,7 +267,7 @@ export default function AdminNotificationsPage() {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
             }`}
           >
-            Unread ({unreadCount})
+            {translate('Unread')} ({unreadCount})
           </button>
         </div>
       </div>
@@ -272,7 +276,7 @@ export default function AdminNotificationsPage() {
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
           <AlertCircle className="h-5 w-5 shrink-0" />
-          {error}
+          {translate(error)}
         </div>
       )}
 
@@ -282,7 +286,7 @@ export default function AdminNotificationsPage() {
           <div className="flex flex-col items-center justify-center gap-3 py-16">
             <RefreshCw className="h-7 w-7 animate-spin text-primary-600" />
             <p className="text-sm text-slate-500">
-              Loading notifications...
+              {translate('Loading notifications...')}
             </p>
           </div>
         ) : filteredNotifications.length === 0 ? (
@@ -291,12 +295,12 @@ export default function AdminNotificationsPage() {
 
             <h3 className="font-semibold text-slate-800 dark:text-slate-200">
               {filter === 'unread'
-                ? 'No unread notifications'
-                : 'No notifications yet'}
+                ? translate('No unread notifications')
+                : translate('No notifications yet')}
             </h3>
 
             <p className="text-sm text-slate-500">
-              New administrator alerts will appear here.
+              {translate('New administrator alerts will appear here.')}
             </p>
           </div>
         ) : (
@@ -326,24 +330,24 @@ export default function AdminNotificationsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-slate-900 dark:text-white">
-                      {notification.title}
+                      {translate(notification.title)}
                     </h3>
 
                     {!notification.isRead && (
                       <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-900/40 dark:text-red-300">
-                        NEW
+                        {translate('NEW')}
                       </span>
                     )}
                   </div>
 
                   <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    {notification.message}
+                    {translate(notification.message)}
                   </p>
 
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400">
                     <span>{formatDate(notification.createdAt)}</span>
                     <span className="rounded bg-slate-100 px-2 py-1 font-medium dark:bg-slate-700">
-                      {notification.type.replaceAll('_', ' ')}
+                      {translate(notification.type.replaceAll('_', ' '))}
                     </span>
                   </div>
                 </div>
@@ -368,7 +372,7 @@ export default function AdminNotificationsPage() {
         className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-primary-600 dark:text-slate-400"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Admin Dashboard
+       {translate('Back to Admin Dashboard')}
       </button>
     </div>
   )

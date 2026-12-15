@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Music,
   Play,
@@ -48,6 +49,7 @@ function formatSize(bytes: string | number) {
 }
 
 export default function MusicPage() {
+  const { translate } = useLanguage()
   const audioRef = useRef<HTMLAudioElement>(null)
 
   const [tracks, setTracks] = useState<Track[]>([])
@@ -201,7 +203,7 @@ export default function MusicPage() {
       link.click()
       link.remove()
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Download failed.')
+      alert(translate(err instanceof Error ? err.message : 'Download failed.'))
     } finally {
       setDownloadingId(null)
     }
@@ -235,11 +237,11 @@ export default function MusicPage() {
           <Music className="h-6 w-6 text-orange-500" />
 
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Music & Audio
+            {translate('Music & Audio')}
           </h1>
 
           <span className="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs">
-            {loading ? 'Loading...' : `${tracks.length} files`}
+            {loading ? translate('Loading...') : translate('{count} files').replace('{count}', String(tracks.length))}
           </span>
         </div>
 
@@ -249,7 +251,7 @@ export default function MusicPage() {
           className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -257,12 +259,12 @@ export default function MusicPage() {
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
           <AlertCircle className="h-5 w-5 shrink-0" />
-          <span>{error}</span>
+          <span>{translate(error)}</span>
           <button
             onClick={() => setError('')}
             className="ml-auto underline"
           >
-            Dismiss
+            {translate('Dismiss')}
           </button>
         </div>
       )}
@@ -277,10 +279,10 @@ export default function MusicPage() {
 
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">
-                {currentTrack?.originalName || currentTrack?.name || 'Select a track'}
+                {currentTrack?.originalName || currentTrack?.name || translate('Select a track')}
               </p>
               <p className="text-sm text-slate-400">
-                FamilyVault Audio Library
+                {translate('FamilyVault Audio Library')}
               </p>
             </div>
 
@@ -288,7 +290,7 @@ export default function MusicPage() {
               <button
                 onClick={() => handleDownload(currentTrack)}
                 disabled={downloadingId === currentTrack.id}
-                title="Download current track"
+                title={translate('Download current track')}
                 className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-50"
               >
                 {downloadingId === currentTrack.id ? (
@@ -317,7 +319,7 @@ export default function MusicPage() {
                 setCurrentTime(value)
               }}
               className="w-full cursor-pointer accent-orange-400"
-              aria-label="Audio progress"
+              aria-label={translate('Audio progress')}
             />
 
             <div className="flex justify-between text-xs text-slate-400">
@@ -335,7 +337,7 @@ export default function MusicPage() {
                 onClick={playPrevious}
                 disabled={current === 0 && currentTime === 0}
                 className="text-slate-400 transition-colors hover:text-white disabled:opacity-30"
-                title="Previous track"
+                title={translate('Previous track')}
               >
                 <SkipBack className="h-5 w-5" />
               </button>
@@ -344,7 +346,7 @@ export default function MusicPage() {
                 onClick={togglePlay}
                 disabled={!currentTrack?.previewUrl}
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 transition-colors hover:bg-orange-400 disabled:opacity-40"
-                title={playing ? 'Pause' : 'Play'}
+                title={translate(playing ? 'Pause' : 'Play')}
               >
                 {playing ? (
                   <Pause className="h-5 w-5 fill-white" />
@@ -357,7 +359,7 @@ export default function MusicPage() {
                 onClick={playNext}
                 disabled={current >= tracks.length - 1}
                 className="text-slate-400 transition-colors hover:text-white disabled:opacity-30"
-                title="Next track"
+                title={translate('Next track')}
               >
                 <SkipForward className="h-5 w-5" />
               </button>
@@ -373,7 +375,7 @@ export default function MusicPage() {
                 value={volume}
                 onChange={(event) => setVolume(Number(event.target.value))}
                 className="w-full cursor-pointer accent-orange-400"
-                aria-label="Volume"
+                aria-label={translate('Volume')}
               />
             </div>
           </div>
@@ -393,10 +395,10 @@ export default function MusicPage() {
         <div className="card flex flex-col items-center justify-center py-16 text-center">
           <Music className="mb-3 h-12 w-12 text-slate-400" />
           <h2 className="font-semibold text-slate-800 dark:text-white">
-            No audio files found
+            {translate('No audio files found')}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Your uploaded music and audio files will appear here.
+            {translate('Your uploaded music and audio files will appear here.')}
           </p>
         </div>
       )}
@@ -405,7 +407,7 @@ export default function MusicPage() {
       {!loading && tracks.length > 0 && (
         <div className="card space-y-1 p-3">
           <h2 className="px-3 pb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-            Your Audio Library
+            {translate('Your Audio Library')}
           </h2>
 
           {tracks.map((track, index) => (
@@ -425,7 +427,7 @@ export default function MusicPage() {
                     ? 'bg-orange-500 text-white'
                     : 'bg-slate-100 text-slate-500 dark:bg-slate-700'
                 }`}
-                title={index === current && playing ? 'Play again' : 'Play track'}
+                title={translate(index === current && playing ? 'Play again' : 'Play track')}
               >
                 {index === current && playing ? (
                   <Pause className="h-4 w-4" />
@@ -461,8 +463,8 @@ export default function MusicPage() {
                   onClick={() => handleDownload(track)}
                   disabled={downloadingId === track.id}
                   className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-primary-600 disabled:opacity-50 dark:hover:bg-slate-700"
-                  title="Download audio"
-                  aria-label={`Download ${track.originalName || track.name}`}
+                  title={translate('Download audio')}
+                  aria-label={`${translate('Download')} ${track.originalName || track.name}`}
                 >
                   {downloadingId === track.id ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />

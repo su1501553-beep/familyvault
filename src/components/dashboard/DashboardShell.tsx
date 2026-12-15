@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { X } from 'lucide-react'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 import AdminSidebar from './AdminSidebar'
 import DashboardSidebar from './DashboardSidebar'
@@ -29,6 +30,7 @@ export default function DashboardShell({
   admin = false,
   user,
 }: DashboardShellProps) {
+  const { translate } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const [currentUser, setCurrentUser] = useState<
@@ -123,7 +125,7 @@ export default function DashboardShell({
       {/* Mobile overlay */}
       <button
         type="button"
-        aria-label="Close navigation menu"
+        aria-label={translate('Close navigation menu')}
         aria-hidden={!menuOpen}
         tabIndex={menuOpen ? 0 : -1}
         disabled={!menuOpen}
@@ -146,7 +148,7 @@ export default function DashboardShell({
         id="dashboard-sidebar"
         role="navigation"
         aria-label={
-          admin ? 'Admin navigation' : 'Dashboard navigation'
+          translate(admin ? 'Admin navigation' : 'Dashboard navigation')
         }
         className={`
           fixed inset-y-0 left-0 z-50
@@ -168,7 +170,7 @@ export default function DashboardShell({
         {/* Mobile close button */}
         <button
           type="button"
-          aria-label="Close navigation menu"
+          aria-label={translate('Close navigation menu')}
           onClick={() => setMenuOpen(false)}
           className="
             absolute right-2 top-3 z-[60]

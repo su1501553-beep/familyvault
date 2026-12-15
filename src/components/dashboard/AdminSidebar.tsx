@@ -23,6 +23,7 @@ import {
 
 import { cn } from '@/lib/utils'
 import ProfileAvatar from './ProfileAvatar'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 interface AdminUser {
   id: string
@@ -86,6 +87,7 @@ export default function AdminSidebar({
   const [signingOut, setSigningOut] = useState(false)
 
   const pathname = usePathname()
+  const { translate } = useLanguage()
 
   const adminUser = user ?? {
     id: '',
@@ -156,7 +158,7 @@ export default function AdminSidebar({
       >
         <Link
           href="/admin"
-          aria-label="FamilyVault administration"
+          aria-label={translate('FamilyVault administration')}
           className="flex min-w-0 items-center gap-3"
         >
           <div
@@ -176,7 +178,7 @@ export default function AdminSidebar({
               </h2>
 
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Administration
+                {translate('Administration')}
               </p>
             </div>
           )}
@@ -196,7 +198,7 @@ export default function AdminSidebar({
         <Link
           href="/dashboard/profile"
           title={collapsed ? adminUser.name : undefined}
-          aria-label={`Open administrator profile: ${adminUser.name}`}
+          aria-label={translate('Open administrator profile: {name}').replace('{name}', adminUser.name)}
           className={cn(
             'group flex min-w-0 items-center rounded-xl',
             'transition-colors hover:bg-slate-50',
@@ -220,7 +222,7 @@ export default function AdminSidebar({
               </p>
 
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                {adminUser.email || 'Admin account'}
+                {adminUser.email || translate('Admin account')}
               </p>
 
               <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -234,12 +236,12 @@ export default function AdminSidebar({
 
       {/* Navigation */}
       <nav
-        aria-label="Administrator navigation"
+        aria-label={translate('Administrator navigation')}
         className="min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-5"
       >
         {!collapsed && (
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-            Main Menu
+            {translate('Main Menu')}
           </p>
         )}
 
@@ -251,8 +253,8 @@ export default function AdminSidebar({
             <Link
               key={item.href}
               href={item.href}
-              title={collapsed ? item.label : undefined}
-              aria-label={item.label}
+              title={collapsed ? translate(item.label) : undefined}
+              aria-label={translate(item.label)}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'group relative flex min-h-10 items-center rounded-xl',
@@ -290,7 +292,7 @@ export default function AdminSidebar({
 
               {!collapsed && (
                 <span className="min-w-0 flex-1 truncate">
-                  {item.label}
+                  {translate(item.label)}
                 </span>
               )}
 
@@ -307,8 +309,8 @@ export default function AdminSidebar({
         {/* User Dashboard */}
         <Link
           href="/dashboard"
-          title={collapsed ? 'User Dashboard' : undefined}
-          aria-label="Go to user dashboard"
+          title={collapsed ? translate('User Dashboard') : undefined}
+          aria-label={translate('Go to user dashboard')}
           className={cn(
             'group flex min-h-10 items-center rounded-xl py-2.5',
             'text-sm font-medium text-slate-600',
@@ -322,7 +324,7 @@ export default function AdminSidebar({
         >
           <LayoutGrid className="h-5 w-5 shrink-0 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" />
 
-          {!collapsed && <span>User Dashboard</span>}
+          {!collapsed && <span>{translate('User Dashboard')}</span>}
         </Link>
 
         {/* Collapse Sidebar */}
@@ -331,9 +333,9 @@ export default function AdminSidebar({
           onClick={() =>
             setCollapsed((previous) => !previous)
           }
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? translate('Expand sidebar') : translate('Collapse sidebar')}
           aria-label={
-            collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+            translate(collapsed ? 'Expand sidebar' : 'Collapse sidebar')
           }
           aria-expanded={!collapsed}
           className={cn(
@@ -352,7 +354,7 @@ export default function AdminSidebar({
           ) : (
             <>
               <ChevronLeft className="h-5 w-5 shrink-0" />
-              <span>Collapse Sidebar</span>
+              <span>{translate('Collapse Sidebar')}</span>
             </>
           )}
         </button>
@@ -362,8 +364,8 @@ export default function AdminSidebar({
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          title={collapsed ? 'Sign Out' : undefined}
-          aria-label="Sign out"
+          title={collapsed ? translate('Sign Out') : undefined}
+          aria-label={translate('Sign out')}
           className={cn(
             'flex min-h-10 w-full items-center rounded-xl py-2.5',
             'text-sm font-medium text-red-600',
@@ -384,7 +386,7 @@ export default function AdminSidebar({
 
           {!collapsed && (
             <span>
-              {signingOut ? 'Signing out...' : 'Sign Out'}
+              {translate(signingOut ? 'Signing out...' : 'Sign Out')}
             </span>
           )}
         </button>

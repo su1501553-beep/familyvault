@@ -1,3 +1,5 @@
+
+import TranslatedText from '@/components/providers/TranslatedText'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ShieldX, Home, LogIn } from 'lucide-react'
@@ -12,17 +14,21 @@ export default function UnauthorizedPage() {
           <ShieldX className="h-10 w-10 text-red-500" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Access Denied</h1>
-        <p className="text-muted">You don&apos;t have permission to access this page. Please sign in with an authorized account.</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+            <TranslatedText text="Access Denied" />
+          </h1>
+          <p className="text-muted">
+            <TranslatedText text="You don&apos;t have permission to access this page. Please sign in with an authorized account." />
+          </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href="/signin" className="btn-primary">
             <LogIn className="h-4 w-4" />
-            Sign In
+            <TranslatedText text="Sign In" />
           </Link>
           <Link href="/" className="btn-secondary">
             <Home className="h-4 w-4" />
-            Go Home
+            <TranslatedText text="Go Home" />
           </Link>
         </div>
       </div>

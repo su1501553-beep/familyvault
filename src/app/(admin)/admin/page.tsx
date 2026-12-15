@@ -3,6 +3,7 @@
 import { FadeIn, HoverCard } from '@/components/ui/DashboardMotion'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 import {
   Users,
   FileText,
@@ -52,20 +53,20 @@ function formatStorage(bytes: number) {
   return `${(bytes / Math.pow(1024, index)).toFixed(2)} ${units[index]}`
 }
 
-function timeAgo(date: string) {
+function timeAgo(date: string, translate: (text: string) => string, language: string) {
   const timestamp = new Date(date).getTime()
 
-  if (!Number.isFinite(timestamp)) return 'Recently'
+  if (!Number.isFinite(timestamp)) return translate('Recently')
 
   const seconds = Math.floor((Date.now() - timestamp) / 1000)
 
-  if (seconds < 0) return 'Recently'
-  if (seconds < 60) return 'Just now'
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`
-  if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`
+  if (seconds < 0) return translate('Recently')
+  if (seconds < 60) return translate('Just now')
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} ${translate('minutes ago')}`
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)} ${translate('hours ago')}`
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)} ${translate('days ago')}`
 
-  return new Date(date).toLocaleDateString()
+  return new Date(date).toLocaleDateString(language === 'am' ? 'am-ET' : 'en-US')
 }
 
 function isAdminStats(data: unknown): data is AdminStats {
@@ -95,6 +96,7 @@ function isAdminStats(data: unknown): data is AdminStats {
 }
 
 export default function AdminPage() {
+  const { translate, language } = useLanguage()
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -177,7 +179,7 @@ export default function AdminPage() {
   value: numberFormat.format(stats.totalUsers),
   icon: Users,
   color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
-  detail: `${numberFormat.format(stats.verifiedUsers)} verified`,
+  detail: translate('{count} verified').replace('{count}', numberFormat.format(stats.verifiedUsers)),
   href: '/admin/users',
 },
 {
@@ -185,7 +187,7 @@ export default function AdminPage() {
   value: numberFormat.format(stats.activeUsers),
   icon: CheckCircle,
   color: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
-  detail: `${stats.totalUsers ? Math.round((stats.activeUsers / stats.totalUsers) * 100) : 0}% of users`,
+  detail: translate('{percent}% of users').replace('{percent}', String(stats.totalUsers ? Math.round((stats.activeUsers / stats.totalUsers) * 100) : 0)),
   href: '/admin/users',
 },
 {
@@ -238,25 +240,25 @@ export default function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Admin Dashboard
+            {translate('Admin Dashboard')}
           </h1>
           <p className="text-muted text-sm">
-            Real-time platform overview and management
+            {translate('Real-time platform overview and management')}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 rounded-lg bg-green-100 px-3 py-1.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
             <Activity className="h-3.5 w-3.5" />
-            System Online
+            {translate('System Online')}
           </div>
 
           <button
             type="button"
             onClick={() => void loadStats()}
             disabled={loading}
-            title="Refresh statistics"
-            aria-label="Refresh statistics"
+            title={translate('Refresh statistics')}
+            aria-label={translate('Refresh statistics')}
             className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-700"
           >
             <RefreshCw
@@ -266,7 +268,7 @@ export default function AdminPage() {
 
           <Link
             href="/admin/settings"
-            title="Admin settings"
+            title={translate('Admin settings')}
             className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
           >
             <Settings className="h-4 w-4" />
@@ -281,11 +283,11 @@ export default function AdminPage() {
 
           <div className="flex-1">
             <p className="text-sm font-semibold text-red-700 dark:text-red-400">
-              Dashboard data could not be loaded
+              {translate('Dashboard data could not be loaded')}
             </p>
 
             <p className="mt-1 text-sm text-red-600 dark:text-red-300">
-              {error}
+              {translate(error)}
             </p>
 
             <button
@@ -294,7 +296,7 @@ export default function AdminPage() {
               disabled={loading}
               className="mt-2 text-sm font-medium underline disabled:opacity-50"
             >
-              {loading ? 'Retrying...' : 'Try again'}
+              {translate(loading ? 'Retrying...' : 'Try again')}
             </button>
           </div>
         </div>
@@ -304,7 +306,7 @@ export default function AdminPage() {
       {loading && !stats ? (
         <div className="card p-8 text-center text-muted">
           <RefreshCw className="mx-auto mb-3 h-6 w-6 animate-spin" />
-          Loading real database statistics...
+          {translate('Loading real database statistics...')}
         </div>
       ) : stats ? (
         <>
@@ -316,7 +318,7 @@ export default function AdminPage() {
         <HoverCard>
           <Link
             href={href}
-            aria-label={`View ${label}`}
+              aria-label={translate('View {label}').replace('{label}', translate(label))}
             className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <div className="card h-full cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-700">
@@ -330,15 +332,15 @@ export default function AdminPage() {
                 {value}
               </p>
 
-              <p className="text-xs text-muted">{label}</p>
+              <p className="text-xs text-muted">{translate(label)}</p>
 
               <p className="mt-0.5 text-xs text-slate-400">
-                {detail}
+                {translate(detail)}
               </p>
 
               <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
                 <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                  View details
+                  {translate('View details')}
                 </span>
 
                 <span className="transition-transform group-hover:translate-x-1">
@@ -358,21 +360,21 @@ export default function AdminPage() {
             <div className="card space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-slate-900 dark:text-white">
-                  Recent Registrations
+                  {translate('Recent Registrations')}
                 </h2>
 
                 <Link
                   href="/admin/users"
                   className="text-xs text-primary-600 hover:underline dark:text-primary-400"
                 >
-                  View all
+                  {translate('View all')}
                 </Link>
               </div>
 
               <div className="space-y-2">
                 {stats.recentUsers.length === 0 ? (
                   <p className="py-4 text-sm text-muted">
-                    No registered users found.
+                    {translate('No registered users found.')}
                   </p>
                 ) : (
                   stats.recentUsers.map((user) => {
@@ -401,7 +403,7 @@ export default function AdminPage() {
                           </p>
 
                           <p className="truncate text-xs text-muted">
-                            {user.email} · {timeAgo(user.createdAt)}
+                            {user.email} · {timeAgo(user.createdAt, translate, language)}
                           </p>
                         </div>
 
@@ -432,7 +434,7 @@ export default function AdminPage() {
             {/* Quick actions */}
             <div className="card space-y-4">
               <h2 className="font-bold text-slate-900 dark:text-white">
-                Quick Actions
+                {translate('Quick Actions')}
               </h2>
 
               <div className="grid grid-cols-2 gap-3">
@@ -454,7 +456,7 @@ export default function AdminPage() {
               {/* Database statistics */}
               <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-700/50">
                 <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Database Statistics
+                  {translate('Database Statistics')}
                 </p>
 
                 {[
@@ -478,7 +480,7 @@ export default function AdminPage() {
         </>
       ) : !error ? (
         <div className="card p-8 text-center text-muted">
-          No dashboard information is available.
+          {translate('No dashboard information is available.')}
         </div>
       ) : null}
     </div>

@@ -1,3 +1,5 @@
+
+import TranslatedText from '@/components/providers/TranslatedText'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -79,11 +81,19 @@ For privacy-related requests or concerns, contact us at mgewado@gmail.com.`,
     <>
       <section className="bg-gradient-to-b from-primary-50 to-white dark:from-navy-950 dark:to-slate-900 py-20">
         <div className="container-custom max-w-3xl mx-auto text-center space-y-4">
-          <h1 className="heading-xl">Privacy <span className="text-gradient">Policy</span></h1>
-          <p className="text-muted">Last updated: October 2026</p>
-          <p className="text-muted">
-            This policy explains how FamilyVault collects, uses, and protects your personal information.
-          </p>
+        <h1 className="heading-xl">
+  <TranslatedText text="Privacy" />{' '}
+  <span className="text-gradient">
+    <TranslatedText text="Policy" />
+  </span>
+</h1>
+        <p className="text-muted">
+  <TranslatedText text="Last updated: October 2026" />
+</p>
+
+<p className="text-muted">
+  <TranslatedText text="This policy explains how FamilyVault collects, uses, and protects your personal information." />
+</p>
         </div>
       </section>
 
@@ -91,14 +101,32 @@ For privacy-related requests or concerns, contact us at mgewado@gmail.com.`,
         <div className="container-custom max-w-3xl mx-auto space-y-8">
           {sections.map(({ title, content }) => (
             <div key={title} className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
-              <div className="text-sm text-muted leading-relaxed whitespace-pre-line">{content}</div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                <TranslatedText text={title} />
+              </h2>
+           <div className="text-sm text-muted leading-relaxed whitespace-pre-line">
+  {content.split('\n').map((line, index) => {
+    if (!line.trim()) return null
+
+    const isBullet = line.startsWith('- ')
+    const text = isBullet ? line.slice(2) : line
+
+    return (
+      <p key={index}>
+        {isBullet && '• '}
+        <TranslatedText text={text} />
+      </p>
+    )
+  })}
+</div>
             </div>
           ))}
           <div className="card bg-slate-50 dark:bg-slate-800 text-center mt-10">
-            <p className="text-sm text-muted mb-3">Questions about this policy?</p>
+            <p className="text-sm text-muted mb-3">
+              <TranslatedText text="Questions about this policy?" />
+            </p>
             <Link href="/contact" className="btn-primary inline-flex text-sm">
-              Contact Us
+              <TranslatedText text="Contact Us" />
             </Link>
           </div>
         </div>

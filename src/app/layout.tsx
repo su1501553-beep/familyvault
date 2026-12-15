@@ -2,11 +2,14 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
-
+import { LanguageProvider } from '@/components/providers/LanguageProvider'
+import PwaInstallPrompt from '@/components/layout/PwaInstallPrompt'
+import PwaServiceWorker from '@/components/layout/PwaServiceWorker'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
+  manifest: '/manifest.webmanifest',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://familyvault-wheat.vercel.app/'),
   title: {
     default: 'FamilyVault — Your Family\'s Digital Memories, Safely in One Place',
     template: '%s | FamilyVault',
@@ -19,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://familyvault.app',
+    url: 'https://familyvault-wheat.vercel.app/',
     siteName: 'FamilyVault',
     title: 'FamilyVault — Your Family\'s Digital Memories, Safely in One Place',
     description:
@@ -54,6 +57,10 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport = {
+  themeColor: '#2563eb',
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -62,14 +69,18 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+<LanguageProvider>
+  <PwaServiceWorker />
+  <PwaInstallPrompt />
+  <ThemeProvider
+    attribute="class"
+    defaultTheme="system"
+    enableSystem
+    disableTransitionOnChange
+  >
+    {children}
+  </ThemeProvider>
+</LanguageProvider>
       </body>
     </html>
   )

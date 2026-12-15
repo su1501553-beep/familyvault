@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { StorageProvider } from '@prisma/client'
 
@@ -25,6 +27,8 @@ function unauthorized() {
 // GET: List files in Trash.
 export async function GET(_req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const files = await prisma.file.findMany({
@@ -59,6 +63,8 @@ export async function GET(_req: NextRequest) {
 // DELETE: Permanently empty Trash.
 export async function DELETE(_req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     // Include interrupted DELETING records so they can be
@@ -96,6 +102,7 @@ select: {
 
           const claimed = await prisma.file.updateMany({
 where: {
+  id: file.id,
   userId: user.id,
   status: 'TRASHED',
   uploadCompletedAt: { not: null },

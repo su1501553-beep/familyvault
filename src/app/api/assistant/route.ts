@@ -1,4 +1,5 @@
 
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth'
@@ -117,6 +118,8 @@ SCOPE:
 
 export async function POST(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     if (!process.env.GROQ_API_KEY) {

@@ -1,6 +1,7 @@
 
 'use client'
-
+import { useLanguage } from '@/components/providers/LanguageProvider'
+import TranslatedText from '@/components/providers/TranslatedText'
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -18,25 +19,29 @@ import {
 
 import { cn } from '@/lib/utils'
 
-const schema = z.object({
-  email: z.string().trim().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
-  remember: z.boolean().optional(),
-})
-
-type FormData = z.infer<typeof schema>
-
 interface SignInFormProps {
   portal: 'user' | 'admin'
 }
 
 export default function SignInForm({ portal }: SignInFormProps) {
+  const { translate } = useLanguage()
+
+  const schema = z.object({
+    email: z.string().trim().email(translate('Please enter a valid email address')),
+    password: z.string().min(1, translate('Password is required')),
+    remember: z.boolean().optional(),
+  })
+
+  type FormData = z.infer<typeof schema>
+
   const searchParams = useSearchParams()
 
   const invitationToken =
     portal === 'user'
       ? searchParams.get('invitationToken') || ''
       : ''
+  const prefilledEmail = searchParams.get('email')?.trim() ?? ''
+  const verificationRequired = searchParams.get('verification') === 'required'
 
   const isAdmin = portal === 'admin'
 
@@ -64,6 +69,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    defaultValues: { email: prefilledEmail, remember: false },
   })
 
   const onSubmit = async (data: FormData) => {
@@ -184,19 +190,18 @@ export default function SignInForm({ portal }: SignInFormProps) {
             </div>
 
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Two-factor verification
+              <TranslatedText text="Two-factor verification" />
             </h1>
 
             <p className="text-muted text-sm mt-2 mb-6">
-              Enter the six-digit code from your authenticator app,
-              or enter one of your recovery codes.
+              <TranslatedText text="Enter the six-digit code from your authenticator app, or enter one of your recovery codes." />
             </p>
 
             {status === 'error' && (
               <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2 text-left">
                 <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-red-700 dark:text-red-400">
-                  {errorMsg}
+                  <TranslatedText text={errorMsg} />
                 </p>
               </div>
             )}
@@ -207,7 +212,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
                   htmlFor="verificationCode"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Authentication or recovery code
+                  <TranslatedText text="Authentication or recovery code" />
                 </label>
 
                 <input
@@ -215,7 +220,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
                   type="text"
                   value={verificationCode}
                   onChange={(event) => setVerificationCode(event.target.value)}
-                  placeholder="Enter your code"
+                  placeholder={translate('Enter your code')}
                   autoComplete="one-time-code"
                   autoFocus
                   required
@@ -232,12 +237,12 @@ export default function SignInForm({ portal }: SignInFormProps) {
                 {status === 'loading' ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Verifying...
+                    <TranslatedText text="Verifying..." />
                   </>
                 ) : (
                   <>
                     <ShieldCheck className="h-4 w-4" />
-                    Verify and Sign In
+                    <TranslatedText text="Verify and Sign In" />
                   </>
                 )}
               </button>
@@ -248,7 +253,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
                 disabled={status === 'loading'}
                 className="w-full text-sm text-primary-600 dark:text-primary-400 hover:underline disabled:opacity-50"
               >
-                Back to sign in
+               <TranslatedText text="Back to sign in" />
               </button>
             </form>
           </div>
@@ -267,22 +272,40 @@ export default function SignInForm({ portal }: SignInFormProps) {
               </div>
 
               <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                {isAdmin ? 'Administrator Sign In' : 'Welcome back'}
+                {isAdmin
+  ? <TranslatedText text="Administrator Sign In" />
+  : <TranslatedText text="Welcome back" />}
               </h1>
 
               <p className="text-muted text-sm mt-1">
                 {isAdmin
-                  ? 'Sign in to the FamilyVault administration portal'
-                  : 'Sign in to your FamilyVault account'}
+                  ? <TranslatedText text="Sign in to the FamilyVault administration portal" />
+                  : <TranslatedText text="Sign in to your FamilyVault account" />}
               </p>
             </div>
 
             {invitationToken && (
               <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
                 <p className="text-sm text-blue-800 dark:text-blue-300">
-                  Sign in using the email address that received your family
-                  invitation. After signing in, you can accept the invitation.
+                 <TranslatedText text="Sign in using the email address that received your family invitation. After signing in, you can accept the invitation." />
                 </p>
+              </div>
+            )}
+
+            {!isAdmin && verificationRequired && (
+              <div role="status" className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
+                <p>{translate('Verify your email before signing in.')}</p>
+                {prefilledEmail && <p className="mt-1 font-medium">{prefilledEmail}</p>}
+                {prefilledEmail && (
+                  <Link
+                    href={invitationToken
+                      ? `/verify-email?email=${encodeURIComponent(prefilledEmail)}&invitationToken=${encodeURIComponent(invitationToken)}`
+                      : `/verify-email?email=${encodeURIComponent(prefilledEmail)}`}
+                    className="mt-2 inline-block font-semibold underline"
+                  >
+                    {translate('Resend verification email')}
+                  </Link>
+                )}
               </div>
             )}
 
@@ -290,7 +313,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
               <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2">
                 <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-red-700 dark:text-red-400">
-                  {errorMsg}
+                  <TranslatedText text={errorMsg} />
                 </p>
               </div>
             )}
@@ -305,15 +328,17 @@ export default function SignInForm({ portal }: SignInFormProps) {
                   htmlFor="email"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Email Address
+                <TranslatedText text="Email Address"/>
                 </label>
 
                 <input
                   {...register('email')}
                   id="email"
                   type="email"
-                  placeholder="your@email.com"
+                  placeholder={translate('your@email.com')}
                   autoComplete="email"
+                  required
+                  aria-invalid={Boolean(errors.email)}
                   className={cn(
                     'input-field',
                     errors.email && 'border-red-400 focus:ring-red-400'
@@ -331,16 +356,15 @@ export default function SignInForm({ portal }: SignInFormProps) {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="password"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                  >
-                    Password
+                    className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <TranslatedText text="Password" />
                   </label>
 
                   <Link
                     href="/forgot-password"
                     className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
                   >
-                    Forgot password?
+                    <TranslatedText text="Forgot password?" />
                   </Link>
                 </div>
 
@@ -349,8 +373,10 @@ export default function SignInForm({ portal }: SignInFormProps) {
                     {...register('password')}
                     id="password"
                     type={showPw ? 'text' : 'password'}
-                    placeholder="Your password"
+                    placeholder={translate('Your password')}
                     autoComplete="current-password"
+                    required
+                    aria-invalid={Boolean(errors.password)}
                     className={cn(
                       'input-field pr-11',
                       errors.password && 'border-red-400 focus:ring-red-400'
@@ -360,7 +386,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
                   <button
                     type="button"
                     onClick={() => setShowPw(!showPw)}
-                    aria-label={showPw ? 'Hide password' : 'Show password'}
+                   aria-label={showPw ? translate('Hide password') : translate('Show password')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                   >
                     {showPw ? (
@@ -390,7 +416,7 @@ export default function SignInForm({ portal }: SignInFormProps) {
                   htmlFor="remember"
                   className="text-sm text-slate-600 dark:text-slate-400"
                 >
-                  Remember me
+                  <TranslatedText text="Remember me" />
                 </label>
               </div>
 
@@ -402,12 +428,12 @@ export default function SignInForm({ portal }: SignInFormProps) {
                 {status === 'loading' ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Signing in...
+                    <TranslatedText text="Signing in..." />
                   </>
                 ) : (
                   <>
                     <LogIn className="h-4 w-4" />
-                    Sign In
+                    <TranslatedText text="Sign In" />
                   </>
                 )}
               </button>
@@ -415,22 +441,21 @@ export default function SignInForm({ portal }: SignInFormProps) {
 
             {isAdmin ? (
               <p className="text-center text-sm text-muted mt-6">
-                Not an administrator?{' '}
+                <TranslatedText text="Not an administrator?"/>{' '}
                 <Link
                   href="/signin"
-                  className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
-                >
-                  User sign in
+                  className="text-primary-600 dark:text-primary-400 font-semibold hover:underline">
+                  <TranslatedText text="User sign in" />
                 </Link>
               </p>
             ) : (
               <p className="text-center text-sm text-muted mt-6">
-               Don&apos;t have an account?{' '}
+                <TranslatedText text="Don't have an account?" />{' '}
                 <Link
                   href={registerUrl}
                   className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
                 >
-                  Create one free
+                  <TranslatedText text="Sign Up" />
                 </Link>
               </p>
             )}

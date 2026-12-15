@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Bell,
   Check,
@@ -31,6 +32,7 @@ type UpdateResponse = {
 }
 
 export default function NotificationsPage() {
+  const { translate, language } = useLanguage()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [working, setWorking] = useState(false)
@@ -122,10 +124,10 @@ export default function NotificationsPage() {
     const parsedDate = new Date(date)
 
     if (Number.isNaN(parsedDate.getTime())) {
-      return 'Date unavailable'
+      return translate('Date unavailable')
     }
 
-    return parsedDate.toLocaleString(undefined, {
+    return parsedDate.toLocaleString(language === 'am' ? 'am-ET' : 'en-US', {
       dateStyle: 'medium',
       timeStyle: 'short',
     })
@@ -143,11 +145,11 @@ export default function NotificationsPage() {
 
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Notifications
+              {translate('Notifications')}
             </h1>
 
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Stay updated with your FamilyVault activity.
+              {translate('Stay updated with your FamilyVault activity.')}
             </p>
           </div>
         </div>
@@ -170,7 +172,7 @@ export default function NotificationsPage() {
                 loading && 'animate-spin',
               )}
             />
-            Refresh
+            {translate('Refresh')}
           </button>
 
           {unread > 0 && (
@@ -187,7 +189,7 @@ export default function NotificationsPage() {
               ) : (
                 <CheckCheck className="h-4 w-4" />
               )}
-              Mark all as read
+              {translate('Mark all as read')}
             </button>
           )}
         </div>
@@ -200,7 +202,7 @@ export default function NotificationsPage() {
           className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-red-700 dark:text-red-300">
-            {error}
+            {translate(error)}
           </p>
 
           <button
@@ -209,7 +211,7 @@ export default function NotificationsPage() {
             disabled={loading}
             className="text-sm font-semibold text-red-700 hover:underline disabled:opacity-50 dark:text-red-300"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -225,7 +227,7 @@ export default function NotificationsPage() {
 
               <div>
                 <p className="text-sm text-violet-700 dark:text-violet-300">
-                  Total notifications
+                  {translate('Total notifications')}
                 </p>
                 <p className="text-xl font-bold text-violet-900 dark:text-white">
                   {notifications.length.toLocaleString()}
@@ -242,7 +244,7 @@ export default function NotificationsPage() {
 
               <div>
                 <p className="text-sm text-blue-700 dark:text-blue-300">
-                  Unread notifications
+                  {translate('Unread notifications')}
                 </p>
                 <p className="text-xl font-bold text-blue-900 dark:text-white">
                   {unread.toLocaleString()}
@@ -257,12 +259,12 @@ export default function NotificationsPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            All Notifications
+            {translate('All Notifications')}
           </h2>
 
           {!loading && (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {notifications.length} total
+              {translate('{count} total').replace('{count}', String(notifications.length))}
             </span>
           )}
         </div>
@@ -272,7 +274,7 @@ export default function NotificationsPage() {
           <div className="rounded-2xl border border-violet-100 bg-violet-50/70 px-4 py-12 text-center dark:border-violet-900/50 dark:bg-violet-950/20">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-violet-500" />
             <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-300">
-              Loading your notifications...
+              {translate('Loading your notifications...')}
             </p>
           </div>
         ) : notifications.length === 0 ? (
@@ -283,12 +285,11 @@ export default function NotificationsPage() {
             </div>
 
             <h3 className="mt-4 text-lg font-bold text-slate-800 dark:text-white">
-              You&apos;re all caught up!
+              {translate("You're all caught up!")}
             </h3>
 
             <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-              You don&apos;t have any notifications right now.
-              We&apos;ll let you know when there&apos;s something new.
+              {translate("You don't have any notifications right now.")} {translate("We'll let you know when there's something new.")}
             </p>
 
             <button
@@ -297,7 +298,7 @@ export default function NotificationsPage() {
               className="mt-5 inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-2 text-sm font-semibold text-violet-700 transition-colors hover:bg-violet-50 dark:border-violet-800 dark:bg-slate-800 dark:text-violet-300 dark:hover:bg-violet-950/40"
             >
               <RefreshCw className="h-4 w-4" />
-              Refresh notifications
+              {translate('Refresh notifications')}
             </button>
           </div>
         ) : (
@@ -341,7 +342,7 @@ export default function NotificationsPage() {
                       {!isRead && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700 dark:bg-violet-900/60 dark:text-violet-300">
                           <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-                          New
+                          {translate('New')}
                         </span>
                       )}
                     </div>
@@ -362,8 +363,8 @@ export default function NotificationsPage() {
                         void updateReadStatus({ id })
                       }
                       disabled={working}
-                      title="Mark as read"
-                      aria-label={`Mark ${title} as read`}
+                      title={translate('Mark as read')}
+                      aria-label={`${translate('Mark')} ${title} ${translate('as read')}`}
                       className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-violet-200 bg-white text-violet-600 transition-colors hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-400 dark:hover:bg-violet-900/60"
                     >
                       {working ? (
@@ -376,7 +377,7 @@ export default function NotificationsPage() {
 
                   {isRead && (
                     <div
-                      title="Already read"
+                      title={translate('Already read')}
                       className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-emerald-500"
                     >
                       <CheckCheck className="h-5 w-5" />

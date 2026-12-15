@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -45,6 +47,8 @@ function jsonError(message: string, status: number, code?: string) {
 
 export async function GET() {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const settings = await prisma.userSettings.upsert({
@@ -80,6 +84,8 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     let body: unknown

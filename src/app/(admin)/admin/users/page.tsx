@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { cn } from '../../../../lib/utils'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 type User = {
   id: string
@@ -58,17 +59,18 @@ function formatBytes(bytes: string | number) {
   return `${(value / Math.pow(1024, index)).toFixed(1)} ${units[index]}`
 }
 
-function formatDate(date: string | null) {
-  if (!date) return 'Never'
+function formatDate(date: string | null, language: string, translate: (text: string) => string) {
+  if (!date) return translate('Never')
 
   const parsed = new Date(date)
 
-  if (Number.isNaN(parsed.getTime())) return 'Never'
+  if (Number.isNaN(parsed.getTime())) return translate('Never')
 
-  return parsed.toLocaleDateString()
+  return parsed.toLocaleDateString(language === 'am' ? 'am-ET' : 'en-US')
 }
 
 export default function AdminUsersPage() {
+  const { translate, language } = useLanguage()
   // Read global search from the Admin Header URL.
   const searchParams = useSearchParams()
   const globalSearch = searchParams.get('search') ?? ''
@@ -270,11 +272,11 @@ export default function AdminUsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            User Management
+            {translate('User Management')}
           </h1>
 
           <p className="text-sm text-muted mt-1">
-            Manage registered accounts and permissions.
+            {translate('Manage registered accounts and permissions.')}
           </p>
         </div>
 
@@ -286,11 +288,11 @@ export default function AdminUsersPage() {
       {/* Notification */}
       {notice && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-100 dark:bg-slate-800 p-3 text-sm">
-          <span>{notice}</span>
+          <span>{translate(notice)}</span>
 
           <button
             onClick={() => setNotice('')}
-            aria-label="Dismiss message"
+            aria-label={translate('Dismiss message')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -304,13 +306,13 @@ export default function AdminUsersPage() {
 
           <input
             type="search"
-            placeholder="Search by name or email..."
+            placeholder={translate('Search by name or email...')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value)
               setPage(1)
             }}
-            aria-label="Search users by name or email"
+            aria-label={translate('Search users by name or email')}
             className="input-field pl-10 py-2"
           />
         </div>
@@ -323,20 +325,20 @@ export default function AdminUsersPage() {
           <RefreshCw
             className={cn('h-4 w-4', loading && 'animate-spin')}
           />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
       {/* Error */}
       {error && (
         <div className="rounded-xl bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-600 dark:text-red-400">
-          {error}
+          {translate(error)}
 
           <button
             onClick={() => loadUsers()}
             className="ml-3 underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -348,23 +350,23 @@ export default function AdminUsersPage() {
             <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
               <tr>
                 <th className="text-left p-4 text-xs font-semibold text-muted uppercase">
-                  User
+                  {translate('User')}
                 </th>
 
                 <th className="text-left p-4 text-xs font-semibold text-muted uppercase hidden md:table-cell">
-                  Role
+                  {translate('Role')}
                 </th>
 
                 <th className="text-left p-4 text-xs font-semibold text-muted uppercase hidden lg:table-cell">
-                  Storage
+                  {translate('Storage')}
                 </th>
 
                 <th className="text-left p-4 text-xs font-semibold text-muted uppercase">
-                  Status
+                  {translate('Status')}
                 </th>
 
                 <th className="text-left p-4 text-xs font-semibold text-muted uppercase hidden xl:table-cell">
-                  Joined
+                  {translate('Joined')}
                 </th>
 
                 <th className="p-4" />
@@ -375,7 +377,7 @@ export default function AdminUsersPage() {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-muted">
-                    Loading users...
+                    {translate('Loading users...')}
                   </td>
                 </tr>
               ) : users.length === 0 ? (
@@ -496,7 +498,7 @@ export default function AdminUsersPage() {
                       </td>
 
                       <td className="p-4 text-muted text-xs hidden xl:table-cell">
-                        {formatDate(user.createdAt)}
+                        {formatDate(user.createdAt, language, translate)}
                       </td>
 
                       <td className="p-4 relative">
@@ -508,7 +510,7 @@ export default function AdminUsersPage() {
                                 : user.id
                             )
                           }
-                          aria-label={`Actions for ${user.name}`}
+                          aria-label={translate('Actions for {name}').replace('{name}', user.name)}
                           aria-expanded={selectedMenu === user.id}
                           className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-600 hover:text-slate-600"
                         >
@@ -522,7 +524,7 @@ export default function AdminUsersPage() {
                               className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
                             >
                               <Eye className="h-4 w-4" />
-                              View Details
+                              {translate('View Details')}
                             </button>
 
                             <button
@@ -543,7 +545,7 @@ export default function AdminUsersPage() {
                               className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
                             >
                               <UserCog className="h-4 w-4" />
-                              Change Role
+                              {translate('Change Role')}
                             </button>
 
                             <button
@@ -552,7 +554,7 @@ export default function AdminUsersPage() {
                               className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
                             >
                               <HardDrive className="h-4 w-4" />
-                              Change Storage Quota
+                              {translate('Change Storage Quota')}
                             </button>
                           </div>
                         )}
@@ -578,7 +580,7 @@ export default function AdminUsersPage() {
             onClick={() => setPage((p) => p - 1)}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 disabled:opacity-40"
           >
-            Previous
+            {translate('Previous')}
           </button>
 
           <button
@@ -586,7 +588,7 @@ export default function AdminUsersPage() {
             onClick={() => setPage((p) => p + 1)}
             className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 disabled:opacity-40"
           >
-            Next
+            {translate('Next')}
           </button>
         </div>
       </div>
@@ -597,7 +599,7 @@ export default function AdminUsersPage() {
           <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 shadow-2xl p-6">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                User Details
+                {translate('User Details')}
               </h2>
 
               <button
@@ -606,7 +608,7 @@ export default function AdminUsersPage() {
                   setDetailsLoading(false)
                 }}
                 className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-                aria-label="Close details"
+                aria-label={translate('Close details')}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -614,7 +616,7 @@ export default function AdminUsersPage() {
 
             {detailsLoading ? (
               <p className="text-sm text-muted">
-                Loading user details...
+                {translate('Loading user details...')}
               </p>
             ) : selectedUser ? (
               <div className="space-y-4 text-sm">
@@ -630,77 +632,77 @@ export default function AdminUsersPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-muted">Role</p>
+                    <p className="text-muted">{translate('Role')}</p>
                     <p className="font-medium">{selectedUser.role}</p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Account status</p>
+                    <p className="text-muted">{translate('Account status')}</p>
                     <p className="font-medium">
-                      {selectedUser.isActive ? 'Active' : 'Suspended'}
+                      {translate(selectedUser.isActive ? 'Active' : 'Suspended')}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Email verification</p>
+                    <p className="text-muted">{translate('Email verification')}</p>
                     <p className="font-medium">
                       {selectedUser.emailVerified
-                        ? 'Verified'
-                        : 'Unverified'}
+                        ? translate('Verified')
+                        : translate('Unverified')}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Joined</p>
+                    <p className="text-muted">{translate('Joined')}</p>
                     <p className="font-medium">
-                      {formatDate(selectedUser.createdAt)}
+                      {formatDate(selectedUser.createdAt, language, translate)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Last login</p>
+                    <p className="text-muted">{translate('Last login')}</p>
                     <p className="font-medium">
-                      {formatDate(selectedUser.lastLoginAt)}
+                      {formatDate(selectedUser.lastLoginAt, language, translate)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Last updated</p>
+                    <p className="text-muted">{translate('Last updated')}</p>
                     <p className="font-medium">
-                      {formatDate(selectedUser.updatedAt)}
+                      {formatDate(selectedUser.updatedAt, language, translate)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Storage used</p>
+                    <p className="text-muted">{translate('Storage used')}</p>
                     <p className="font-medium">
                       {formatBytes(selectedUser.storageUsed)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Storage quota</p>
+                    <p className="text-muted">{translate('Storage quota')}</p>
                     <p className="font-medium">
                       {formatBytes(selectedUser.storageQuota)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Files</p>
+                    <p className="text-muted">{translate('Files')}</p>
                     <p className="font-medium">
                       {selectedUser._count.files}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Folders</p>
+                    <p className="text-muted">{translate('Folders')}</p>
                     <p className="font-medium">
                       {selectedUser._count.folders}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-muted">Notifications</p>
+                    <p className="text-muted">{translate('Notifications')}</p>
                     <p className="font-medium">
                       {selectedUser._count.notifications}
                     </p>

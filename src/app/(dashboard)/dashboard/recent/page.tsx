@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
@@ -40,12 +41,12 @@ function formatSize(value: string | number) {
   return `${(bytes / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 1)} ${units[index]}`
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, language: 'en' | 'am') {
   const date = new Date(value)
 
   if (Number.isNaN(date.getTime())) return '—'
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(language === 'am' ? 'am-ET' : 'en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(date)
@@ -100,6 +101,7 @@ function FileIcon({ file }: { file: RecentFile }) {
 }
 
 export default function RecentPage() {
+  const { translate, language } = useLanguage()
   const [files, setFiles] = useState<RecentFile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -154,10 +156,10 @@ export default function RecentPage() {
           <Clock className="h-6 w-6 text-primary-600 dark:text-primary-400" />
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Recent Files
+              {translate('Recent Files')}
             </h1>
             <p className="text-sm text-muted">
-              Your recently updated files
+              {translate('Your recently updated files')}
             </p>
           </div>
         </div>
@@ -169,19 +171,19 @@ export default function RecentPage() {
           className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-          {error}
+          {translate(error)}
           <button
             type="button"
             onClick={() => loadFiles()}
             className="ml-2 font-semibold underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -192,16 +194,16 @@ export default function RecentPage() {
             <thead className="border-b border-slate-100 bg-slate-50 dark:border-slate-700 dark:bg-slate-700/50">
               <tr>
                 <th className="p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted">
-                  Name
+                  {translate('Name')}
                 </th>
                 <th className="hidden p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted sm:table-cell">
-                  Type
+                  {translate('Type')}
                 </th>
                 <th className="hidden p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted md:table-cell">
-                  Size
+                  {translate('Size')}
                 </th>
                 <th className="p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted">
-                  Last updated
+                  {translate('Last updated')}
                 </th>
                 <th className="p-4" />
               </tr>
@@ -211,7 +213,7 @@ export default function RecentPage() {
               {loading ? (
                 <tr>
                   <td colSpan={5} className="p-10 text-center text-muted">
-                    Loading your files...
+                    {translate('Loading your files...')}
                   </td>
                 </tr>
               ) : files.length === 0 ? (
@@ -219,16 +221,16 @@ export default function RecentPage() {
                   <td colSpan={5} className="p-10 text-center">
                     <Clock className="mx-auto mb-3 h-9 w-9 text-slate-400" />
                     <p className="font-medium text-slate-700 dark:text-slate-200">
-                      No recent files
+                      {translate('No recent files')}
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                      Files you upload will appear here.
+                      {translate('Files you upload will appear here.')}
                     </p>
                     <Link
                       href="/dashboard/files"
                       className="mt-4 inline-block font-medium text-primary-600 hover:underline dark:text-primary-400"
                     >
-                      Go to My Files
+                      {translate('Go to My Files')}
                     </Link>
                   </td>
                 </tr>
@@ -254,18 +256,18 @@ export default function RecentPage() {
                     </td>
 
                     <td className="hidden p-4 text-muted md:table-cell">
-                      {formatSize(file.size)}
+                      {translate(formatSize(file.size))}
                     </td>
 
                     <td className="whitespace-nowrap p-4 text-muted">
-                      {formatDate(file.updatedAt || file.createdAt)}
+                      {translate(formatDate(file.updatedAt || file.createdAt, language))}
                     </td>
 
                     <td className="p-4">
                       <a
                         href={`/api/files/${file.id}/download`}
-                        title="Download file"
-                        aria-label={`Download ${file.name}`}
+                        title={translate('Download file')}
+                        aria-label={`${translate('Download')} ${file.name}`}
                         className="inline-flex rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-primary-600 dark:hover:bg-slate-600 dark:hover:text-primary-400"
                       >
                         <Download className="h-4 w-4" />
@@ -281,7 +283,7 @@ export default function RecentPage() {
 
       {!loading && files.length > 0 && (
         <p className="text-xs text-muted">
-          Showing {files.length} recently updated files.
+          {translate('Showing {count} recently updated files.').replace('{count}', String(files.length))}
         </p>
       )}
     </div>

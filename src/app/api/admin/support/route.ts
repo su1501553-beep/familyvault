@@ -110,6 +110,12 @@ export async function PATCH(req: NextRequest) {
     const admin = await requireAdmin()
     const body = await req.json()
 
+ const forwardedFor = req.headers.get('x-forwarded-for')
+const ipAddress =
+  req.headers.get('x-real-ip') ??
+  forwardedFor?.split(',')[0]?.trim() ??
+  null
+  
     const id = typeof body.id === 'string' ? body.id.trim() : ''
     const reply = typeof body.reply === 'string' ? body.reply.trim() : ''
     const status = body.status
@@ -209,8 +215,9 @@ export async function PATCH(req: NextRequest) {
     })
 
     await prisma.auditLog.create({
-      data: {
-        userId: admin.id,
+     data: {
+  userId: admin.id,
+  ipAddress,
         action:
           body.reply !== undefined
             ? 'REPLY_SUPPORT_INQUIRY'

@@ -1,4 +1,7 @@
 
+
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -81,6 +84,8 @@ function getFileCategory(file: {
 // GET: Retrieve the current user's active files.
 export async function GET(request: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const category = request.nextUrl.searchParams.get('category')?.toLowerCase()
@@ -136,6 +141,8 @@ export async function GET(request: NextRequest) {
 // POST: Prepare a file upload.
 export async function POST(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     // 1. Parse request body.

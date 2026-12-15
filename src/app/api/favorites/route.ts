@@ -1,4 +1,5 @@
 
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth'
@@ -29,6 +30,8 @@ function handleError(error: unknown) {
 
 export async function GET() {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const favorites = await prisma.favorite.findMany({
@@ -69,6 +72,8 @@ file: {
 
 export async function POST(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
     const body = await req.json()
     const parsed = favoriteSchema.safeParse(body)
@@ -123,6 +128,8 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
     const fileId = req.nextUrl.searchParams.get('fileId')
 

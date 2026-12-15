@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { Save, Loader2, Settings } from 'lucide-react'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 type SettingsData = {
   maintenanceMode: boolean
@@ -60,6 +61,7 @@ const fileTypeGroups = {
 const defaultTypes = Object.values(fileTypeGroups).flat()
 
 export default function AdminSettingsPage() {
+  const { translate } = useLanguage()
   const [settings, setSettings] = useState<SettingsData>({
     maintenanceMode: false,
     maxFileSizeBytes: '524288000',
@@ -103,25 +105,25 @@ export default function AdminSettingsPage() {
     }
   }
 
-  if (loading) return <p className="p-6">Loading settings...</p>
+  if (loading) return <p className="p-6">{translate('Loading settings...')}</p>
 
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center gap-3">
         <Settings className="h-7 w-7" />
         <div>
-          <h1 className="text-2xl font-bold">Admin Settings</h1>
-          <p className="text-sm text-slate-500">Manage FamilyVault configuration.</p>
+          <h1 className="text-2xl font-bold">{translate('Admin Settings')}</h1>
+          <p className="text-sm text-slate-500">{translate('Manage FamilyVault configuration.')}</p>
         </div>
       </div>
 
       <section className="card space-y-5">
-        <h2 className="text-lg font-semibold">General Settings</h2>
+        <h2 className="text-lg font-semibold">{translate('General Settings')}</h2>
 
         <label className="flex items-center justify-between gap-4">
           <span>
-            <span className="block font-medium">Maintenance Mode</span>
-            <span className="text-sm text-slate-500">Enable or disable maintenance mode.</span>
+            <span className="block font-medium">{translate('Maintenance Mode')}</span>
+            <span className="text-sm text-slate-500">{translate('Enable or disable maintenance mode.')}</span>
           </span>
           <input
             type="checkbox"
@@ -131,7 +133,7 @@ export default function AdminSettingsPage() {
         </label>
 
         <label className="block space-y-2">
-          <span className="font-medium">Maximum file size (MB)</span>
+          <span className="font-medium">{translate('Maximum file size (MB)')}</span>
           <input
             className="input-field w-full"
             type="number"
@@ -146,7 +148,7 @@ export default function AdminSettingsPage() {
         </label>
 
         <label className="block space-y-2">
-          <span className="font-medium">Default storage quota (GB)</span>
+          <span className="font-medium">{translate('Default storage quota (GB)')}</span>
           <input
             className="input-field w-full"
             type="number"
@@ -163,16 +165,16 @@ export default function AdminSettingsPage() {
 
 <div className="space-y-4">
   <div>
-    <h3 className="font-medium">Allowed file types</h3>
+    <h3 className="font-medium">{translate('Allowed file types')}</h3>
     <p className="text-sm text-slate-500">
-      Select the file formats users are allowed to upload.
+      {translate('Select the file formats users are allowed to upload.')}
     </p>
   </div>
 
   {Object.entries(fileTypeGroups).map(([category, types]) => (
     <div key={category} className="space-y-2">
       <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-        {category}
+        {translate(category)}
       </h4>
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -207,10 +209,10 @@ export default function AdminSettingsPage() {
           className="btn-primary flex items-center gap-2 disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save Settings
+          {translate(saving ? 'Saving...' : 'Save Settings')}
         </button>
 
-        {message && <p role="status" className="text-sm">{message}</p>}
+      {message && <p role="status" className="text-sm">{translate(message)}</p>}
       </section>
     </div>
   )

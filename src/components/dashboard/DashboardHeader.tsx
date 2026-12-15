@@ -10,7 +10,6 @@ import {
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
-  Bell,
   Search,
   Mic,
   Menu,
@@ -21,6 +20,8 @@ import {
 import { useTheme } from 'next-themes'
 
 import ProfileAvatar from './ProfileAvatar'
+import NotificationMenu from './NotificationMenu'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 interface DashboardHeaderProps {
   onMenuClick: () => void
@@ -77,10 +78,10 @@ export default function DashboardHeader({
   user,
 }: DashboardHeaderProps) {
   const router = useRouter()
+  const { translate, language } = useLanguage()
 
   const [search, setSearch] = useState('')
   const [mounted, setMounted] = useState(false)
-  const [unreadCount, setUnreadCount] = useState(0)
   const [isListening, setIsListening] = useState(false)
   const [voiceError, setVoiceError] = useState('')
 
@@ -194,54 +195,6 @@ export default function DashboardHeader({
     }
   }, [])
 
-  // Load unread notification count and refresh periodically.
-  useEffect(() => {
-    let active = true
-
-    const loadUnreadCount = async () => {
-      try {
-        const response = await fetch('/api/notifications', {
-          method: 'GET',
-          credentials: 'same-origin',
-          cache: 'no-store',
-        })
-
-        if (!response.ok) return
-
-        const result = await response.json()
-
-        if (active) {
-          const count = Number(result.unreadCount)
-
-          setUnreadCount(
-            Number.isFinite(count) ? Math.max(0, count) : 0
-          )
-        }
-      } catch {
-        // Keep the last known count if the request fails.
-      }
-    }
-
-    void loadUnreadCount()
-
-    const interval = window.setInterval(
-      loadUnreadCount,
-      30000
-    )
-
-    const handleFocus = () => {
-      void loadUnreadCount()
-    }
-
-    window.addEventListener('focus', handleFocus)
-
-    return () => {
-      active = false
-      window.clearInterval(interval)
-      window.removeEventListener('focus', handleFocus)
-    }
-  }, [])
-
   // Stop voice recognition when the component unmounts.
   useEffect(() => {
     return () => {
@@ -299,7 +252,7 @@ export default function DashboardHeader({
     try {
       const recognition = new SpeechRecognition()
 
-      recognition.lang = 'en-US'
+      recognition.lang = language === 'am' ? 'am-ET' : 'en-US'
       recognition.interimResults = false
       recognition.maxAlternatives = 1
 
@@ -347,8 +300,6 @@ export default function DashboardHeader({
   // Only read the resolved browser theme after mounting.
   const isDark = mounted && resolvedTheme === 'dark'
 
-  const hasUnread = unreadCount > 0
-
   return (
     <header className="sticky top-0 z-20 flex h-16 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900 sm:px-4 md:px-6">
 
@@ -356,7 +307,7 @@ export default function DashboardHeader({
       <button
         type="button"
         onClick={onMenuClick}
-        aria-label="Open dashboard navigation menu"
+        aria-label={translate('Open dashboard navigation menu')}
         aria-controls="dashboard-sidebar"
         className="flex-shrink-0 rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white md:hidden"
       >
@@ -374,8 +325,8 @@ export default function DashboardHeader({
 
           <input
             type="search"
-            placeholder="Search files and folders..."
-            aria-label="Search files and folders"
+            placeholder={translate('Search files and folders...')}
+            aria-label={translate('Search files and folders')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-20 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-primary-500 dark:focus:bg-slate-800"
@@ -385,7 +336,7 @@ export default function DashboardHeader({
             <button
               type="button"
               onClick={() => setSearch('')}
-              aria-label="Clear search"
+              aria-label={translate('Clear search')}
               className="absolute right-11 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
@@ -394,8 +345,8 @@ export default function DashboardHeader({
 
           <button
             type="submit"
-            aria-label="Search"
-            title="Search"
+            aria-label={translate('Search')}
+            title={translate('Search')}
             className="absolute right-2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-primary-600 dark:hover:bg-slate-700 dark:hover:text-primary-400"
           >
             <Search className="h-4 w-4" />
@@ -416,15 +367,15 @@ export default function DashboardHeader({
           }
           aria-label={
             isListening
-              ? 'Stop voice search'
-              : 'Start voice search'
+              ? translate('Stop voice search')
+              : translate('Start voice search')
           }
           aria-pressed={isListening}
           title={
-            voiceError ||
+            (voiceError ? translate(voiceError) : '') ||
             (isListening
-              ? 'Stop listening'
-              : 'Search using your voice')
+              ? translate('Stop listening')
+              : translate('Search using your voice'))
           }
           className={`
             rounded-xl p-2 transition-all duration-200
@@ -454,13 +405,13 @@ export default function DashboardHeader({
           }}
           aria-label={
             isDark
-              ? 'Switch to light mode'
-              : 'Switch to dark mode'
+              ? translate('Switch to light mode')
+              : translate('Switch to dark mode')
           }
           title={
             isDark
-              ? 'Switch to light mode'
-              : 'Switch to dark mode'
+              ? translate('Switch to light mode')
+              : translate('Switch to dark mode')
           }
           disabled={!mounted}
           className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-primary-400"
@@ -477,29 +428,7 @@ export default function DashboardHeader({
           )}
         </button>
 
-        {/* Notifications */}
-        <Link
-          href="/dashboard/notifications"
-          aria-label={
-            hasUnread
-              ? `Notifications, ${unreadCount} unread`
-              : 'Notifications'
-          }
-          title={
-            hasUnread
-              ? `${unreadCount} unread notifications`
-              : 'Notifications'
-          }
-          className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-primary-400"
-        >
-          <Bell className="h-[18px] w-[18px]" />
-
-          {hasUnread && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9px] font-bold leading-none text-white dark:border-slate-900">
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </Link>
+        <NotificationMenu />
 
         {/* Divider */}
         <div className="mx-1 hidden h-7 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
@@ -509,10 +438,10 @@ export default function DashboardHeader({
           href="/dashboard/profile"
           aria-label={
             profile?.email
-              ? `My profile: ${profile.email}`
-              : 'My profile'
+              ? translate('My profile: {email}').replace('{email}', profile.email)
+              : translate('My profile')
           }
-          title={profile?.name || 'My profile'}
+          title={profile?.name || translate('My profile')}
           className="flex-shrink-0 rounded-full ring-2 ring-transparent transition-all hover:ring-primary-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <ProfileAvatar
@@ -526,7 +455,7 @@ export default function DashboardHeader({
 
       {/* Accessible voice search status */}
       <span className="sr-only" aria-live="polite">
-        {voiceError || (isListening ? 'Listening for search' : '')}
+        {(voiceError ? translate(voiceError) : '') || (isListening ? translate('Listening for search') : '')}
       </span>
     </header>
   )

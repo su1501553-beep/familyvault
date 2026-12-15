@@ -40,7 +40,7 @@ import {
   Reveal,
   Floating,
 } from '@/components/animations/Reveal'
-
+import TranslatedText from '@/components/providers/TranslatedText'
 const features = [
   {
     icon: Shield,
@@ -300,40 +300,41 @@ export default function HomePage() {
             <Reveal className="flex-1 text-center lg:text-left space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full text-sm font-medium">
                 <Cloud className="h-4 w-4" />
-                <span>Secure Family Cloud Storage</span>
+               <span><TranslatedText text="Secure Family Cloud Storage" /></span>
               </div>
 
               <h1 className="heading-xl">
-                Your Family&apos;s Digital Memories,{' '}
-                <span className="text-gradient">Safely in One Place.</span>
+               <TranslatedText text="Your Family's Digital Memories," />{' '}
+                <span className="text-gradient">
+  <TranslatedText text="Safely in One Place." />
+</span>
               </h1>
 
               <p className="text-lg md:text-xl text-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                FamilyVault helps you organize, store, and access your important family documents,
-                photographs, videos, music, and other digital files. Keep personal files private,
-                share selected folders with family members, and manage your digital memories from
-                supported devices.
+             <TranslatedText text="FamilyVault helps you organize, store, and access your important family documents,photos, videos, music, and other digital files. Keep personal private,share selected folders with family members, and manage your digital memories from supported devices." />
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
                 <Link href="/register" className="btn-primary text-base py-3.5 px-7">
                   <Shield className="h-5 w-5" />
-                  Get Started Free
+                 <TranslatedText text="Get Started Free" />
                 </Link>
 
                 <Link href="#user-guide" className="btn-secondary text-base py-3.5 px-7">
                   <BookOpen className="h-5 w-5" />
-                  Learn How to Use It
+                  <TranslatedText text="Learn How to Use It" />
                 </Link>
               </div>
 
               <div className="flex flex-wrap items-center gap-6 justify-center lg:justify-start text-sm text-muted">
-                {['Private by default', 'Two storage options', 'Access from supported devices'].map((item) => (
-                  <div key={item} className="flex items-center gap-1.5">
-                    <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+{['Private by default', 'Two storage options', 'Access from supported devices'].map((item) => (
+  <div key={item} className="flex items-center gap-1.5">
+    <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+   <span>
+  <TranslatedText text={item} />
+</span>
+  </div>
+))}
               </div>
             </Reveal>
 
@@ -349,7 +350,7 @@ export default function HomePage() {
                         <div className="w-3 h-3 rounded-full bg-green-400" />
                       </div>
                       <div className="flex-1 mx-3 bg-white dark:bg-slate-700 rounded-md px-3 py-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                        familyvault.app/dashboard
+                        <TranslatedText text="familyvault.app/dashboard" />
                       </div>
                     </div>
 
@@ -357,20 +358,20 @@ export default function HomePage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold text-slate-900 dark:text-white text-sm">
-                            Welcome to FamilyVault
+                            <TranslatedText text="Welcome to FamilyVault" />
                           </p>
                           <p className="text-xs text-slate-500">
-                            Your personal storage overview
+                            <TranslatedText text="Your personal storage overview" />
                           </p>
                         </div>
                         <div className="flex items-center gap-2 bg-primary-600 text-white text-xs px-3 py-1.5 rounded-lg font-medium">
                           <Upload className="h-3.5 w-3.5" />
-                          Upload
+                          <TranslatedText text="Upload" />
                         </div>
                       </div>
 
                       <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
-                        Example dashboard preview — your actual files and storage usage will appear here.
+                        <TranslatedText text="Example dashboard preview — your actual files and storage usage will appear here." />
                       </div>
 
                       <div className="grid grid-cols-3 gap-2">
@@ -381,26 +382,36 @@ export default function HomePage() {
                         ].map(({ label, value, icon: Icon, color }) => (
                           <div key={label} className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-3 text-center">
                             <Icon className={`h-4 w-4 mx-auto mb-1 ${color}`} />
-                            <p className="text-sm font-bold text-slate-900 dark:text-white">{value}</p>
-                            <p className="text-xs text-slate-500">{label}</p>
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">
+ {value}
+</p>
+<p className="text-xs text-slate-500">
+  <TranslatedText text={label} />
+</p>
                           </div>
                         ))}
                       </div>
 
                       <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-3">
                         <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-2">
-                          <span className="font-medium">Storage Usage</span>
-                          <span>Shown in your dashboard</span>
+                          <span className="font-medium">
+                            <TranslatedText text="Storage Usage" />
+                          </span>
+                          <span>
+                            <TranslatedText text="Shown in your dashboard" />
+                          </span>
                         </div>
                         <div className="h-2 bg-slate-200 dark:bg-slate-600 rounded-full overflow-hidden">
                           <div className="h-full w-1/3 bg-gradient-to-r from-primary-500 to-primary-600 rounded-full" />
                         </div>
-                        <p className="text-xs text-slate-500 mt-1">Monitor your used and available storage</p>
+                        <p className="text-xs text-slate-500 mt-1">
+                          <TranslatedText text="Monitor your used and available storage" />
+                        </p>
                       </div>
 
                       <div>
                         <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                          Organize Your Content
+                          <TranslatedText text="Organize Your Content" />
                         </p>
                         <div className="grid grid-cols-2 gap-2">
                           {[
@@ -411,7 +422,7 @@ export default function HomePage() {
                           ].map(({ label, icon: Icon }) => (
                             <div key={label} className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-700/50 text-xs text-slate-700 dark:text-slate-300">
                               <Icon className="h-4 w-4 text-primary-500" />
-                              {label}
+                             <TranslatedText text={label} />
                             </div>
                           ))}
                         </div>
@@ -421,12 +432,12 @@ export default function HomePage() {
 
                   <div className="absolute -top-3 -right-3 bg-green-500 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
                     <Check className="h-3 w-3 inline mr-1" />
-                    Private by Default
+                    <TranslatedText text="Private by Default" />
                   </div>
 
                   <div className="absolute -bottom-3 -left-3 bg-primary-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
                     <Users className="h-3 w-3" />
-                    Optional Family Sharing
+                    <TranslatedText text="Optional Family Sharing" />
                   </div>
                 </div>
               </Floating>
@@ -441,16 +452,14 @@ export default function HomePage() {
           <div className="flex flex-col lg:flex-row items-center gap-12">
             <div className="flex-1 space-y-5">
               <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">
-                About FamilyVault
+               <TranslatedText text="About FamilyVault" />
               </div>
 
-              <h2 className="heading-lg">What is FamilyVault?</h2>
+             <h2 className="heading-lg">
+  <TranslatedText text="What is FamilyVault?" />
+</h2>
 
-              <p className="text-muted leading-relaxed">
-                FamilyVault is a digital storage platform designed to make managing personal and
-                family files easier. It gives users an organized space for important digital
-                content and tools for sharing selected items with trusted family members.
-              </p>
+          <TranslatedText text="FamilyVault is a digital storage platform designed to make managing personal and family files easier. It gives users an organized space for important digital content and tools for sharing selected items with trusted family members." />
 
               <ul className="space-y-3">
                 {[
@@ -465,15 +474,18 @@ export default function HomePage() {
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
                     <Check className="h-4 w-4 text-primary-500 mt-0.5 flex-shrink-0" />
-                    {item}
+                   <TranslatedText text={item} />
                   </li>
                 ))}
               </ul>
 
               <p className="text-sm text-slate-500 dark:text-slate-400 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
                 <Lock className="h-4 w-4 text-blue-500 inline mr-1.5" />
-                Your personal files remain <strong>private by default</strong>. Other people
-                can access shared content only when you grant them permission.
+                <TranslatedText text="Your personal files remain" />{' '}
+<strong>
+  <TranslatedText text="private by default" />
+</strong>
+<TranslatedText text=". Other people can access shared content only when you grant them permission." />
               </p>
             </div>
 
@@ -484,13 +496,19 @@ export default function HomePage() {
                 { icon: Shield, label: 'Privacy First', desc: 'You control access', color: 'bg-green-500' },
                 { icon: RefreshCw, label: 'File Recovery', desc: 'Restore eligible files', color: 'bg-orange-500' },
               ].map(({ icon: Icon, label, desc, color }, index) => (
-                <Reveal key={label} delay={index * 0.08} hover className="card-hover text-center p-5">
-                  <div className={`w-12 h-12 ${color} rounded-2xl flex items-center justify-center mx-auto mb-3`}>
-                    <Icon className="h-6 w-6 text-white" />
-                  </div>
-                  <p className="font-semibold text-slate-900 dark:text-white text-sm">{label}</p>
-                  <p className="text-xs text-muted mt-1">{desc}</p>
-                </Reveal>
+<Reveal key={label} delay={index * 0.08} hover className="card-hover text-center p-5">
+  <div className={`w-12 h-12 ${color} rounded-2xl flex items-center justify-center mx-auto mb-3`}>
+    <Icon className="h-6 w-6 text-white" />
+  </div>
+
+  <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
+    <TranslatedText text={label} />
+  </h3>
+
+  <p className="text-sm text-slate-500 dark:text-slate-400">
+    <TranslatedText text={desc} />
+  </p>
+</Reveal>
               ))}
             </div>
           </div>
@@ -502,11 +520,13 @@ export default function HomePage() {
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mb-4">
-              Features
+              <TranslatedText text="Features" />
             </div>
-            <h2 className="heading-lg mb-4">Everything Your Family Needs</h2>
+            <h2 className="heading-lg mb-4">
+              <TranslatedText text="Everything Your Family Needs" />
+            </h2>
             <p className="text-muted">
-              FamilyVault brings your digital file management needs into one organized platform.
+              <TranslatedText text="FamilyVault brings your digital file management needs into one organized platform." />
             </p>
           </div>
 
@@ -516,15 +536,19 @@ export default function HomePage() {
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${color}`}>
                   <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white mb-2">{title}</h3>
-                <p className="text-sm text-muted leading-relaxed">{description}</p>
+                <h3 className="font-bold text-slate-900 dark:text-white mb-2">
+                  <TranslatedText text={title} />
+                </h3>
+                <p className="text-sm text-muted leading-relaxed">
+                  <TranslatedText text={description} />
+                </p>
               </Reveal>
             ))}
           </div>
 
           <div className="text-center mt-10">
             <Link href="/features" className="btn-outline inline-flex">
-              View All Features
+              <TranslatedText text="View All Features" />
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -536,30 +560,28 @@ export default function HomePage() {
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mb-4">
-              Flexible Storage
+              <TranslatedText text="Flexible Storage"/>
             </div>
-            <h2 className="heading-lg mb-4">Choose Where Your Files Are Stored</h2>
-            <p className="text-muted">
-              FamilyVault supports two storage providers. You can select the option that works
-              best for your account and manage your preference in Settings.
-            </p>
+            <h2 className="heading-lg mb-4">
+              <TranslatedText text="Choose Where Your Files Are Stored" />
+            </h2>
+          <p>
+          <TranslatedText text="FamilyVault supports two storage providers for storing your files securely." />
+          </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             <Reveal className="card-hover border-2 border-primary-200 dark:border-primary-800 relative">
               <div className="absolute top-4 right-4 badge bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300">
-                Recommended
+                <TranslatedText text="Recommended" />
               </div>
               <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-5">
                 <HardDrive className="h-7 w-7 text-blue-600 dark:text-blue-400" />
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Google Drive
+                <TranslatedText text="Google Drive" />
               </h3>
-              <p className="text-sm text-muted leading-relaxed mb-4">
-                Use your connected Google account to store files in your Google Drive.
-                You must authorize FamilyVault to connect before uploading through this provider.
-              </p>
+              <TranslatedText text="Use your connected Google account to store files in your Google Drive. You must authorize FamilyVault to connect before uploading through this provider." />
               <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                 {[
                   'Recommended for new users',
@@ -568,7 +590,7 @@ export default function HomePage() {
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                    {item}
+                    <TranslatedText text={item} />
                   </li>
                 ))}
               </ul>
@@ -579,14 +601,16 @@ export default function HomePage() {
                 <Cloud className="h-7 w-7 text-purple-600 dark:text-purple-400" />
               </div>
               <div className="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 mb-3">
-                Alternative
+                <TranslatedText text="Alternative" />
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Supabase Storage
+              <TranslatedText text="Supabase Storage" />
               </h3>
-              <p className="text-sm text-muted leading-relaxed mb-4">
-                Choose the Supabase Storage option as an alternative when managing your
-                storage preference in FamilyVault.
+              <p>
+                <TranslatedText text="Supabase Storage is an alternative storage option for FamilyVault." />
+              </p>
+              <p>
+              <TranslatedText text="Choose the Supabase Storage option as an alternative when managing your storage preference in FamilyVault." />
               </p>
               <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                 {[
@@ -596,7 +620,7 @@ export default function HomePage() {
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                    {item}
+                    <TranslatedText text={item} />
                   </li>
                 ))}
               </ul>
@@ -608,14 +632,9 @@ export default function HomePage() {
               <RefreshCw className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
-                  Important: Changing your storage provider
+                <TranslatedText text="Important: Changing your storage provider" />
                 </h3>
-                <p className="text-sm text-muted leading-relaxed">
-                  Changing your selected provider affects future uploads only. Existing files
-                  remain in the provider where they were originally stored. FamilyVault does
-                  not automatically move existing files when you change this setting.
-                 Your account&apos;s storage usage is managed through FamilyVault.
-                </p>
+              <TranslatedText text="Changing your selected provider affects future uploads only. Existing files remain in the provider where they were originally stored. FamilyVault does not automatically move existing files when you change this setting. Your account's storage usage is managed through FamilyVault." />
               </div>
             </div>
           </div>
@@ -626,25 +645,29 @@ export default function HomePage() {
       <section className="section-padding bg-slate-50 dark:bg-slate-800/50">
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="heading-lg mb-4">Supported File Categories</h2>
-            <p className="text-muted">
-              FamilyVault supports a range of file categories. Actual formats and upload
-             restrictions depend on the application&apos;s supported file types and upload policy.
-            </p>
+          <h2 className="heading-lg mb-4">
+          <TranslatedText text="Supported File Categories" />
+          </h2>
+
+<p className="text-muted leading-relaxed">
+  <TranslatedText text="FamilyVault supports a range of file categories to help you organize your digital content." />
+</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {fileCategories.map(({ icon: Icon, label, ext, color }, index) => (
               <Reveal key={label} delay={index * 0.04} hover className="card-hover text-center p-4 group">
                 <Icon className={`h-8 w-8 mx-auto mb-2 ${color}`} />
-                <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm mb-1">{label}</p>
+                <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm mb-1">
+                  <TranslatedText text={label} />
+                </p>
                 <p className="text-xs text-muted">{ext}</p>
               </Reveal>
             ))}
           </div>
 
           <p className="text-center text-xs text-muted mt-6">
-            Current maximum upload size: 50 MB per file.
+            <TranslatedText text="Current maximum upload size: 50 MB per file." />
           </p>
         </div>
       </section>
@@ -654,11 +677,14 @@ export default function HomePage() {
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mb-4">
-              How It Works
+             <TranslatedText text="How It Works" />
             </div>
-            <h2 className="heading-lg mb-4">Get Started in Three Steps</h2>
+            <h2 className="heading-lg mb-4">
+              <TranslatedText text="Get Started in Three Steps" />
+
+            </h2>
             <p className="text-muted">
-              Create your account, choose a storage provider, and start organizing your files.
+              <TranslatedText text="Create your account, choose a storage provider, and start organizing your files." />
             </p>
           </div>
 
@@ -673,8 +699,12 @@ export default function HomePage() {
                 <div className="absolute top-0 right-1/3 md:right-auto md:left-1/2 md:-translate-x-1/2 -translate-y-1 w-6 h-6 bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400 rounded-full flex items-center justify-center text-xs font-bold z-20">
                   {number.replace('0', '')}
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">{title}</h3>
-                <p className="text-muted leading-relaxed">{description}</p>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+                <TranslatedText text={title} />
+                </h3>
+                <p className="text-muted leading-relaxed">
+                  <TranslatedText text={description} />
+                </p>
               </Reveal>
             ))}
           </div>
@@ -682,7 +712,7 @@ export default function HomePage() {
           <div className="text-center mt-12">
             <Link href="/register" className="btn-primary text-base py-3.5 px-8">
               <Shield className="h-5 w-5" />
-              Get Started Free
+              <TranslatedText text="Get Started Free" />
             </Link>
           </div>
         </div>
@@ -693,13 +723,14 @@ export default function HomePage() {
         <div className="container-custom">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mb-4">
-              Beginner&apos;s Guide
+              <TranslatedText text="Beginner&apos;s Guide" />
             </div>
-            <h2 className="heading-lg mb-4">How to Use FamilyVault</h2>
-            <p className="text-muted leading-relaxed">
-              New to FamilyVault? Follow these simple steps to set up your account,
-              store your files, organize your content, and share selected folders with family.
-            </p>
+          <h2 className="heading-lg mb-4">
+          <TranslatedText text="How to Use FamilyVault" />
+          </h2>
+<p className="text-muted leading-relaxed">
+  <TranslatedText text="New to FamilyVault? Follow these simple steps to set up your account, store your files, organize your content, and share selected folders with family." />
+</p>
           </div>
 
           <div className="max-w-4xl mx-auto space-y-5">
@@ -712,20 +743,23 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-primary-600 dark:text-primary-400">
-                        STEP {number}
+                       <TranslatedText text="STEP" /> {number}
                       </p>
                       <h3 className="font-bold text-slate-900 dark:text-white mt-1">
-                        {title}
+                        <TranslatedText text={title} />
                       </h3>
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-muted leading-relaxed">{description}</p>
+                    <p className="text-sm text-muted leading-relaxed">
+                      <TranslatedText text={description} />
+                    </p>
                     <div className="mt-3 rounded-lg bg-slate-50 dark:bg-slate-800 p-3 flex items-start gap-2">
                       <HelpCircle className="h-4 w-4 text-primary-500 mt-0.5 flex-shrink-0" />
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        <strong>Helpful tip:</strong> {tip}
-                      </p>
+  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+  <strong><TranslatedText text="Helpful tip:" /></strong>{' '}
+  <TranslatedText text={tip} />
+  </p>
                     </div>
                   </div>
                 </div>
@@ -735,12 +769,12 @@ export default function HomePage() {
 
           <div className="max-w-4xl mx-auto mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/register" className="btn-primary justify-center">
-              Create Your Account
+              <TranslatedText text="Create Your Account" />
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/dashboard/help" className="btn-secondary justify-center">
               <BookOpen className="h-4 w-4" />
-              Dashboard Help & Support
+              <TranslatedText text="Dashboard Help & Support" />
             </Link>
           </div>
         </div>
@@ -751,11 +785,13 @@ export default function HomePage() {
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 mb-4">
-              Helpful Information
+              <TranslatedText text="Helpful Information" />
             </div>
-            <h2 className="heading-lg mb-4">Things to Know Before You Start</h2>
+            <h2 className="heading-lg mb-4">
+            <TranslatedText text="Things to Know Before You Start" />
+            </h2>
             <p className="text-muted">
-              A few important details can help you use FamilyVault confidently and avoid common confusion.
+             <TranslatedText text="A few important details can help you use FamilyVault confidently and avoid common confusion." />
             </p>
           </div>
 
@@ -765,8 +801,12 @@ export default function HomePage() {
                 <div className="w-11 h-11 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mb-4">
                   <Icon className="h-5 w-5 text-primary-600 dark:text-primary-400" />
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white mb-2">{title}</h3>
-                <p className="text-sm text-muted leading-relaxed">{description}</p>
+                <h3 className="font-bold text-slate-900 dark:text-white mb-2">
+                  <TranslatedText text={title} />
+                </h3>
+                <p className="text-sm text-muted leading-relaxed">
+                  <TranslatedText text={description} />
+                </p>
               </Reveal>
             ))}
           </div>
@@ -780,16 +820,15 @@ export default function HomePage() {
             <div className="flex-1 space-y-6">
               <div className="badge bg-green-900/50 text-green-400 border border-green-800">
                 <Shield className="h-3.5 w-3.5" />
-                Privacy & Security
+                <TranslatedText text="Privacy & Security" />
               </div>
 
               <h2 className="text-3xl md:text-4xl font-bold text-white">
-                Your Privacy is the Priority
+                <TranslatedText text="Your Privacy is the Priority" />
               </h2>
 
               <p className="text-slate-400 leading-relaxed">
-                FamilyVault is built with privacy-first principles. Your files are private
-                by default, and access is checked through authenticated and authorized requests.
+               <TranslatedText text="FamilyVault is built with privacy-first principles. Your files are private by default, and access is checked through authenticated and authorized requests." />
               </p>
 
               <ul className="space-y-3">
@@ -798,7 +837,7 @@ export default function HomePage() {
                     <div className="w-5 h-5 bg-green-500/20 rounded-full flex items-center justify-center mt-0.5 flex-shrink-0">
                       <Check className="h-3 w-3 text-green-400" />
                     </div>
-                    {item}
+                    <TranslatedText text={item} />
                   </li>
                 ))}
               </ul>
@@ -813,8 +852,10 @@ export default function HomePage() {
               ].map(({ icon: Icon, title, desc, color }, index) => (
                 <Reveal key={title} delay={index * 0.08} hover className={`rounded-2xl border p-5 ${color}`}>
                   <Icon className="h-6 w-6 text-white mb-3" />
-                  <p className="font-semibold text-white text-sm mb-1">{title}</p>
-                  <p className="text-xs text-slate-400">{desc}</p>
+                  <p className="font-semibold text-white text-sm mb-1">
+                    <TranslatedText text={title} />
+                  </p>
+                  <TranslatedText text={desc} />
                 </Reveal>
               ))}
             </div>
@@ -826,9 +867,11 @@ export default function HomePage() {
       <section className="section-padding bg-white dark:bg-slate-900">
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="heading-lg mb-4">Your Personal Dashboard</h2>
+            <h2 className="heading-lg mb-4">
+              <TranslatedText text="Your Personal Dashboard" />
+            </h2>
             <p className="text-muted">
-              Manage files, folders, storage usage, favorites, and shared content from one organized dashboard.
+              <TranslatedText text="Manage files, folders, storage usage, favorites, and shared content from one organized dashboard." />
             </p>
           </div>
 
@@ -868,7 +911,7 @@ export default function HomePage() {
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
-                      {label}
+                     <TranslatedText text={label} />
                     </div>
                   ))}
                 </div>
@@ -877,15 +920,15 @@ export default function HomePage() {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <h3 className="font-bold text-slate-900 dark:text-white">
-                        Dashboard Overview
+                       <TranslatedText text="Dashboard Overview" />
                       </h3>
                       <p className="text-xs text-muted mt-1">
-                        Example layout — actual information comes from your account.
+                        <TranslatedText text="Example layout — actual information comes from your account." />
                       </p>
                     </div>
                     <div className="btn-primary text-xs py-1.5 px-3">
                       <Upload className="h-3.5 w-3.5" />
-                      Upload Files
+                      <TranslatedText text="Upload Files" />
                     </div>
                   </div>
 
@@ -900,8 +943,12 @@ export default function HomePage() {
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 ${color}`}>
                           <Icon className="h-4 w-4" />
                         </div>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{label}</p>
-                        <p className="text-xs text-muted">Your account data</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <TranslatedText text={label} />
+                        </p>
+                        <p className="text-xs text-muted">
+                          <TranslatedText text="Your account data" />
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -909,16 +956,22 @@ export default function HomePage() {
                   <div className="bg-white dark:bg-slate-700/50 rounded-xl p-4 border border-slate-100 dark:border-slate-600">
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        Storage Usage
+                        <TranslatedText text="Storage Usage" />
                       </p>
-                      <span className="text-xs text-muted">Your current usage</span>
+                      <span className="text-xs text-muted">
+                        <TranslatedText text="Your current usage" />
+                      </span>
                     </div>
                     <div className="h-3 bg-slate-100 dark:bg-slate-600 rounded-full overflow-hidden">
                       <div className="h-full w-1/3 bg-gradient-to-r from-primary-500 to-primary-600 rounded-full" />
                     </div>
                     <div className="flex justify-between mt-2 text-xs text-muted">
-                      <span>Used storage</span>
-                      <span>Available storage</span>
+                      <span>
+                        <TranslatedText text="Used storage" />
+                      </span>
+                      <span>
+                        <TranslatedText text="Available storage" />
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -932,9 +985,11 @@ export default function HomePage() {
       <section className="section-padding bg-slate-50 dark:bg-slate-800/50" id="faq">
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="heading-lg mb-4">Frequently Asked Questions</h2>
+            <h2 className="heading-lg mb-4">
+  <TranslatedText text="Frequently Asked Questions" />
+</h2>
             <p className="text-muted">
-              Find answers to common questions about using FamilyVault.
+             <TranslatedText text="Find answers to common questions about using FamilyVault." />
             </p>
           </div>
 
@@ -946,21 +1001,23 @@ export default function HomePage() {
                 className="card"
               >
                 <h3 className="font-semibold text-slate-900 dark:text-white mb-2 text-sm">
-                  {q}
+                 <TranslatedText text={q} />
                 </h3>
-                <p className="text-sm text-muted leading-relaxed">{a}</p>
+                <p className="text-sm text-muted leading-relaxed">
+                  <TranslatedText text={a} />
+                  </p>
               </Reveal>
             ))}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10">
             <Link href="/faq" className="btn-outline inline-flex justify-center">
-              View All FAQs
+              <TranslatedText text="View All FAQs" />
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/dashboard/help" className="btn-secondary inline-flex justify-center">
               <BookOpen className="h-4 w-4" />
-              Help & Support
+              <TranslatedText text="Help & Support" />
             </Link>
           </div>
         </div>
@@ -978,29 +1035,25 @@ export default function HomePage() {
                       <span className="text-4xl font-bold text-white">MG</span>
                     </div>
                     <div className="badge bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-xs">
-                      Creator
+                      <TranslatedText text="Creator" />
                     </div>
                   </div>
 
                   <div className="flex-1 text-center md:text-left space-y-4">
                     <div>
                       <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Meet the Developer
+                        <TranslatedText text="Meet the Developer" />
                       </h2>
                       <p className="text-lg font-semibold text-primary-600 dark:text-primary-400 mt-1">
                         Mandela Gewado
                       </p>
                       <p className="text-sm text-muted">
-                        Full-Stack Developer & Creator of FamilyVault
+                        <TranslatedText text="Full-Stack Developer & Creator of FamilyVault" />
                       </p>
                     </div>
 
                     <p className="text-muted leading-relaxed text-sm">
-                      FamilyVault is a digital storage project developed to make storing,
-                      organizing, and sharing important personal and family files easier.
-                      It brings documents, photographs, videos, music, and other digital
-                      resources together in one organized environment, with a focus on
-                      usability, privacy, and reliable file management.
+                     <TranslatedText text="FamilyVault is a digital storage project developed to make storing, organizing, and sharing important personal and family files easier. It brings documents, photographs, videos, music, and other digital resources together in one organized environment, with a focus on usability, privacy, and reliable file management." />
                     </p>
 
                     <div className="flex flex-wrap gap-2 justify-center md:justify-start">
@@ -1011,12 +1064,12 @@ export default function HomePage() {
                         className="btn-primary text-sm py-2 px-4"
                       >
                         <Globe className="h-4 w-4" />
-                        Visit Website
+                       <TranslatedText text="Visit Website" />
                       </a>
 
                       <a href="mailto:mgewado@gmail.com" className="btn-secondary text-sm py-2 px-4">
                         <Mail className="h-4 w-4" />
-                        Email
+                        <TranslatedText text="Email" />
                       </a>
 
                       <a
@@ -1026,7 +1079,7 @@ export default function HomePage() {
                         className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition-all text-sm"
                       >
                         <Send className="h-4 w-4" />
-                        Telegram
+                        <TranslatedText text="Telegram" />
                       </a>
 
                       <a
@@ -1036,7 +1089,7 @@ export default function HomePage() {
                         className="inline-flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl transition-all text-sm"
                       >
                         <MessageCircle className="h-4 w-4" />
-                        WhatsApp
+                        <TranslatedText text="WhatsApp" />
                       </a>
                     </div>
                   </div>
@@ -1052,12 +1105,11 @@ export default function HomePage() {
         <div className="container-custom text-center space-y-6">
           <Reveal className="space-y-6">
             <h2 className="text-3xl md:text-4xl font-bold text-white">
-              Ready to Organize Your Digital World?
+              <TranslatedText text="Ready to Organize Your Digital World?" />
             </h2>
 
             <p className="text-primary-100 text-lg max-w-2xl mx-auto">
-              Start with your own private storage space, organize your important files,
-              and share selected content with the people you trust.
+              <TranslatedText text="Start with your own private storage space, organize your important files, and share selected content with the people you trust." />
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -1066,7 +1118,7 @@ export default function HomePage() {
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-primary-700 font-bold rounded-xl hover:bg-primary-50 transition-all shadow-lg text-base"
               >
                 <Shield className="h-5 w-5" />
-                Create Your Account
+                <TranslatedText text="Create Your Account" />
               </Link>
 
               <Link
@@ -1074,7 +1126,7 @@ export default function HomePage() {
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-all border border-white/20 text-base"
               >
                 <BookOpen className="h-5 w-5" />
-                Read the User Guide
+                <TranslatedText text="Read the User Guide" />
               </Link>
             </div>
           </Reveal>

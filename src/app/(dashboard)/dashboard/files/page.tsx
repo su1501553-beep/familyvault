@@ -32,6 +32,7 @@ import {
   Check,
 } from 'lucide-react'
 import { cn } from '../../../../lib/utils'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 
 type FileItem = {
   id: string
@@ -120,6 +121,7 @@ function getFileIcon(mimeType: string) {
 }
 
 export default function FilesPage() {
+  const { translate } = useLanguage()
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -502,7 +504,9 @@ export default function FilesPage() {
             })
 
             throw new Error(
-              `Upload failed for ${file.name}: ${uploadError.message}`
+              translate('Upload failed for {name}: {error}')
+                .replace('{name}', file.name)
+                .replace('{error}', uploadError.message)
             )
           }
         } else {
@@ -721,7 +725,7 @@ export default function FilesPage() {
         type="button"
         onClick={() => void toggleFavorite(file.id)}
         disabled={isWorking || deletingFile === file.id}
-        title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        title={translate(isFavorite ? 'Remove from favorites' : 'Add to favorites')}
         aria-label={
           isFavorite
             ? `Remove ${file.name} from favorites`
@@ -749,8 +753,8 @@ export default function FilesPage() {
       type="button"
       onClick={() => void openShareDialog(file)}
       disabled={Boolean(deletingFile) || creatingShare}
-      aria-label={`Share ${file.name} with family`}
-      title="Share with family"
+      aria-label={`${translate('Share')} ${file.name} ${translate('with family')}`}
+      title={translate('Share with family')}
       className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-primary-50 hover:text-primary-600 disabled:opacity-50 dark:hover:bg-slate-600 dark:hover:text-primary-400"
     >
       <Share2 className="h-4 w-4" />
@@ -765,8 +769,8 @@ export default function FilesPage() {
         type="button"
         onClick={() => void deleteFile(file.id)}
         disabled={isDeleting || Boolean(deletingFile) || working}
-        aria-label={`Move ${file.name} to trash`}
-        title="Move to trash"
+        aria-label={`${translate('Move')} ${file.name} ${translate('to trash')}`}
+        title={translate('Move to trash')}
         className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-slate-600"
       >
         {isDeleting ? (
@@ -784,12 +788,12 @@ export default function FilesPage() {
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            My Files
+            {translate('My Files')}
           </h1>
 
           {globalSearch && search.trim() && (
             <p className="mt-1 text-sm text-muted">
-             Search results across all your folders for &quot;{search}&quot;
+              {translate('Search results across all your folders for "{search}"').replace('{search}', search)}
             </p>
           )}
         </div>
@@ -800,7 +804,7 @@ export default function FilesPage() {
             className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
           >
             <FolderPlus className="h-4 w-4" />
-            New Folder
+            {translate('New Folder')}
           </Link>
 
           <input
@@ -822,7 +826,7 @@ export default function FilesPage() {
             ) : (
               <Upload className="h-4 w-4" />
             )}
-            {uploading ? 'Uploading…' : 'Upload'}
+            {translate(uploading ? 'Uploading…' : 'Upload')}
           </button>
         </div>
       </div>
@@ -834,7 +838,7 @@ export default function FilesPage() {
 
           <input
             type="text"
-            placeholder="Search files..."
+            placeholder={translate('Search files...')}
             value={search}
             onChange={(event) => {
               setSearch(event.target.value)
@@ -847,7 +851,7 @@ export default function FilesPage() {
         <div className="flex overflow-hidden rounded-xl border border-slate-200 dark:border-slate-600">
           <button
             type="button"
-            aria-label="List view"
+            aria-label={translate('List view')}
             onClick={() => setView('list')}
             className={cn(
               'p-2',
@@ -861,7 +865,7 @@ export default function FilesPage() {
 
           <button
             type="button"
-            aria-label="Grid view"
+            aria-label={translate('Grid view')}
             onClick={() => setView('grid')}
             className={cn(
               'p-2',
@@ -876,7 +880,7 @@ export default function FilesPage() {
 
         <button
           type="button"
-          aria-label="Refresh files"
+          aria-label={translate('Refresh files')}
           onClick={() => {
             void loadFiles()
             void loadFavorites()
@@ -893,7 +897,7 @@ export default function FilesPage() {
       {/* Error message */}
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {error}
+          {translate(error)}
         </p>
       )}
 
@@ -915,7 +919,7 @@ export default function FilesPage() {
             ) : (
               <Trash2 className="h-3.5 w-3.5" />
             )}
-            Move to trash
+            {translate('Move to trash')}
           </button>
 
           <button
@@ -923,7 +927,7 @@ export default function FilesPage() {
             onClick={() => setSelected([])}
             className="ml-auto text-xs text-slate-400 hover:text-slate-600"
           >
-            Clear
+            {translate('Clear')}
           </button>
         </div>
       )}
@@ -932,16 +936,16 @@ export default function FilesPage() {
       {loading ? (
         <div className="card flex items-center justify-center gap-2 py-10 text-sm text-muted">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Loading folders and files…
+          {translate('Loading folders and files…')}
         </div>
       ) : folders.length === 0 && files.length === 0 ? (
         <div className="card py-12 text-center">
           <FileText className="mx-auto mb-3 h-10 w-10 text-slate-300" />
 
           <p className="text-muted">
-            {search
+            {translate(search
               ? 'No files or folders match your search.'
-              : 'This folder is empty.'}
+              : 'This folder is empty.')}
           </p>
 
           {folderId && (
@@ -950,7 +954,7 @@ export default function FilesPage() {
               onClick={goToRoot}
               className="mt-3 text-sm font-medium text-primary-600 hover:underline"
             >
-              Back to My Files
+              {translate('Back to My Files')}
             </button>
           )}
         </div>
@@ -964,13 +968,13 @@ export default function FilesPage() {
                 onClick={goToRoot}
                 className="text-sm text-primary-600 hover:underline"
               >
-                My Files
+                {translate('My Files')}
               </button>
 
               <span className="text-muted">/</span>
 
               <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                Shared or selected folder
+                {translate('Shared or selected folder')}
               </span>
             </div>
           )}
@@ -979,7 +983,7 @@ export default function FilesPage() {
           {folders.length > 0 && (
             <section>
               <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Folders ({folders.length})
+                {translate('Folders ({count})').replace('{count}', String(folders.length))}
               </h2>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -999,7 +1003,7 @@ export default function FilesPage() {
                         {folder.name}
                       </p>
                       <p className="mt-1 text-xs text-muted">
-                        Open folder
+                        {translate('Open folder')}
                       </p>
                     </div>
                   </button>
@@ -1012,7 +1016,7 @@ export default function FilesPage() {
           {files.length > 0 && (
             <section>
               <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Files ({files.length})
+                {translate('Files ({count})').replace('{count}', String(files.length))}
               </h2>
 
               {view === 'grid' ? (
@@ -1056,7 +1060,7 @@ export default function FilesPage() {
                           className="inline-flex items-center gap-1 text-xs text-primary-600 hover:underline"
                         >
                           <Download className="h-3.5 w-3.5" />
-                          Download
+                          {translate('Download')}
                         </button>
 
                         {renderDeleteButton(file)}
@@ -1072,7 +1076,7 @@ export default function FilesPage() {
                         <tr>
                           <th className="p-4 text-left">
                             <input
-                              aria-label="Select all files"
+                              aria-label={translate('Select all files')}
                               type="checkbox"
                               checked={
                                 files.length > 0 &&
@@ -1090,15 +1094,15 @@ export default function FilesPage() {
                             />
                           </th>
 
-                          <th className="p-4 text-left">Name</th>
+                          <th className="p-4 text-left">{translate('Name')}</th>
                           <th className="hidden p-4 text-left sm:table-cell">
-                            Type
+                            {translate('Type')}
                           </th>
                           <th className="hidden p-4 text-left md:table-cell">
-                            Size
+                            {translate('Size')}
                           </th>
                           <th className="hidden p-4 text-left lg:table-cell">
-                            Modified
+                            {translate('Modified')}
                           </th>
                           <th className="p-4" />
                         </tr>
@@ -1116,7 +1120,7 @@ export default function FilesPage() {
                           >
                             <td className="p-4">
                               <input
-                                aria-label={`Select ${file.name}`}
+                                aria-label={`${translate('Select')} ${file.name}`}
                                 type="checkbox"
                                 checked={selected.includes(file.id)}
                                 onChange={() => toggleSelect(file.id)}
@@ -1152,7 +1156,7 @@ export default function FilesPage() {
                                 <button
                                   type="button"
                                   onClick={() => void downloadFile(file.id)}
-                                  title="Download"
+                                  title={translate('Download')}
                                   className="rounded-lg p-1.5 text-slate-400 hover:text-primary-600"
                                 >
                                   <Download className="h-3.5 w-3.5" />
@@ -1199,7 +1203,7 @@ export default function FilesPage() {
                   id="share-dialog-title"
                   className="text-lg font-semibold text-slate-900 dark:text-white"
                 >
-                  Share with family
+                  {translate('Share with family')}
                 </h2>
 
                 <p className="mt-1 max-w-[300px] truncate text-sm text-slate-500 dark:text-slate-400">
@@ -1211,7 +1215,7 @@ export default function FilesPage() {
                 type="button"
                 onClick={closeShareDialog}
                 disabled={creatingShare}
-                aria-label="Close sharing dialog"
+                aria-label={translate('Close sharing dialog')}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:hover:bg-slate-700 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -1221,18 +1225,18 @@ export default function FilesPage() {
             {loadingFamilies ? (
               <div className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500 dark:text-slate-400">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading your families…
+                {translate('Loading your families…')}
               </div>
             ) : families.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/40">
                 <Users className="mx-auto mb-2 h-8 w-8 text-slate-400" />
 
                 <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                  No family groups available
+                  {translate('No family groups available')}
                 </p>
 
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  You must be the Family Owner to share files with a family.
+                  {translate('You must be the Family Owner to share files with a family.')}
                 </p>
 
                 <Link
@@ -1240,7 +1244,7 @@ export default function FilesPage() {
                   onClick={closeShareDialog}
                   className="mt-3 inline-flex text-sm font-medium text-primary-600 hover:underline dark:text-primary-400"
                 >
-                  Open Family Dashboard
+                  {translate('Open Family Dashboard')}
                 </Link>
               </div>
             ) : (
@@ -1250,7 +1254,7 @@ export default function FilesPage() {
                     htmlFor="share-family"
                     className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
                   >
-                    Choose family
+                    {translate('Choose family')}
                   </label>
 
                   <select
@@ -1275,7 +1279,7 @@ export default function FilesPage() {
                     htmlFor="share-permission"
                     className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
                   >
-                    Permission
+                    {translate('Permission')}
                   </label>
 
                   <select
@@ -1290,22 +1294,20 @@ export default function FilesPage() {
                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                   >
                     <option value="VIEW">
-                      Viewer — view and download
+                      {translate('Viewer — view and download')}
                     </option>
                     <option value="CONTRIBUTE">
-                      Contributor — view, download and contribute
+                      {translate('Contributor — view, download and contribute')}
                     </option>
                   </select>
 
                   <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  Members&apos; family roles still limit what they can do.
+                  {translate("Members' family roles still limit what they can do.")}
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:bg-slate-900/50 dark:text-slate-400">
-Sharing gives eligible members access to this file. It does
-not transfer ownership or change the original owner&apos;s storage
-quota.
+                  {translate("Sharing gives eligible members access to this file. It does not transfer ownership or change the original owner's storage quota.")}
                 </div>
               </div>
             )}
@@ -1315,7 +1317,7 @@ quota.
                 role="alert"
                 className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400"
               >
-                {shareError}
+                {translate(shareError)}
               </p>
             )}
 
@@ -1325,7 +1327,7 @@ quota.
                 className="mt-4 flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400"
               >
                 <Check className="h-4 w-4 shrink-0" />
-                {shareSuccess}
+                {translate(shareSuccess)}
               </p>
             )}
 
@@ -1336,7 +1338,7 @@ quota.
                 disabled={creatingShare}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
               >
-                {shareSuccess ? 'Close' : 'Cancel'}
+                {translate(shareSuccess ? 'Close' : 'Cancel')}
               </button>
 
               {families.length > 0 && !shareSuccess && (
@@ -1353,7 +1355,7 @@ quota.
                   {creatingShare && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
-                  {creatingShare ? 'Sharing…' : 'Share file'}
+                  {translate(creatingShare ? 'Sharing…' : 'Share file')}
                 </button>
               )}
             </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   FileText,
   Download,
@@ -53,12 +54,12 @@ function formatSize(bytes: string) {
   return `${(size / (1024 * 1024 * 1024)).toFixed(2)} GB`
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, language: 'en' | 'am') {
   const date = new Date(value)
 
   if (Number.isNaN(date.getTime())) return 'Unknown date'
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(language === 'am' ? 'am-ET' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -66,6 +67,7 @@ function formatDate(value: string) {
 }
 
 export default function DocumentsClient() {
+  const { translate, language } = useLanguage()
   const [files, setFiles] = useState<DocumentFile[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -174,11 +176,11 @@ export default function DocumentsClient() {
         <FileText className="h-6 w-6 text-blue-500" />
 
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Documents
+          {translate('Documents')}
         </h1>
 
         <span className="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs">
-          {total} {total === 1 ? 'file' : 'files'}
+          {total} {translate(total === 1 ? 'file' : 'files')}
         </span>
 
         <button
@@ -190,7 +192,7 @@ export default function DocumentsClient() {
           <RefreshCw
             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
           />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -200,7 +202,7 @@ export default function DocumentsClient() {
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400"
         >
-          {error}
+          {translate(error)}
         </div>
       )}
 
@@ -211,19 +213,19 @@ export default function DocumentsClient() {
             <thead className="border-b border-slate-100 bg-slate-50 dark:border-slate-700 dark:bg-slate-700/50">
               <tr>
                 <th className="p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted">
-                  Name
+                  {translate('Name')}
                 </th>
                 <th className="p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted">
-                  Type
+                  {translate('Type')}
                 </th>
                 <th className="hidden p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted md:table-cell">
-                  Size
+                  {translate('Size')}
                 </th>
                 <th className="hidden p-4 text-left text-xs font-semibold uppercase tracking-wider text-muted lg:table-cell">
-                  Modified
+                  {translate('Modified')}
                 </th>
                 <th className="p-4 text-right text-xs font-semibold uppercase tracking-wider text-muted">
-                  Actions
+                  {translate('Actions')}
                 </th>
               </tr>
             </thead>
@@ -233,7 +235,7 @@ export default function DocumentsClient() {
                 <tr>
                   <td colSpan={5} className="p-10 text-center text-muted">
                     <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin" />
-                    Loading documents...
+                    {translate('Loading documents...')}
                   </td>
                 </tr>
               ) : files.length === 0 ? (
@@ -241,10 +243,10 @@ export default function DocumentsClient() {
                   <td colSpan={5} className="p-10 text-center">
                     <FileText className="mx-auto mb-3 h-9 w-9 text-slate-400" />
                     <p className="font-medium text-slate-700 dark:text-slate-200">
-                      No documents found
+                      {translate('No documents found')}
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                      Your uploaded documents will appear here.
+                      {translate('Your uploaded documents will appear here.')}
                     </p>
                   </td>
                 </tr>
@@ -283,19 +285,19 @@ export default function DocumentsClient() {
                       </td>
 
                       <td className="hidden p-4 text-muted md:table-cell">
-                        {formatSize(file.size)}
+                        {translate(formatSize(file.size))}
                       </td>
 
                       <td className="hidden p-4 text-muted lg:table-cell">
-                        {formatDate(file.updatedAt)}
+                        {translate(formatDate(file.updatedAt, language))}
                       </td>
 
                       <td className="p-4">
                         <div className="flex justify-end gap-1">
                           <button
                             type="button"
-                            title="Preview document"
-                            aria-label={`Preview ${name}`}
+                            title={translate('Preview document')}
+                            aria-label={`${translate('Preview')} ${name}`}
                             disabled={isBusy}
                             onClick={() => accessFile(file, 'preview')}
                             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-blue-500 disabled:opacity-40 dark:hover:bg-slate-600"
@@ -309,8 +311,8 @@ export default function DocumentsClient() {
 
                           <button
                             type="button"
-                            title="Download document"
-                            aria-label={`Download ${name}`}
+                            title={translate('Download document')}
+                            aria-label={`${translate('Download')} ${name}`}
                             disabled={isBusy}
                             onClick={() => accessFile(file, 'download')}
                             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-primary-600 disabled:opacity-40 dark:hover:bg-slate-600"

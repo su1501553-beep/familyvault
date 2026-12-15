@@ -59,14 +59,15 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
-        select: {
-          id: true,
-          action: true,
-          entity: true,
-          entityId: true,
-          metadata: true,
-          createdAt: true,
-          user: {
+  select: {
+  id: true,
+  action: true,
+  entity: true,
+  entityId: true,
+  ipAddress: true,
+  metadata: true,
+  createdAt: true,
+  user: {
             select: {
               name: true,
               email: true,

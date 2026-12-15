@@ -69,6 +69,12 @@ export async function GET(_req: NextRequest, { params }: Context) {
 export async function PATCH(req: NextRequest, { params }: Context) {
   try {
     const admin = await requireAdmin()
+
+    const forwardedFor = req.headers.get('x-forwarded-for')
+const ipAddress =
+  req.headers.get('x-real-ip') ??
+  forwardedFor?.split(',')[0]?.trim() ??
+  null
     const { id } = await params
     const body = await req.json()
 
@@ -164,6 +170,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
       await tx.auditLog.create({
         data: {
           userId: admin.id,
+          ipAddress,
           action,
           entity: 'User',
           entityId: id,

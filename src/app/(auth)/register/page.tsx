@@ -16,22 +16,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import { cn } from '../../../lib/utils'
-
-const schema = z.object({
-  fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100),
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Must contain an uppercase letter')
-    .regex(/[0-9]/, 'Must contain a number'),
-  confirmPassword: z.string(),
-  terms: z.boolean().refine(v => v === true, 'You must accept the terms'),
-}).refine(d => d.password === d.confirmPassword, {
-  message: 'Passwords do not match',
-  path: ['confirmPassword'],
-})
-
-type FormData = z.infer<typeof schema>
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 const passwordRules = [
   { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
@@ -40,6 +25,22 @@ const passwordRules = [
 ]
 
 function RegisterForm() {
+  const { translate } = useLanguage()
+  const schema = z.object({
+    fullName: z.string().trim().min(2, translate('Full name must be at least 2 characters')).max(100),
+    email: z.string().trim().email(translate('Please enter a valid email address')),
+    password: z.string()
+      .min(8, translate('Password must be at least 8 characters'))
+      .regex(/[A-Z]/, translate('Must contain an uppercase letter'))
+      .regex(/[0-9]/, translate('Must contain a number')),
+    confirmPassword: z.string(),
+    terms: z.boolean().refine(value => value, translate('You must accept the terms')),
+  }).refine(data => data.password === data.confirmPassword, {
+    message: translate('Passwords do not match'),
+    path: ['confirmPassword'],
+  })
+  type FormData = z.infer<typeof schema>
+
   const searchParams = useSearchParams()
   const invitationToken = searchParams.get('invitationToken') || ''
 
@@ -48,6 +49,7 @@ function RegisterForm() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'success'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [registeredEmail, setRegisteredEmail] = useState('')
+  const [verificationEmailSent, setVerificationEmailSent] = useState(true)
 
   const {
     register,
@@ -68,8 +70,12 @@ function RegisterForm() {
   const password = watch('password')
 
   const signInUrl = invitationToken
-    ? `/signin?invitationToken=${encodeURIComponent(invitationToken)}`
-    : '/signin'
+    ? `/signin?invitationToken=${encodeURIComponent(invitationToken)}&email=${encodeURIComponent(registeredEmail)}&verification=required`
+    : `/signin?email=${encodeURIComponent(registeredEmail)}&verification=required`
+
+  const verifyEmailUrl = invitationToken
+    ? `/verify-email?email=${encodeURIComponent(registeredEmail)}&invitationToken=${encodeURIComponent(invitationToken)}`
+    : `/verify-email?email=${encodeURIComponent(registeredEmail)}`
 
   const onSubmit = async (data: FormData) => {
     setStatus('loading')
@@ -94,6 +100,7 @@ function RegisterForm() {
       }
 
       setRegisteredEmail(data.email)
+      setVerificationEmailSent(result.verificationEmailSent !== false)
       setStatus('success')
     } catch (error) {
       setStatus('error')
@@ -114,26 +121,29 @@ function RegisterForm() {
           </div>
 
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Check Your Email
+            {translate(verificationEmailSent ? 'Check Your Email' : 'Account created')}
           </h2>
 
           <p className="text-muted text-sm">
-            Your account was created. Follow the verification link sent to{' '}
-            <strong>{registeredEmail}</strong> to activate your account.
+            {translate(verificationEmailSent
+              ? 'Your account was created. Follow the verification link sent to {email} to activate your account.'
+              : 'Your account was created, but the verification email could not be sent. You can request another verification email.')
+              .replace('{email}', registeredEmail)}
           </p>
 
           {invitationToken && (
             <div className="rounded-xl bg-blue-50 dark:bg-blue-900/20 p-3 text-left">
               <p className="text-sm text-blue-800 dark:text-blue-300">
-                You also have a family invitation. After verifying your email,
-                return to your original invitation link, sign in, and accept it.
+                {translate('You also have a family invitation. After verifying your email, return to your invitation, sign in, and accept it.')}
               </p>
             </div>
           )}
 
-          <Link href={signInUrl} className="btn-primary w-full justify-center">
-            Go to Sign In
+          <Link href={verifyEmailUrl} className="btn-primary w-full justify-center">
+            {translate(verificationEmailSent ? 'Continue to Email Verification' : 'Request Verification Email')}
           </Link>
+          <p className="text-sm text-muted">{translate('After verifying your email, sign in to your account.')}</p>
+          <Link href={signInUrl} className="text-sm font-semibold text-primary-600 hover:underline">{translate('Go to Sign In')}</Link>
         </div>
       </div>
     )
@@ -144,18 +154,17 @@ function RegisterForm() {
       <div className="card shadow-xl">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Create your account
+            {translate('Create your account')}
           </h1>
           <p className="text-muted text-sm mt-1">
-            Start organizing your family&apos;s digital world
+            {translate("Start organizing your family's digital world")}
           </p>
         </div>
 
         {invitationToken && (
           <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
             <p className="text-sm text-blue-800 dark:text-blue-300">
-             You&apos;ve been invited to join a FamilyVault family. Create your
-              account using the email address that received the invitation.
+             {translate("You've been invited to join a FamilyVault family. Create your account using the email address that received the invitation.")}
             </p>
           </div>
         )}
@@ -164,20 +173,23 @@ function RegisterForm() {
           <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2">
             <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
             <p className="text-xs text-red-700 dark:text-red-400">
-              {errorMsg}
+              {translate(errorMsg)}
             </p>
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-              Full Name
+            <label htmlFor="fullName" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              {translate('Full Name')}
             </label>
             <input
               {...register('fullName')}
+              id="fullName"
               type="text"
-              placeholder="Your full name"
+              placeholder={translate('Your full name')}
+              required
+              aria-invalid={Boolean(errors.fullName)}
               autoComplete="name"
               className={cn('input-field', errors.fullName && 'border-red-400 focus:ring-red-400')}
             />
@@ -187,14 +199,17 @@ function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-              Email Address
+            <label htmlFor="register-email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              {translate('Email Address')}
             </label>
             <input
               {...register('email')}
+              id="register-email"
               type="email"
-              placeholder="your@email.com"
+              placeholder={translate('your@email.com')}
               autoComplete="email"
+              required
+              aria-invalid={Boolean(errors.email)}
               className={cn('input-field', errors.email && 'border-red-400 focus:ring-red-400')}
             />
             {errors.email && (
@@ -203,22 +218,25 @@ function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-              Password
+            <label htmlFor="register-password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              {translate('Password')}
             </label>
             <div className="relative">
               <input
                 {...register('password')}
+                id="register-password"
                 type={showPw ? 'text' : 'password'}
-                placeholder="Create a strong password"
+                placeholder={translate('Create a strong password')}
                 autoComplete="new-password"
+                required
+                aria-invalid={Boolean(errors.password)}
                 className={cn('input-field pr-11', errors.password && 'border-red-400 focus:ring-red-400')}
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
+                aria-label={translate(showPw ? 'Hide password' : 'Show password')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                aria-label={showPw ? 'Hide password' : 'Show password'}
               >
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -250,7 +268,7 @@ function RegisterForm() {
                         </svg>
                       )}
                     </div>
-                    {label}
+                    {translate(label)}
                   </div>
                 ))}
               </div>
@@ -262,22 +280,25 @@ function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-              Confirm Password
+            <label htmlFor="confirm-password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              {translate('Confirm Password')}
             </label>
             <div className="relative">
               <input
                 {...register('confirmPassword')}
+                id="confirm-password"
                 type={showConfirm ? 'text' : 'password'}
-                placeholder="Repeat your password"
+                placeholder={translate('Repeat your password')}
                 autoComplete="new-password"
+                required
+                aria-invalid={Boolean(errors.confirmPassword)}
                 className={cn('input-field pr-11', errors.confirmPassword && 'border-red-400 focus:ring-red-400')}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
+                aria-label={translate(showConfirm ? 'Hide confirmation password' : 'Show confirmation password')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'}
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -295,13 +316,13 @@ function RegisterForm() {
               className="mt-1 rounded border-slate-300 text-primary-600"
             />
             <label htmlFor="terms" className="text-xs text-slate-600 dark:text-slate-400">
-              I agree to the{' '}
+              {translate('I agree to the')}{' '}
               <Link href="/terms" className="text-primary-600 hover:underline">
-                Terms of Service
+                {translate('Terms of Service')}
               </Link>
-              {' '}and{' '}
+              {' '}{translate('and')}{' '}
               <Link href="/privacy" className="text-primary-600 hover:underline">
-                Privacy Policy
+                {translate('Privacy Policy')}
               </Link>
             </label>
           </div>
@@ -317,24 +338,24 @@ function RegisterForm() {
             {status === 'loading' ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Creating account...
+              {translate('Creating account...')}
               </>
             ) : (
               <>
                 <UserPlus className="h-4 w-4" />
-                Create Account
+              {translate('Create Account')}
               </>
             )}
           </button>
         </form>
 
         <p className="text-center text-sm text-muted mt-6">
-          Already have an account?{' '}
+          {translate('Already have an account?')}{' '}
           <Link
             href={signInUrl}
             className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
           >
-            Sign in
+            {translate('Sign In')}
           </Link>
         </p>
       </div>
@@ -343,8 +364,9 @@ function RegisterForm() {
 }
 
 export default function RegisterPage() {
+  const { translate } = useLanguage()
   return (
-    <Suspense fallback={<div className="w-full max-w-md card">Loading registration...</div>}>
+    <Suspense fallback={<div className="w-full max-w-md card">{translate('Loading registration...')}</div>}>
       <RegisterForm />
     </Suspense>
   )

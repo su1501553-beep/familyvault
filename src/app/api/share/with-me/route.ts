@@ -1,10 +1,13 @@
 
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 
 export async function GET() {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     // Find families where the current user is the owner or a member.

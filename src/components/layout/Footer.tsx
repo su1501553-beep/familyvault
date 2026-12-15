@@ -4,7 +4,8 @@ import {
   Mail, Phone, Globe, Send, MessageCircle,
   Shield, Heart, FileText, HelpCircle, Lock
 } from 'lucide-react'
-
+import TranslatedText from '@/components/providers/TranslatedText'
+import FooterQRCode from './FooterQRCode'
 const footerLinks = {
   product: [
     { label: 'Features', href: '/features' },
@@ -75,33 +76,35 @@ export default function Footer() {
                   className="object-contain p-1"
                 />
               </div>
-              <span className="text-xl font-bold text-white">FamilyVault</span>
+              <span className="text-xl font-bold text-white"> <TranslatedText text="FamilyVault" /></span>
             </Link>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
-              A digital storage platform helping families organize, store, and share their
-              important documents, photos, videos, and memories in one secure place.
-            </p>
+<p className="text-sm text-slate-400 leading-relaxed max-w-xs">
+  <TranslatedText text="A digital storage platform helping families organize, store, and share their important documents, photos, videos, and memories in one secure place." />
+</p>
             {/* Contact Links */}
             <div className="space-y-2.5">
               {contactLinks.map(({ icon: Icon, label, href, color }) => (
                 <a
                   key={href}
                   href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  target={href.startsWith('https') ? '_blank' : undefined}
+                  rel={href.startsWith('https') ? 'noopener noreferrer' : undefined}
                   className="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group"
                 >
                   <Icon className={cn('h-4 w-4 flex-shrink-0', color)} />
-                  <span className="group-hover:underline">{label}</span>
+                  <span className="group-hover:underline">
+                    <TranslatedText text={label} />
+                  </span>
                 </a>
               ))}
             </div>
+            <FooterQRCode />
           </div>
 
           {/* Product Links */}
           <div>
             <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">
-              Product
+              <TranslatedText text="Product" />
             </h3>
             <ul className="space-y-2.5">
               {footerLinks.product.map((link) => (
@@ -110,7 +113,7 @@ export default function Footer() {
                     href={link.href}
                     className="text-sm text-slate-400 hover:text-white transition-colors"
                   >
-                    {link.label}
+                    <TranslatedText text={link.label} />
                   </Link>
                 </li>
               ))}
@@ -120,7 +123,7 @@ export default function Footer() {
           {/* Company Links */}
           <div>
             <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">
-              Company
+              <TranslatedText text="Company" />
             </h3>
             <ul className="space-y-2.5">
               {footerLinks.company.map((link) => (
@@ -129,7 +132,7 @@ export default function Footer() {
                     href={link.href}
                     className="text-sm text-slate-400 hover:text-white transition-colors"
                   >
-                    {link.label}
+                    <TranslatedText text={link.label} />
                   </Link>
                 </li>
               ))}
@@ -139,7 +142,7 @@ export default function Footer() {
           {/* Legal Links */}
           <div>
             <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">
-              Legal
+              <TranslatedText text="Legal" />
             </h3>
             <ul className="space-y-2.5">
               {footerLinks.legal.map((link) => (
@@ -148,7 +151,7 @@ export default function Footer() {
                     href={link.href}
                     className="text-sm text-slate-400 hover:text-white transition-colors"
                   >
-                    {link.label}
+                    <TranslatedText text={link.label} />
                   </Link>
                 </li>
               ))}
@@ -156,7 +159,7 @@ export default function Footer() {
             <div className="mt-6 p-3 bg-slate-800 rounded-xl">
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <Shield className="h-3.5 w-3.5 text-green-400 flex-shrink-0" />
-                <span>Private storage by default</span>
+                <span><TranslatedText text="Private storage by default" /></span>
               </div>
             </div>
           </div>
@@ -166,22 +169,23 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-slate-800">
         <div className="container-custom py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-slate-500 text-center sm:text-left">
-            © {new Date().getFullYear()} FamilyVault. Developed by{' '}
-            <a
-              href="https://mande25.site.je"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-400 hover:text-white transition-colors"
-            >
-              Mandela Gewado
-            </a>
-            . All rights reserved.
-          </p>
+<p className="text-xs text-slate-500 text-center sm:text-left">
+  © {new Date().getFullYear()} FamilyVault.{' '}
+  <TranslatedText text="Developed by" />{' '}
+  <a
+    href="https://mande25.site.je"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="text-slate-400 hover:text-white transition-colors"
+  >
+    Mandela Gewado
+  </a>
+  . <TranslatedText text="All rights reserved." />
+</p>
           <div className="flex items-center gap-1 text-xs text-slate-500">
-            <span>Made with</span>
+            <span><TranslatedText text="Made with" /></span>
             <Heart className="h-3 w-3 text-red-400 fill-red-400" />
-            <span>for families</span>
+            <span><TranslatedText text="for families" /></span>
           </div>
         </div>
       </div>

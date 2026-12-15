@@ -3,6 +3,8 @@
 
 import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useLanguage } from '@/components/providers/LanguageProvider'
+import TranslatedText from '@/components/providers/TranslatedText'
 
 type PageStatus = 'idle' | 'success' | 'error' | 'info'
 
@@ -17,6 +19,7 @@ interface ApiResponse {
 }
 
 function AcceptInvitationContent() {
+  const { translate } = useLanguage()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')
 
@@ -28,7 +31,7 @@ function AcceptInvitationContent() {
 
   async function acceptInvitation() {
     if (!token) {
-      setMessage('The invitation link is invalid because its token is missing.')
+      setMessage(translate('The invitation link is invalid because its token is missing.'))
       setStatus('error')
       return
     }
@@ -53,7 +56,7 @@ function AcceptInvitationContent() {
       // User must sign in before accepting
       if (response.status === 401 || data.code === 'UNAUTHORIZED') {
         setMessage(
-          'Please sign in to your FamilyVault account, then reopen this invitation link.'
+          translate('Please sign in to your FamilyVault account, then reopen this invitation link.')
         )
         setRequiresLogin(true)
         setStatus('info')
@@ -63,7 +66,7 @@ function AcceptInvitationContent() {
       // The current user already owns this family
       if (data.code === 'ALREADY_FAMILY_OWNER') {
         setMessage(
-          `You are already the owner of ${data.familyName || 'this family'}. You do not need to accept this invitation.`
+          translate('You are already the owner of {family}. You do not need to accept this invitation.').replace('{family}', data.familyName || translate('this family'))
         )
         setAlreadyOwner(true)
         setStatus('info')
@@ -76,7 +79,7 @@ function AcceptInvitationContent() {
         data.code === 'INVITATION_ALREADY_PROCESSED'
       ) {
         setMessage(
-          data.error || 'This invitation has already been used.'
+          translate(data.error || 'This invitation has already been used.')
         )
         setStatus('error')
         return
@@ -88,8 +91,7 @@ function AcceptInvitationContent() {
         data.code === 'INVITATION_EXPIRED'
       ) {
         setMessage(
-          data.error ||
-            'This invitation has expired. Please ask the family owner for a new invitation.'
+          translate(data.error || 'This invitation has expired. Please ask the family owner for a new invitation.')
         )
         setStatus('error')
         return
@@ -98,13 +100,13 @@ function AcceptInvitationContent() {
       // Other API errors
       if (!response.ok || !data.success) {
         throw new Error(
-          data.error || 'Unable to accept this invitation.'
+          translate(data.error || 'Unable to accept this invitation.')
         )
       }
 
       // Invitation accepted successfully
       setMessage(
-        data.message || 'You have successfully joined the family!'
+        translate(data.message || 'You have successfully joined the family!')
       )
       setStatus('success')
 
@@ -115,7 +117,7 @@ function AcceptInvitationContent() {
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Something went wrong. Please try again.'
+          : translate('Something went wrong. Please try again.')
       )
       setStatus('error')
     } finally {
@@ -138,11 +140,11 @@ function AcceptInvitationContent() {
         </div>
 
         <h1 className="text-2xl font-bold text-gray-900">
-          Family Invitation
+          {translate('Family Invitation')}
         </h1>
 
         <p className="mt-3 text-gray-600">
-          You have been invited to join a FamilyVault family.
+          {translate('You have been invited to join a FamilyVault family.')}
         </p>
 
         {!token ? (
@@ -150,10 +152,9 @@ function AcceptInvitationContent() {
             className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             role="alert"
           >
-            <p className="font-semibold">Invalid invitation link</p>
+            <p className="font-semibold">{translate('Invalid invitation link')}</p>
             <p className="mt-1">
-              The invitation token is missing. Please use the complete
-              invitation link sent to your email.
+              {translate('The invitation token is missing. Please use the complete invitation link sent to your email.')}
             </p>
           </div>
         ) : (
@@ -165,7 +166,7 @@ function AcceptInvitationContent() {
                 disabled={loading}
                 className="mt-7 w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? 'Processing invitation...' : 'Accept Invitation'}
+                {loading ? translate('Processing invitation...') : translate('Accept Invitation')}
               </button>
             )}
 
@@ -175,13 +176,13 @@ function AcceptInvitationContent() {
                   ✓
                 </div>
                 <p className="mt-2 font-semibold text-green-800">
-                  Invitation Accepted
+                  {translate('Invitation Accepted')}
                 </p>
                 <p className="mt-2 text-sm text-green-700">
                   {message}
                 </p>
                 <p className="mt-2 text-xs text-green-600">
-                  Redirecting to Family Space...
+                  {translate('Redirecting to Family Space...')}
                 </p>
               </div>
             )}
@@ -193,10 +194,10 @@ function AcceptInvitationContent() {
               >
                 <p className="font-semibold">
                   {alreadyOwner
-                    ? 'You are already a family owner'
+                    ? translate('You are already a family owner')
                     : requiresLogin
-                      ? 'Sign in required'
-                      : 'Invitation information'}
+                      ? translate('Sign in required')
+                      : translate('Invitation information')}
                 </p>
                 <p className="mt-2">{message}</p>
               </div>
@@ -207,7 +208,7 @@ function AcceptInvitationContent() {
                 href="/signin"
                 className="mt-5 inline-flex w-full justify-center rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
               >
-                Go to Sign In
+                {translate('Go to Sign In')}
               </a>
             )}
 
@@ -216,7 +217,7 @@ function AcceptInvitationContent() {
                 href="/dashboard/family"
                 className="mt-5 inline-flex w-full justify-center rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
               >
-                Go to Family Space
+                {translate('Go to Family Space')}
               </a>
             )}
 
@@ -229,7 +230,7 @@ function AcceptInvitationContent() {
                 }}
                 className="mt-5 font-semibold text-blue-600 hover:underline"
               >
-                Try Again
+                {translate('Try Again')}
               </button>
             )}
           </>
@@ -249,7 +250,7 @@ export default function AcceptInvitationPage() {
       fallback={
         <main className="flex min-h-screen items-center justify-center bg-gray-50">
           <p className="text-sm text-gray-500">
-            Loading invitation...
+            <TranslatedText text="Loading invitation..." />
           </p>
         </main>
       }

@@ -1,4 +1,5 @@
 
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextResponse } from 'next/server'
 
 import { requireAuth } from '@/lib/auth'
@@ -24,6 +25,8 @@ function isUnauthorized(error: unknown) {
  */
 export async function POST() {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const existingUser = await prisma.user.findUnique({

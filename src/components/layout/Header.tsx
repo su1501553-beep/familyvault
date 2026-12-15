@@ -9,7 +9,8 @@ import {
   Menu, X, Sun, Moon, Monitor, ChevronDown, Shield
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
-
+import { useLanguage } from '@/components/providers/LanguageProvider'
+import TranslatedText from '../providers/TranslatedText'
 const navLinks = [
   { label: 'Home', href: '/' },
   { label: 'Features', href: '/features' },
@@ -24,7 +25,7 @@ export default function Header() {
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
   const { theme, setTheme } = useTheme()
-
+  const { language, setLanguage, translate } = useLanguage()
   useEffect(() => {
     setMounted(true)
     const handleScroll = () => setScrolled(window.scrollY > 10)
@@ -59,7 +60,7 @@ export default function Header() {
             <div className="relative w-10 h-10 md:w-12 md:h-12 flex-shrink-0">
               <Image
                 src="/images/family-logo.webp"
-                alt="FamilyVault Logo"
+                alt={translate('FamilyVault Logo')}
                 fill
                 className="object-contain"
                 priority
@@ -70,7 +71,7 @@ export default function Header() {
                 FamilyVault
               </span>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wide hidden sm:block">
-               Your Family&apos;s Digital Home
+                <TranslatedText text="Your Family&apos;s Digital Home" />
               </span>
             </div>
           </Link>
@@ -88,19 +89,31 @@ export default function Header() {
                     : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary-600 dark:hover:text-primary-400'
                 )}
               >
-                {link.label}
+                <TranslatedText text={link.label} />
               </Link>
             ))}
           </nav>
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-3">
+           {/* Language Selector */}
+<select
+  value={language}
+  onChange={(event) =>
+    setLanguage(event.target.value as 'en' | 'am')
+  }
+  aria-label={translate('Select language')}
+  className="rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 outline-none"
+>
+  <option value="en">🇬🇧 English</option>
+  <option value="am">🇪🇹 አማርኛ</option>
+</select>
             {/* Theme Toggle */}
             <div className="relative">
               <button
                 onClick={() => setThemeOpen(!themeOpen)}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium"
-                aria-label="Toggle theme"
+                aria-label={translate('Toggle theme')}
               >
                 <ThemeIcon />
                 <ChevronDown className="h-3 w-3" />
@@ -123,7 +136,7 @@ export default function Header() {
                       )}
                     >
                       <Icon className="h-4 w-4" />
-                      {label}
+                      {translate(label)}
                     </button>
                   ))}
                 </div>
@@ -134,14 +147,14 @@ export default function Header() {
               href="/signin"
               className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >
-              Sign In
+              <TranslatedText text="Sign In" />
             </Link>
             <Link
               href="/register"
               className="btn-primary text-sm py-2.5 px-5"
             >
               <Shield className="h-4 w-4" />
-              Get Started Free
+              <TranslatedText text="Get Started Free" />
             </Link>
           </div>
 
@@ -151,7 +164,7 @@ export default function Header() {
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                aria-label="Toggle dark mode"
+                aria-label={translate('Toggle dark mode')}
               >
                 {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
@@ -159,7 +172,7 @@ export default function Header() {
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              aria-label="Toggle menu"
+              aria-label={translate('Toggle menu')}
               aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -183,22 +196,38 @@ export default function Header() {
                     : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                 )}
               >
-                {link.label}
+                <TranslatedText text={link.label} />
               </Link>
             ))}
+            <div className="px-4 py-3">
+  <label className="block mb-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+    Language / ቋንቋ
+  </label>
+
+  <select
+    value={language}
+    onChange={(event) =>
+      setLanguage(event.target.value as 'en' | 'am')
+    }
+    className="w-full rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
+  >
+    <option value="en">🇬🇧 English</option>
+    <option value="am">🇪🇹 አማርኛ</option>
+  </select>
+</div>
             <div className="pt-3 border-t border-gray-100 dark:border-slate-800 flex flex-col gap-2">
               <Link
                 href="/signin"
                 className="btn-outline w-full justify-center text-sm py-2.5"
               >
-                Sign In
+               <TranslatedText text="Sign In" />
               </Link>
               <Link
                 href="/register"
                 className="btn-primary w-full justify-center text-sm py-2.5"
               >
                 <Shield className="h-4 w-4" />
-                Get Started Free
+                <TranslatedText text="Get Started Free" />
               </Link>
             </div>
           </div>

@@ -1,4 +1,6 @@
 
+
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
@@ -33,6 +35,8 @@ export async function GET(
   { params }: RouteContext
 ) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
     const { id } = await params
 
@@ -76,6 +80,8 @@ export async function PATCH(
   { params }: RouteContext
 ) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
     const { id } = await params
 
@@ -239,6 +245,8 @@ export async function DELETE(
   { params }: RouteContext
 ) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
     const { id } = await params
 

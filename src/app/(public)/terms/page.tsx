@@ -1,3 +1,6 @@
+
+
+import TranslatedText from '@/components/providers/TranslatedText'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -26,22 +29,45 @@ export default function TermsPage() {
     <>
       <section className="bg-gradient-to-b from-primary-50 to-white dark:from-navy-950 dark:to-slate-900 py-20">
         <div className="container-custom max-w-3xl mx-auto text-center space-y-4">
-          <h1 className="heading-xl">Terms of <span className="text-gradient">Service</span></h1>
-          <p className="text-muted">Last updated: October 2026</p>
-          <p className="text-muted">Please read these terms carefully before using FamilyVault.</p>
+          <h1 className="heading-xl">
+  <TranslatedText text="Terms of" />{' '}
+  <span className="text-gradient">
+    <TranslatedText text="Service" />
+  </span>
+</h1>
+        <p className="text-muted">
+  <TranslatedText text="Last updated: October 2026" />
+</p>
+<p className="text-muted">
+  <TranslatedText text="Please read these terms carefully before using FamilyVault." />
+</p>
         </div>
       </section>
       <section className="section-padding bg-white dark:bg-slate-900">
         <div className="container-custom max-w-3xl mx-auto space-y-8">
           {sections.map(({ title, content }) => (
             <div key={title} className="space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
-              <p className="text-sm text-muted leading-relaxed whitespace-pre-line">{content}</p>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                <TranslatedText text={title} />
+              </h2>
+              <div className="text-sm text-muted leading-relaxed whitespace-pre-line">
+  {content.split('\n').map((line, index) =>
+    line.trim() ? (
+      <p key={index}>
+        <TranslatedText text={line} />
+      </p>
+    ) : null
+  )}
+</div>
             </div>
           ))}
           <div className="card bg-slate-50 dark:bg-slate-800 text-center mt-10">
-            <p className="text-sm text-muted mb-3">Questions about these terms?</p>
-            <Link href="/contact" className="btn-primary inline-flex text-sm">Contact Us</Link>
+<p className="text-sm text-muted mb-3">
+  <TranslatedText text="Questions about these terms?" />
+</p>
+<Link href="/contact" className="btn-primary inline-flex text-sm">
+  <TranslatedText text="Contact Us" />
+</Link>
           </div>
         </div>
       </section>

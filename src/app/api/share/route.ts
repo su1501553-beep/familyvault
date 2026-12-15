@@ -1,4 +1,4 @@
-
+import { getMaintenanceApiResponse } from '@/lib/maintenance'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
@@ -139,6 +139,8 @@ const folder: {
  */
 export async function GET() {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     const shares = await prisma.share.findMany({
@@ -216,6 +218,8 @@ export async function GET() {
  */
 export async function POST(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
 
     let body: unknown
@@ -645,6 +649,8 @@ where: {
  */
 export async function DELETE(req: NextRequest) {
   try {
+    const maintenance = await getMaintenanceApiResponse()
+if (maintenance) return maintenance
     const user = await requireAuth()
     const shareId = req.nextUrl.searchParams.get('shareId')
 

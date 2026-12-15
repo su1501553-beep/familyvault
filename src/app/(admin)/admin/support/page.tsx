@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { cn } from '../../../../lib/utils'
+import { useLanguage } from '@/components/providers/LanguageProvider'
 
 type InquiryStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
 
@@ -54,6 +55,7 @@ const emptyCounts: Counts = {
 }
 
 export default function AdminSupportPage() {
+  const { translate, language } = useLanguage()
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [counts, setCounts] = useState<Counts>(emptyCounts)
   const [search, setSearch] = useState('')
@@ -155,10 +157,10 @@ export default function AdminSupportPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Support Inquiries
+            {translate('Support Inquiries')}
           </h1>
           <p className="text-sm text-muted mt-1">
-            View messages and respond to your users.
+            {translate('View messages and respond to your users.')}
           </p>
         </div>
 
@@ -168,7 +170,7 @@ export default function AdminSupportPage() {
           className="btn-primary flex items-center justify-center gap-2"
         >
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -182,7 +184,7 @@ export default function AdminSupportPage() {
               filter === status && 'ring-2 ring-primary-500'
             )}
           >
-            <p className="text-sm text-muted">{status.replace('_', ' ')}</p>
+            <p className="text-sm text-muted">{translate(status.replace('_', ' '))}</p>
             <p className="text-2xl font-bold mt-1">{counts[status]}</p>
           </button>
         ))}
@@ -192,7 +194,7 @@ export default function AdminSupportPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
         <input
           type="text"
-          placeholder="Search by name, email or subject..."
+          placeholder={translate('Search by name, email or subject...')}
           value={search}
           onChange={event => setSearch(event.target.value)}
           className="input-field w-full pl-10 py-2"
@@ -204,27 +206,27 @@ export default function AdminSupportPage() {
           onClick={() => setFilter('ALL')}
           className="text-sm text-primary-600 hover:underline"
         >
-          Clear status filter
+          {translate('Clear status filter')}
         </button>
       )}
 
       {error && (
         <div role="alert" className="card text-red-600 dark:text-red-400">
           <AlertCircle className="inline h-4 w-4 mr-2" />
-          {error}
+          {translate(error)}
         </div>
       )}
 
       {loading ? (
         <div className="card text-center py-10 text-muted">
-          Loading support inquiries...
+          {translate('Loading support inquiries...')}
         </div>
       ) : inquiries.length === 0 ? (
         <div className="card text-center py-12">
           <MessageSquare className="h-10 w-10 mx-auto text-slate-400 mb-3" />
-          <p className="font-semibold">No inquiries found</p>
+          <p className="font-semibold">{translate('No inquiries found')}</p>
           <p className="text-sm text-muted mt-1">
-            New user messages will appear here.
+            {translate('New user messages will appear here.')}
           </p>
         </div>
       ) : (
@@ -242,7 +244,7 @@ export default function AdminSupportPage() {
                       'badge text-xs',
                       statusColors[inquiry.status]
                     )}>
-                      {inquiry.status.replace('_', ' ')}
+                      {translate(inquiry.status.replace('_', ' '))}
                     </span>
                   </div>
 
@@ -251,7 +253,7 @@ export default function AdminSupportPage() {
                   </h2>
 
                   <p className="text-xs text-muted mt-1">
-                    {inquiry.category} · {new Date(inquiry.createdAt).toLocaleString()}
+                    {inquiry.category} · {new Date(inquiry.createdAt).toLocaleString(language === 'am' ? 'am-ET' : 'en-US')}
                   </p>
 
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-3 line-clamp-2">
@@ -264,7 +266,7 @@ export default function AdminSupportPage() {
                   className="flex shrink-0 items-center justify-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:underline"
                 >
                   <Eye className="h-4 w-4" />
-                  View & Reply
+                  {translate('View & Reply')}
                 </button>
               </div>
             </div>
@@ -287,12 +289,12 @@ export default function AdminSupportPage() {
           >
             <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
               <h2 id="inquiry-title" className="text-lg font-bold">
-                Support Inquiry
+                {translate('Support Inquiry')}
               </h2>
 
               <button
                 onClick={() => setSelected(null)}
-                aria-label="Close inquiry"
+                aria-label={translate('Close inquiry')}
                 className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X className="h-5 w-5" />
@@ -301,21 +303,21 @@ export default function AdminSupportPage() {
 
             <div className="space-y-5 p-5">
               <div>
-                <p className="text-sm text-muted">From</p>
+                <p className="text-sm text-muted">{translate('From')}</p>
                 <p className="font-semibold">{selected.fullName}</p>
                 <p className="text-sm text-primary-600">{selected.email}</p>
               </div>
 
               <div>
-                <p className="text-sm text-muted">Subject</p>
+                <p className="text-sm text-muted">{translate('Subject')}</p>
                 <h3 className="font-semibold">{selected.subject}</h3>
                 <p className="text-xs text-muted mt-1">
-                  {selected.category} · {new Date(selected.createdAt).toLocaleString()}
+                  {selected.category} · {new Date(selected.createdAt).toLocaleString(language === 'am' ? 'am-ET' : 'en-US')}
                 </p>
               </div>
 
               <div>
-                <p className="text-sm text-muted mb-2">User&apos;s message</p>
+                <p className="text-sm text-muted mb-2">{translate("User's message")}</p>
                 <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 text-sm whitespace-pre-wrap">
                   {selected.message}
                 </div>
@@ -323,7 +325,7 @@ export default function AdminSupportPage() {
 
               {selected.adminNote && (
                 <div>
-                  <p className="text-sm text-muted mb-2">Previous admin reply</p>
+                  <p className="text-sm text-muted mb-2">{translate('Previous admin reply')}</p>
                   <div className="rounded-lg bg-blue-50 dark:bg-blue-950/40 p-4 text-sm whitespace-pre-wrap">
                     {selected.adminNote}
                   </div>
@@ -332,7 +334,7 @@ export default function AdminSupportPage() {
 
               <div>
                 <label className="block text-sm font-semibold mb-2">
-                  Inquiry status
+                  {translate('Inquiry status')}
                 </label>
 
                 <select
@@ -343,7 +345,7 @@ export default function AdminSupportPage() {
                 >
                   {statuses.map(status => (
                     <option key={status} value={status}>
-                      {status.replace('_', ' ')}
+                      {translate(status.replace('_', ' '))}
                     </option>
                   ))}
                 </select>
@@ -351,7 +353,7 @@ export default function AdminSupportPage() {
 
               <div>
                 <label className="block text-sm font-semibold mb-2">
-                  Write a reply
+                  {translate('Write a reply')}
                 </label>
 
                 <textarea
@@ -359,7 +361,7 @@ export default function AdminSupportPage() {
                   onChange={event => setReply(event.target.value)}
                   rows={5}
                   maxLength={5000}
-                  placeholder="Write your response to the user..."
+                  placeholder={translate('Write your response to the user...')}
                   className="input-field w-full resize-y"
                 />
 
@@ -368,9 +370,9 @@ export default function AdminSupportPage() {
                 </p>
               </div>
 
-              {notice && (
+          {notice && (
                 <p role="status" className="text-sm text-primary-600 dark:text-primary-400">
-                  {notice}
+                  {translate(notice)}
                 </p>
               )}
 
@@ -379,7 +381,7 @@ export default function AdminSupportPage() {
                   onClick={() => setSelected(null)}
                   className="rounded-lg border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm"
                 >
-                  Close
+                  {translate('Close')}
                 </button>
 
                 <button

@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../../../../components/providers/LanguageProvider'
 import {
   Share2,
   FileText,
@@ -42,6 +43,7 @@ type ShareItem = {
 }
 
 export default function SharedByMeClient() {
+  const { translate, language } = useLanguage()
   const [shares, setShares] = useState<ShareItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -82,7 +84,7 @@ const fetchShares = useCallback(async () => {
     const itemName = share.file?.name ?? share.folder?.name ?? 'this item'
 
     const confirmed = window.confirm(
-      `Are you sure you want to revoke access to "${itemName}"?`
+      translate('Are you sure you want to revoke access to "{item}"?').replace('{item}', itemName)
     )
 
     if (!confirmed) return
@@ -106,7 +108,7 @@ const fetchShares = useCallback(async () => {
       )
     } catch (err) {
       window.alert(
-        err instanceof Error ? err.message : 'Unable to revoke access.'
+        translate(err instanceof Error ? err.message : 'Unable to revoke access.')
       )
     } finally {
       setRevokingId(null)
@@ -128,12 +130,12 @@ const fetchShares = useCallback(async () => {
         )
       }, 2000)
     } catch {
-      window.alert('Unable to copy the link. Please copy it manually.')
+      window.alert(translate('Unable to copy the link. Please copy it manually.'))
     }
   }
 
   function formatDate(date: string) {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(language === 'am' ? 'am-ET' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -194,10 +196,10 @@ const fetchShares = useCallback(async () => {
 
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Shared by Me
+              {translate('Shared by Me')}
             </h1>
             <p className="text-sm text-muted mt-1">
-             Manage files and folders you&apos;ve shared.
+             {translate("Manage files and folders you've shared.")}
             </p>
           </div>
         </div>
@@ -209,7 +211,7 @@ const fetchShares = useCallback(async () => {
           className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {translate('Refresh')}
         </button>
       </div>
 
@@ -217,14 +219,14 @@ const fetchShares = useCallback(async () => {
       {error && (
         <div className="card border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/10">
           <p className="text-sm text-red-600 dark:text-red-400">
-            {error}
+            {translate(error)}
           </p>
           <button
             type="button"
             onClick={fetchShares}
             className="mt-2 text-sm font-medium text-red-700 dark:text-red-300 underline"
           >
-            Try again
+            {translate('Try again')}
           </button>
         </div>
       )}
@@ -233,7 +235,7 @@ const fetchShares = useCallback(async () => {
       {loading && (
         <div className="card py-16 text-center">
           <RefreshCw className="h-8 w-8 text-blue-500 animate-spin mx-auto mb-3" />
-          <p className="text-sm text-muted">Loading your shared items...</p>
+          <p className="text-sm text-muted">{translate('Loading your shared items...')}</p>
         </div>
       )}
 
@@ -243,12 +245,11 @@ const fetchShares = useCallback(async () => {
           <Share2 className="h-12 w-12 text-slate-200 dark:text-slate-600 mx-auto mb-3" />
 
           <p className="font-medium text-slate-700 dark:text-slate-300">
-            You haven&apos;t shared anything yet
+            {translate("You haven't shared anything yet")}
           </p>
 
           <p className="text-sm text-muted mt-1">
-            Files and folders you share with family members or through links
-            will appear here.
+            {translate('Files and folders you share with family members or through links will appear here.')}
           </p>
         </div>
       )}
@@ -258,7 +259,7 @@ const fetchShares = useCallback(async () => {
         <>
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted">
-              {shares.length} shared {shares.length === 1 ? 'item' : 'items'}
+              {translate('{count} shared {itemLabel}').replace('{count}', String(shares.length)).replace('{itemLabel}', translate(shares.length === 1 ? 'item' : 'items'))}
             </p>
           </div>
 
@@ -284,12 +285,12 @@ const fetchShares = useCallback(async () => {
                       </p>
 
                       <p className="mt-1 text-xs text-muted">
-                        {share.folder ? 'Folder' : 'File'}
+                        {translate(share.folder ? 'Folder' : 'File')}
                         {share.file?.size
                           ? ` · ${formatSize(share.file.size)}`
                           : ''}
                         {' · '}
-                        Shared {formatDate(share.createdAt)}
+                        {translate('Shared {date}').replace('{date}', formatDate(share.createdAt))}
                       </p>
                     </div>
                   </div>
@@ -311,7 +312,7 @@ const fetchShares = useCallback(async () => {
 
                       <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                         <ShieldCheck className="h-3 w-3" />
-                        {share.permission}
+                        {translate(share.permission)}
                       </div>
                     </div>
 
@@ -320,7 +321,7 @@ const fetchShares = useCallback(async () => {
                       <div className="text-xs text-muted">
                         <div className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {expired ? 'Expired' : 'Expires'}
+                          {translate(expired ? 'Expired' : 'Expires')}
                         </div>
                         <p className={expired ? 'text-red-500 mt-1' : 'mt-1'}>
                           {formatDate(share.expiresAt)}
@@ -335,11 +336,11 @@ const fetchShares = useCallback(async () => {
                           type="button"
                           onClick={() => handleCopy(share)}
                           className="rounded-lg p-2 text-slate-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20"
-                          title="Copy share link"
+                          title={translate('Copy share link')}
                         >
                           {copiedId === share.id ? (
                             <span className="text-xs font-medium text-green-600">
-                              Copied
+                              {translate('Copied')}
                             </span>
                           ) : (
                             <Copy className="h-4 w-4" />
@@ -352,7 +353,7 @@ const fetchShares = useCallback(async () => {
                         onClick={() => handleRevoke(share)}
                         disabled={revokingId === share.id}
                         className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20 disabled:opacity-50"
-                        title="Revoke access"
+                        title={translate('Revoke access')}
                       >
                         {revokingId === share.id ? (
                           <RefreshCw className="h-4 w-4 animate-spin" />

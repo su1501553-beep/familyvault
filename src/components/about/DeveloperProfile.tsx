@@ -1,6 +1,6 @@
 
 'use client'
-
+import TranslatedText from '@/components/providers/TranslatedText'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -188,7 +188,7 @@ export default function DeveloperProfile({
               </p>
 
               <p className="text-xs text-muted">
-                Full-Stack Developer
+              <TranslatedText text="Full-Stack Developer" />
               </p>
             </>
           )}
@@ -199,41 +199,36 @@ export default function DeveloperProfile({
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
               <Code2 className="h-4 w-4" />
-              Meet the Developer
+              <TranslatedText text="Meet the Developer" />
             </div>
 
             <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
-              {developer.name}
+              <TranslatedText text={developer.name} />
             </h2>
 
             <p className="mt-2 text-lg font-semibold text-primary-600 dark:text-primary-400">
               {home
-                ? 'Creator of FamilyVault'
-                : 'Full-Stack Developer'}
+                ? <TranslatedText text="Creator of FamilyVault" />
+                : <TranslatedText text="Full-Stack Developer" />}
             </p>
 
             {!home && (
               <p className="mt-1 text-sm font-semibold text-primary-600 dark:text-primary-400">
-                Creator of FamilyVault
+                <TranslatedText text="Creator of FamilyVault" />
               </p>
             )}
           </div>
 
-          <p className="leading-7 text-slate-600 dark:text-slate-300">
-            I&apos;m a Full-Stack Developer passionate about
-            building useful, modern and user-friendly technology.
-            I created FamilyVault to make storing, organizing and
-            sharing family files easier and more accessible.
-          </p>
+<p className="leading-7 text-slate-600 dark:text-slate-300">
+  <TranslatedText text="I'm a Full-Stack Developer passionate about building useful, modern and user-friendly technology. I created FamilyVault to make storing, organizing and sharing family files easier and more accessible." />
+</p>
 
-          {/* About page contact information */}
-          {!home && (
-            <>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                For questions, feedback, technical inquiries, or
-                collaboration, you can contact the developer
-                through the official contact channels listed below.
-              </p>
+{/* About page contact information */}
+{!home && (
+  <>
+    <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      <TranslatedText text="For questions, feedback, technical inquiries, or collaboration, you can contact the developer through the official contact channels listed below." />
+    </p>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {contactLinks.map(
@@ -260,7 +255,7 @@ export default function DeveloperProfile({
                       </div>
 
                       <span className="truncate text-xs font-medium">
-                        {label}
+                        <TranslatedText text={label} />
                       </span>
                     </a>
                   )
@@ -274,7 +269,7 @@ export default function DeveloperProfile({
                 className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
               >
                 <Globe className="h-4 w-4" />
-                Visit Developer Website
+                <TranslatedText text="Visit Developer Website" />
               </a>
             </>
           )}
@@ -285,7 +280,7 @@ export default function DeveloperProfile({
               href="/about#developer"
               className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700"
             >
-              Meet the Developer
+              <TranslatedText text="Meet the Developer" />
               <ArrowRight className="h-4 w-4" />
             </Link>
           )}
