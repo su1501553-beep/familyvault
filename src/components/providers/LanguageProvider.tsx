@@ -2098,6 +2098,17 @@ STEP: 'ደረጃ',
 'Active': 'ንቁ',
 'Inactive': 'ንቁ ያልሆነ',
 'These diagnostics check database connectivity and Supabase Storage API availability. They do not measure CPU, memory, disk usage, or uptime.': 'እነዚህ ምርመራዎች የዳታቤዝ ግንኙነትን እና የSupabase Storage API መገኘትን ይፈትሻሉ። CPU፣ ማህደረ ትውስታ፣ የዲስክ አጠቃቀም ወይም የስራ ጊዜን አይለኩም።',
+  'Dashboard': 'ዳሽቦርድ',
+  'Profile': 'መገለጫ',
+  'Mobile navigation': 'የሞባይል አሰሳ',
+  'Choose your preferred display language.': 'ለማሳያ የሚመርጡትን ቋንቋ ይምረጡ።',
+  'English': 'English',
+  'Amharic': 'አማርኛ',
+  'Create Account': 'መለያ ይፍጠሩ',
+  'Open folder': 'አቃፊ ክፈት',
+  'Loading your shared items...': 'የተጋሩ ንጥሎችዎን በመጫን ላይ...',
+  'Delete': 'ሰርዝ',
+  'Restore': 'መልስ',
 }
 const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined
@@ -2116,6 +2127,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
     setMounted(true)
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'am' ? 'am' : 'en'
+  }, [language])
 
   const setLanguage = (newLanguage: Language) => {
     setLanguageState(newLanguage)

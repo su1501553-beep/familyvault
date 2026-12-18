@@ -58,8 +58,6 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 Create an empty database named `familyvault` in PostgreSQL (for example, from `psql`, run `CREATE DATABASE familyvault;`), then run:
 
 ```powershell
-cd "C:\Users\user\Desktop\Family 
-website\familyvault"
 cd "C:\Users\user\Desktop\Family website\familyvault"
 dir package.json
 npm run dev
@@ -88,8 +86,6 @@ See `.env.example` for the full list.
 - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
 
 **Optional email delivery:** Set `EMAIL_PROVIDER=resend` with `RESEND_API_KEY`, or `EMAIL_PROVIDER=smtp` with the SMTP settings. Leave it blank for local terminal previews. After deployment, set `NEXT_PUBLIC_APP_URL` to the public site URL.
-
-**Google sign-in:** Configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then set `GOOGLE_AUTH_REDIRECT_URI` to the exact callback URL (for local development: `http://localhost:3000/api/auth/google/callback`). Add that URL to the Google Cloud OAuth client's authorized redirect URIs. Google Drive storage continues to use its separate `GOOGLE_REDIRECT_URI` callback. Google sign-in only requests OpenID, email, and profile scopes.
 
 ---
 
@@ -184,10 +180,10 @@ prisma/
 
 ## Known Limitations & Future Improvements
 
-- Google sign-in and registration use the existing FamilyVault Prisma account and session system. Google Drive storage authorization remains a separate flow.
+- Google/Facebook OAuth is not implemented; email/password authentication is available.
 - Email delivery requires a real provider in production; local development prints message links to the server terminal.
 - File upload/download requires an S3-compatible service configured with the `S3_*` variables.
-- Family management and several secondary media/sharing/admin screens are not yet fully connected to the database.
+- Google/Facebook OAuth, family management, and several secondary media/sharing/admin screens are not yet fully connected to the database.
 - Rate limiting middleware not yet implemented
 - Multipart upload UI (chunked) not yet implemented
 - ZIP download of multiple files not yet implemented

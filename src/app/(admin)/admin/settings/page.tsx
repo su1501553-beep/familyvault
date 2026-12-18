@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Save, Loader2, Settings } from 'lucide-react'
 import { useLanguage } from '@/components/providers/LanguageProvider'
+import LanguageSelector from '@/components/providers/LanguageSelector'
 
 type SettingsData = {
   maintenanceMode: boolean
@@ -119,6 +120,10 @@ export default function AdminSettingsPage() {
 
       <section className="card space-y-5">
         <h2 className="text-lg font-semibold">{translate('General Settings')}</h2>
+
+        <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          <LanguageSelector />
+        </div>
 
         <label className="flex items-center justify-between gap-4">
           <span>

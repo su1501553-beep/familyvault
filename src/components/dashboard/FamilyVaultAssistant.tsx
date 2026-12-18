@@ -51,7 +51,13 @@ interface ChatMessage {
   content: string
 }
 
-export default function FamilyVaultAssistant() {
+function isRecord(
+  value: unknown
+): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+export default function FamilyVaultAssistant({ publicMode = false }: { publicMode?: boolean }) {
   const { translate, language } = useLanguage()
   const welcomeText = translate('Hello! Welcome to FamilyVault Assistant. 👋\n\nI can help you understand file uploads, storage, family sharing, account settings, and other FamilyVault features.\n\nWhat would you like help with?')
   const [isOpen, setIsOpen] = useState(false)
@@ -67,9 +73,31 @@ export default function FamilyVaultAssistant() {
  const [loading, setLoading] = useState(false)
 const [error, setError] = useState('')
 const [isListening, setIsListening] = useState(false)
+ const [conversationToken, setConversationToken] = useState<string | null>(null)
 
 const messagesEndRef = useRef<HTMLDivElement>(null)
 const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+
+useEffect(() => {
+  return () => {
+    const recognition = recognitionRef.current
+
+    if (!recognition) return
+
+    recognition.onresult = null
+    recognition.onerror = null
+    recognition.onend = null
+
+    try {
+      recognition.stop()
+    } catch {
+      // The browser may already have stopped recognition.
+    }
+
+    recognitionRef.current = null
+  }
+}, [])
+
 useEffect(() => {
   setMessages((current) => current.map((message) =>
     message.id === 'welcome' ? { ...message, content: welcomeText } : message
@@ -87,7 +115,7 @@ function handleMicClick() {
     speechWindow.webkitSpeechRecognition
 
   if (!SpeechRecognitionAPI) {
-    setError(translate('Voice input is not supported by this browser.'))
+    setError('Voice input is not supported by this browser.')
     return
   }
 
@@ -110,7 +138,7 @@ function handleMicClick() {
   }
 
   recognition.onerror = () => {
-    setError(translate('Voice recognition failed. Please try again.'))
+    setError('Voice recognition failed. Please try again.')
   }
 
   recognition.onend = () => {
@@ -124,7 +152,7 @@ function handleMicClick() {
     setIsListening(true)
   } catch {
     setIsListening(false)
-    setError(translate('Unable to start voice recognition.'))
+    setError('Unable to start voice recognition.')
   }
 }  
 useEffect(() => {
@@ -158,44 +186,64 @@ useEffect(() => {
           'Content-Type': 'application/json',
         },
 body: JSON.stringify({
-  messages: [
-    ...messages
-      .filter((item) => item.id !== 'welcome')
-      .slice(-9)
-      .map((item) => ({
-        role: item.role,
-        content: item.content,
-      })),
-    {
-      role: 'user',
-      content: message,
-    },
-  ],
+          message,
+          ...(conversationToken
+            ? { conversationToken }
+            : {}),
 }),
       })
 
-      const data = await response.json()
+      let data: unknown
 
-      if (!response.ok) {
-        throw new Error(
-          translate(data.error || 'Unable to contact the assistant.')
-        )
+      try {
+        data = await response.json()
+      } catch {
+        setError('The server returned an invalid response.')
+        return
       }
 
+      if (!response.ok) {
+        if (
+          isRecord(data) &&
+          data.code === 'INVALID_CONVERSATION'
+        ) {
+          setConversationToken(null)
+        }
+
+        setError('Something went wrong. Please try again.')
+        return
+      }
+
+      if (!isRecord(data)) {
+        setError('The server returned an invalid response.')
+        return
+      }
+
+      const reply =
+        typeof data.reply === 'string'
+          ? data.reply.trim()
+          : ''
+      const nextConversationToken =
+        typeof data.conversationToken === 'string'
+          ? data.conversationToken.trim()
+          : ''
+
+      if (!reply || !nextConversationToken) {
+        setError('The server returned an invalid response.')
+        return
+      }
+
+      setConversationToken(nextConversationToken)
       setMessages((previous) => [
         ...previous,
         {
           id: crypto.randomUUID(),
           role: 'assistant',
-          content: data.reply,
+          content: reply,
         },
       ])
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : translate('Something went wrong. Please try again.')
-      )
+    } catch {
+      setError('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -207,7 +255,7 @@ body: JSON.stringify({
         <section
           aria-label={translate('FamilyVault Assistant chat')}
           className="
-            fixed bottom-24 right-4 z-[100]
+            fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[100] md:bottom-24
             flex h-[min(620px,calc(100dvh-8rem))]
             w-[calc(100vw-2rem)] max-w-[400px]
             flex-col overflow-hidden
@@ -429,7 +477,7 @@ body: JSON.stringify({
         </section>
       )}
 {/* Floating assistant wrapper */}
-<div className="group fixed bottom-5 right-5 z-[100]">
+<div className={`group fixed right-4 z-[100] md:right-5 ${publicMode ? 'bottom-5' : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-5'}`}>
 
   {/* Greeting tooltip */}
   {!isOpen && (

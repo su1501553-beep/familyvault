@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { cn } from '../../../../lib/utils'
+import LanguageSelector from '@/components/providers/LanguageSelector'
 
 type ThemeOption = 'light' | 'dark' | 'system'
 type StorageProvider = 'SUPABASE' | 'GOOGLE_DRIVE'
@@ -361,6 +362,10 @@ const { translate } = useLanguage()
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Settings
         </h1>
+      </div>
+
+      <div className="card">
+        <LanguageSelector />
       </div>
 
       {/* Appearance */}

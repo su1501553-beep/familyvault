@@ -11,6 +11,7 @@ import DashboardSidebar from './DashboardSidebar'
 import AdminHeader from './AdminHeader'
 import DashboardHeader from './DashboardHeader'
 import FamilyVaultAssistant from './FamilyVaultAssistant'
+import MobileBottomNav from './MobileBottomNav'
 export interface DashboardUser {
   id: string
   name: string
@@ -243,7 +244,7 @@ export default function DashboardShell({
             min-h-0 min-w-0 flex-1
             overflow-x-hidden overflow-y-auto
             bg-slate-50 text-slate-900
-            p-4 sm:p-5 md:p-6 lg:p-8
+            p-4 pb-24 sm:p-5 sm:pb-24 md:p-6 md:pb-6 lg:p-8
             scroll-smooth
             dark:bg-slate-950 dark:text-slate-100
           "
@@ -252,10 +253,8 @@ export default function DashboardShell({
         </main>
       </div>
 
-      {/* FamilyVault AI Assistant - Regular users only */}
-      {!admin && currentUser && (
-        <FamilyVaultAssistant />
-      )}
+      {currentUser && <MobileBottomNav admin={admin} />}
+      {currentUser && <FamilyVaultAssistant />}
     </div>
   )
 }

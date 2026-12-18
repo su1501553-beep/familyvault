@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import CookieConsentBanner from '@/components/layout/CookieConsentBanner'
 import GoToTopButton from '@/components/layout/GoToTopButton'
+import FamilyVaultAssistant from '@/components/dashboard/FamilyVaultAssistant'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,6 +29,7 @@ export default async function PublicLayout({
 
       <CookieConsentBanner />
       <GoToTopButton />
+      <FamilyVaultAssistant publicMode />
     </div>
   )
 }
